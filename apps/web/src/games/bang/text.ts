@@ -62,6 +62,9 @@ export interface BangText {
     label: string;
     soundOn: string;
     soundOff: string;
+    view3d: string;
+    view2d: string;
+    viewHint: string;
     notifyOn: string;
     notifyOff: string;
     notifyRequesting: string;
@@ -284,6 +287,9 @@ const vi: BangText = {
     label: 'Tùy chọn',
     soundOn: 'Âm báo: bật',
     soundOff: 'Âm báo: tắt',
+    view3d: 'Bàn: 3D',
+    view2d: 'Bàn: 2D',
+    viewHint: 'Đổi giữa bàn 3D có chiều sâu và bàn phẳng 2D.',
     notifyOn: 'Bật thông báo',
     notifyOff: 'Tắt thông báo',
     notifyRequesting: 'Đang xin quyền…',
@@ -569,6 +575,9 @@ const en: BangText = {
     label: 'Options',
     soundOn: 'Chime: on',
     soundOff: 'Chime: off',
+    view3d: 'Table: 3D',
+    view2d: 'Table: 2D',
+    viewHint: 'Switch between the table in depth and the flat one.',
     notifyOn: 'Turn on notifications',
     notifyOff: 'Turn off notifications',
     notifyRequesting: 'Asking permission…',

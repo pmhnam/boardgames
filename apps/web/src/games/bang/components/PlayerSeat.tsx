@@ -2,7 +2,7 @@ import type { PlayerView } from '@bgp/game-bang';
 import { memo, type CSSProperties } from 'react';
 import { Tip } from '../../shared/Tip';
 import type { SeatEffect } from '../effects';
-import { fanSize, type SeatSpot } from '../layout';
+import { fanSize, isFrontSeat, type SeatSpot } from '../layout';
 import { CHARACTER_NAME, type BangText } from '../text';
 import { useBangText } from '../useBangText';
 import { CardBack, CardFace } from './CardFace';
@@ -186,6 +186,7 @@ export const PlayerSeat = memo(function PlayerSeat({
     'bang-seat',
     player.alive ? '' : 'dead',
     tile.isYou ? 'mine' : '',
+    isFrontSeat(tile.spot) ? 'front' : '',
     tile.turn ? 'turn' : '',
     tile.asked ? 'asked' : '',
     tile.winner ? 'winner' : '',

@@ -197,6 +197,7 @@
 /* The table. */
 
 .bang-table {
+  position: relative;
   container: bang-table / inline-size;
   padding: 1rem 0.75rem 0.75rem;
   color: var(--bang-paper);
@@ -210,6 +211,11 @@
   box-shadow:
     inset 0 0 0 2px rgb(255 255 255 / 0.08),
     inset 0 0 3.5rem rgb(0 0 0 / 0.4);
+}
+
+/* Only there for the table in depth: see the end of this file. */
+.bang-room {
+  display: none;
 }
 
 .bang-ring {
@@ -1019,20 +1025,21 @@ button.bang-card:hover {
   .bang-ring {
     position: relative;
     display: block;
-    height: clamp(24rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 31rem);
+    height: var(--ring-h);
+    --ring-h: clamp(24rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 31rem);
   }
 
   .bang-ring[data-seats='5'] {
-    height: clamp(25rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 33rem);
+    --ring-h: clamp(25rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 33rem);
   }
 
   .bang-ring[data-seats='6'] {
-    height: clamp(29rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 36rem);
+    --ring-h: clamp(29rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 36rem);
   }
 
   .bang-ring[data-seats='7'],
   .bang-ring[data-seats='8'] {
-    height: clamp(33rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 40rem);
+    --ring-h: clamp(33rem - var(--ring-trim, 0rem), var(--ring-room, 100dvh - 27rem), 40rem);
   }
 
   .bang-centre {
@@ -1196,5 +1203,236 @@ button.bang-card:hover {
   from {
     opacity: 0;
     transform: translateY(-1.4rem) rotate(-9deg) scale(1.15);
+  }
+}
+
+/* The table in depth. The same table and the same seats as above, seen from the viewer's
+   chair instead of from the ceiling: the table top leans away, everyone else's poster stands
+   on it facing the viewer, the viewer's own lies in front of them, and the piles are as high
+   as they have cards. Nothing here changes what is on the table or how it is used, and on a
+   narrow screen, where the seats are a list, there is no table to lean. After everything
+   above, which it overrides. */
+/* Where the window is too narrow for a round table, there is nothing to switch between. */
+@media (max-width: 48.99rem) {
+  .bang-tool-view {
+    display: none;
+  }
+}
+
+/* The floor's shadow stays in the room. A poster standing at the far side may still rise
+   over the top edge, as it does on the flat table when the window is short. */
+.bang[data-view='3d'] .bang-table {
+  clip-path: inset(-12rem 0 0 0 round 0 0 14px 14px);
+}
+
+@container bang-table (min-width: 47rem) {
+  .bang[data-view='3d'] .bang-room {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 42%, rgb(255 214 150 / 0.28), transparent 70%),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 2px, transparent 2px 6rem),
+      linear-gradient(180deg, #1c110a 0%, #3a2414 38%, #2a190d 100%);
+    border-radius: 11px;
+  }
+
+  /* The table top. It is taller than the room it is given by as much as leaning it takes
+     back, so the seats stay as far apart on the screen as they are on the flat table. */
+  .bang[data-view='3d'] .bang-ring {
+    --tilt: 34deg;
+    width: 88%;
+    height: calc(var(--ring-h) * 1.18);
+    /* Leaning it also brings the near half closer, which is why it is pulled up. */
+    margin: calc(var(--ring-h) * -0.14) auto calc(var(--ring-h) * -0.04);
+    background:
+      radial-gradient(ellipse at center, rgb(255 222 160 / 0.26), transparent 62%),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 7.5rem),
+      repeating-linear-gradient(91deg, rgb(255 255 255 / 0.035) 0 3px, transparent 3px 13px),
+      linear-gradient(180deg, var(--bang-wood-1), var(--bang-wood-2));
+    border: 0.45rem solid var(--bang-wood-3);
+    border-radius: 50%;
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 0.1),
+      inset 0 0 4rem rgb(0 0 0 / 0.45);
+    transform: perspective(110rem) rotateX(calc(var(--tilt) - var(--look-y, 0) * 1.5deg))
+      rotateY(calc(var(--look-x, 0) * 2deg));
+    transform-style: preserve-3d;
+  }
+
+  /* The thickness of the top, and the shadow it throws on the floor. */
+  .bang[data-view='3d'] .bang-ring::before,
+  .bang[data-view='3d'] .bang-ring::after {
+    position: absolute;
+    inset: -0.45rem;
+    pointer-events: none;
+    content: '';
+    border-radius: 50%;
+  }
+
+  .bang[data-view='3d'] .bang-ring::before {
+    background: linear-gradient(180deg, var(--bang-wood-3), #1d1008);
+    transform: translateZ(-0.7rem);
+  }
+
+  /* The floor is a good way under the top, so the shadow slides as the table turns. */
+  .bang[data-view='3d'] .bang-ring::after {
+    inset: -1rem -2.5rem -2rem;
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6) 72%, transparent);
+    transform: translateZ(-5rem);
+  }
+
+  .bang[data-view='3d'] .bang-centre,
+  .bang[data-view='3d'] .bang-piles,
+  .bang[data-view='3d'] .bang-pile {
+    transform-style: preserve-3d;
+  }
+
+  .bang[data-view='3d'] .bang-centre {
+    transform: translateZ(1px);
+  }
+
+  /* A pile is as high as its cards: the top one is lifted, and a wall of edges hangs from
+     its near side down to the table. */
+  .bang[data-view='3d'] .bang-pile-cards {
+    --rise: calc(var(--pile, 0) * 0.4px);
+    position: relative;
+    display: block;
+    transform: translateZ(var(--rise));
+    transform-style: preserve-3d;
+  }
+
+  .bang[data-view='3d'] .bang-pile-cards::after {
+    position: absolute;
+    right: 1px;
+    bottom: 0;
+    left: 1px;
+    height: var(--rise);
+    content: '';
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.28), transparent 30% 70%, rgb(0 0 0 / 0.28)),
+      repeating-linear-gradient(180deg, var(--bang-paper-2) 0 1px, var(--bang-paper-edge) 1px 2px);
+    border-radius: 0 0 2px 2px;
+    transform: rotateX(90deg);
+    transform-origin: 50% 100%;
+  }
+
+  .bang[data-view='3d'] .bang-pile-cards.stacked .bang-card {
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.15);
+  }
+
+  /* The shadow a pile throws is on the table, under it. */
+  .bang[data-view='3d'] .bang-pile-cards::before {
+    position: absolute;
+    inset: 0.3rem -0.2rem -0.5rem 0.3rem;
+    content: '';
+    background: rgb(0 0 0 / 0.4);
+    filter: blur(5px);
+    border-radius: 8px;
+    transform: translateZ(calc(-1 * var(--rise)));
+  }
+
+  /* The seats stand in the table's own space, so each can turn to face the viewer. The list
+     covers the table to keep them where the ring puts them, and lets clicks through. */
+  .bang[data-view='3d'] .bang-seats {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+
+  /* A poster stands on its foot, upright to the viewer. */
+  .bang[data-view='3d'] .bang-seat {
+    pointer-events: auto;
+    transform: translateZ(1px) rotateX(calc(-1 * var(--tilt)));
+    transform-origin: 50% 100%;
+    transform-style: preserve-3d;
+    transition:
+      opacity 0.2s,
+      filter 0.2s,
+      box-shadow 0.2s,
+      transform 0.5s cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+
+  /* Whoever's turn it is steps forward. */
+  .bang[data-view='3d'] .bang-seat.turn {
+    transform: translateZ(1px) rotateX(calc(-1 * var(--tilt))) translateZ(1.25rem);
+  }
+
+  /* The seat in front of the viewer lies on the table, and so does a player who is out:
+     their poster has fallen on its back. Neither is a flat picture of a standing one, so
+     neither keeps a standing shadow. */
+  .bang[data-view='3d'] .bang-seat.front,
+  .bang[data-view='3d'] .bang-seat.dead {
+    transform: translateZ(2px);
+    transform-style: flat;
+  }
+
+  /* The shadow of a standing poster, on the table in front of it. A faded poster is drawn
+     as one flat picture, which a shadow lying on the table cannot be part of. */
+  .bang[data-view='3d'] .bang-seat:not(.front, .dead, .faded)::before {
+    position: absolute;
+    right: 3%;
+    bottom: 0;
+    left: 3%;
+    height: 55%;
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.5), transparent);
+    filter: blur(3px);
+    transform: rotateX(calc(var(--tilt) - 180deg));
+    transform-origin: 50% 100%;
+  }
+}
+
+/* The viewer's hand is held, not laid down: a card leans towards them as it is raised. */
+.bang[data-view='3d'] .bang-hand button.bang-card:hover {
+  box-shadow: 0 0.9rem 1.1rem -0.3rem rgb(0 0 0 / 0.45);
+  transform: perspective(28rem) translateY(-0.45rem) rotateX(12deg);
+}
+
+.bang[data-view='3d'] .bang-hand .bang-card.selected,
+.bang[data-view='3d'] .bang-hand button.bang-card.selected:hover {
+  transform: perspective(28rem) translateY(-0.75rem) rotateX(14deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @container bang-table (min-width: 47rem) {
+    /* The table follows the viewer's eye a little. */
+    .bang[data-view='3d'] .bang-ring {
+      transition: transform 0.4s ease-out;
+    }
+
+    /* A standing poster that is hit rocks back on its foot. */
+    .bang[data-view='3d'] .bang-seat.fx-hit:not(.front, .dead),
+    .bang[data-view='3d'] .bang-seat.fx-blast:not(.front, .dead) {
+      animation: bang-rock 0.6s ease-out;
+    }
+
+    /* A card comes down onto the pile from above the table. */
+    .bang[data-view='3d'] .bang-landing {
+      animation: bang-drop 0.4s cubic-bezier(0.3, 0, 0.6, 1) both;
+    }
+  }
+}
+
+@keyframes bang-rock {
+  25% {
+    transform: translateZ(1px) rotateX(calc(-1 * var(--tilt) + 26deg));
+  }
+
+  55% {
+    transform: translateZ(1px) rotateX(calc(-1 * var(--tilt) - 9deg));
+  }
+
+  80% {
+    transform: translateZ(1px) rotateX(calc(-1 * var(--tilt) + 4deg));
+  }
+}
+
+@keyframes bang-drop {
+  from {
+    opacity: 0;
+    transform: translateZ(9rem) rotateX(-35deg) rotateZ(-14deg);
   }
 }

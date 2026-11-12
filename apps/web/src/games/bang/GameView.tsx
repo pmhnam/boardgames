@@ -21,6 +21,7 @@ import { lastLogId } from './effects';
 import { seatSpots } from './layout';
 import { BANG_TEXT, CHARACTER_NAME, type BangText, type NameOf } from './text';
 import { useSeatEffects } from './useSeatEffects';
+import { otherViewMode, setViewMode, useViewMode } from './viewMode';
 import '@fontsource/alfa-slab-one/400.css';
 import './bang.css';
 
@@ -125,6 +126,7 @@ export function BangGameView({
     TURN_ALERTS[locale],
   );
   const effects = useSeatEffects(view.log);
+  const viewMode = useViewMode();
 
   const hand = me?.hand ?? [];
   const answering = prompt === 'BANG' || prompt === 'INDIANS' || prompt === 'DUEL';
@@ -275,7 +277,7 @@ export function BangGameView({
   );
 
   return (
-    <div className="bang">
+    <div className="bang" data-view={viewMode}>
       <header className={over ? 'card bang-banner over' : 'card bang-banner'}>
         <div className="bang-banner-title">
           <Icon name={over ? 'trophy' : 'hat'} />
@@ -291,42 +293,54 @@ export function BangGameView({
           </div>
         </div>
         {myTurn && <Steps current={step} text={text} />}
-        {me && !over && (
-          <div className="bang-tools" role="group" aria-label={text.tools.label}>
-            <button
-              type="button"
-              className="bang-tool"
-              aria-pressed={alerts.sound}
-              onClick={alerts.toggleSound}
-            >
-              <Icon name={alerts.sound ? 'speaker' : 'speakerOff'} />
-              <span>{alerts.sound ? text.tools.soundOn : text.tools.soundOff}</span>
-            </button>
-            <button
-              type="button"
-              className="bang-tool"
-              aria-pressed={notifying}
-              disabled={!alerts.supported || alerts.permission === 'denied' || alerts.requesting}
-              title={
-                !alerts.supported
-                  ? text.tools.notifyUnsupported
-                  : alerts.permission === 'denied'
-                    ? text.tools.notifyDenied
-                    : text.tools.notifyHint
-              }
-              onClick={() => void alerts.toggleNotifications()}
-            >
-              <Icon name="bell" />
-              <span>
-                {alerts.requesting
-                  ? text.tools.notifyRequesting
-                  : notifying
-                    ? text.tools.notifyOff
-                    : text.tools.notifyOn}
-              </span>
-            </button>
-          </div>
-        )}
+        <div className="bang-tools" role="group" aria-label={text.tools.label}>
+          <button
+            type="button"
+            className="bang-tool bang-tool-view"
+            aria-pressed={viewMode === '3d'}
+            title={text.tools.viewHint}
+            onClick={() => setViewMode(otherViewMode(viewMode))}
+          >
+            <Icon name={viewMode === '3d' ? 'view3d' : 'view2d'} />
+            <span>{viewMode === '3d' ? text.tools.view3d : text.tools.view2d}</span>
+          </button>
+          {me && !over && (
+            <>
+              <button
+                type="button"
+                className="bang-tool"
+                aria-pressed={alerts.sound}
+                onClick={alerts.toggleSound}
+              >
+                <Icon name={alerts.sound ? 'speaker' : 'speakerOff'} />
+                <span>{alerts.sound ? text.tools.soundOn : text.tools.soundOff}</span>
+              </button>
+              <button
+                type="button"
+                className="bang-tool"
+                aria-pressed={notifying}
+                disabled={!alerts.supported || alerts.permission === 'denied' || alerts.requesting}
+                title={
+                  !alerts.supported
+                    ? text.tools.notifyUnsupported
+                    : alerts.permission === 'denied'
+                      ? text.tools.notifyDenied
+                      : text.tools.notifyHint
+                }
+                onClick={() => void alerts.toggleNotifications()}
+              >
+                <Icon name="bell" />
+                <span>
+                  {alerts.requesting
+                    ? text.tools.notifyRequesting
+                    : notifying
+                      ? text.tools.notifyOff
+                      : text.tools.notifyOn}
+                </span>
+              </button>
+            </>
+          )}
+        </div>
         {alerts.error && (
           <p className="muted hint" role="status">
             {alerts.error}

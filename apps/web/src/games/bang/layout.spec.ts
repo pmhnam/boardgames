@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fanSize, seatSpots } from './layout';
+import { fanSize, isFrontSeat, pileHeight, seatSpots } from './layout';
 
 describe('seats round the table', () => {
   it('puts the viewer at the bottom, in the middle', () => {
@@ -61,5 +61,24 @@ describe('a hand seen from behind', () => {
     expect(fanSize(2)).toBe(2);
     expect(fanSize(3)).toBe(3);
     expect(fanSize(9)).toBe(3);
+  });
+});
+
+describe('the table in depth', () => {
+  it('lays one seat in front of whoever is looking: theirs, or the first', () => {
+    for (const count of [4, 5, 6, 7, 8]) {
+      for (const viewer of [-1, 0, count - 1]) {
+        const front = seatSpots(count, viewer).map(isFrontSeat);
+        expect(front.filter(Boolean)).toHaveLength(1);
+        expect(front[Math.max(viewer, 0)]).toBe(true);
+      }
+    }
+  });
+
+  it('raises a pile by its cards, up to a height that still looks like a pile', () => {
+    expect(pileHeight(0)).toBe(0);
+    expect(pileHeight(12)).toBe(12);
+    expect(pileHeight(80)).toBe(60);
+    expect(pileHeight(-1)).toBe(0);
   });
 });

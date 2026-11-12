@@ -174,6 +174,11 @@ export const ICON_PATHS = {
   // Drawn here: a six-pointed badge with a ball on each point.
   sheriff:
     'M256 60L310 162L426 158L364 256L426 354L310 350L256 452L202 350L86 354L148 256L86 158L202 162zM226 54a30 30 0 1 0 60 0a30 30 0 1 0-60 0zM401 155a30 30 0 1 0 60 0a30 30 0 1 0-60 0zM401 357a30 30 0 1 0 60 0a30 30 0 1 0-60 0zM226 458a30 30 0 1 0 60 0a30 30 0 1 0-60 0zM51 357a30 30 0 1 0 60 0a30 30 0 1 0-60 0zM51 155a30 30 0 1 0 60 0a30 30 0 1 0-60 0z',
+
+  // Drawn here: a crate seen from a corner, and a card seen from above.
+  view3d: 'M256 40L456 148L256 256L56 148zM40 180L240 288V488L40 380zM472 180V380L272 488V288z',
+  view2d:
+    'M112 56h288a40 40 0 0 1 40 40v320a40 40 0 0 1-40 40H112a40 40 0 0 1-40-40V96a40 40 0 0 1 40-40zM120 104v304h272V104z',
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;
