@@ -122,6 +122,12 @@ const en = {
 
   // The board.
   island: 'The island',
+  view3d: 'Island: 3D',
+  view2d: 'Island: 2D',
+  viewHint: 'Switch between the island built in 3D and the flat map.',
+  turnIsland: 'Turn the island',
+  turnLeft: 'Turn the island to the left',
+  turnRight: 'Turn the island to the right',
   producesOn: (terrain: Terrain, number: number) => `${EN_TERRAIN[terrain]}, produces on ${number}`,
   robberHere: (description: string) => `${description}. The robber is here.`,
   portAny: 'Port: any 3 of a kind for 1',
@@ -300,6 +306,12 @@ const vi: CatanText = {
   notRolled: 'Chưa đổ xúc xắc',
 
   island: 'Hòn đảo',
+  view3d: 'Đảo: 3D',
+  view2d: 'Đảo: 2D',
+  viewHint: 'Đổi giữa hòn đảo dựng 3D và bản đồ phẳng.',
+  turnIsland: 'Xoay hòn đảo',
+  turnLeft: 'Xoay hòn đảo sang trái',
+  turnRight: 'Xoay hòn đảo sang phải',
   producesOn: (terrain, number) => `${VI_TERRAIN[terrain]}, sinh tài nguyên khi ra ${number}`,
   robberHere: (description) => `${description}. Kẻ cướp đang ở đây.`,
   portAny: 'Cảng: 3 lá cùng loại bất kỳ đổi 1',

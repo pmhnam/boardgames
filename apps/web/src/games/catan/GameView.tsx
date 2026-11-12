@@ -7,7 +7,7 @@ import {
   type Resource,
   type ResourceCounts,
 } from '@bgp/game-catan';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useSharedView } from '../shared/useSharedView';
 import { playerName, type GameViewProps } from '../types';
 import type { IconName } from './art/icons';
@@ -27,7 +27,11 @@ import { useHints, type Hint, type StepHint } from './hints';
 import { CARD_ICON, playerColors } from './layout';
 import { useCatanText } from './useCatanText';
 import { useHandChange } from './useHandChange';
+import { otherViewMode, setViewMode, useViewMode } from './viewMode';
 import './catan.css';
+
+/** The island in 3D brings its own library, fetched only by whoever looks at it that way. */
+const Board3D = lazy(() => import('./components/Board3D'));
 
 /** What the player is about to place on the board. UI state only. */
 type Tool = 'road' | 'settlement' | 'city';
@@ -68,6 +72,9 @@ export function CatanGameView({
 }: GameViewProps<CatanView, CatanAction>) {
   const text = useCatanText();
   const hints = useHints();
+  const viewMode = useViewMode();
+  // Set where the browser turned out unable to draw the island in 3D.
+  const [noDepth, setNoDepth] = useState(false);
   const view = useSharedView(message.state);
   const me = message.viewerPlayerId;
   const { legal, turn } = view;
@@ -378,6 +385,27 @@ export function CatanGameView({
     return null;
   })();
 
+  const boardProps = {
+    board: view.board,
+    buildings: view.buildings,
+    roads: view.roads,
+    colors,
+    players,
+    rolled: turn.roll ? turn.roll[0] + turn.roll[1] : null,
+    accent: me === null ? undefined : colors[me],
+    vertexTargets,
+    edgeTargets,
+    hexTargets,
+    selectedHex: robberHex,
+    onVertex: stable.vertex,
+    onEdge: stable.edge,
+    onHex: stable.hex,
+  };
+  // The flat board is also what shows while the island in 3D is on its way, and in its place
+  // where the browser cannot draw it.
+  const flatBoard = <Board {...boardProps} />;
+  const inDepth = viewMode === '3d' && !noDepth;
+
   return (
     <div className="catan">
       <div className="catan-table">
@@ -480,22 +508,26 @@ export function CatanGameView({
         </div>
 
         <div className="catan-stage">
-          <Board
-            board={view.board}
-            buildings={view.buildings}
-            roads={view.roads}
-            colors={colors}
-            players={players}
-            rolled={turn.roll ? turn.roll[0] + turn.roll[1] : null}
-            accent={me === null ? undefined : colors[me]}
-            vertexTargets={vertexTargets}
-            edgeTargets={edgeTargets}
-            hexTargets={hexTargets}
-            selectedHex={robberHex}
-            onVertex={stable.vertex}
-            onEdge={stable.edge}
-            onHex={stable.hex}
-          />
+          {inDepth ? (
+            <Suspense fallback={flatBoard}>
+              <Board3D {...boardProps} onUnavailable={() => setNoDepth(true)} />
+            </Suspense>
+          ) : (
+            flatBoard
+          )}
+          <button
+            type="button"
+            className="secondary catan-view-tool catan-view-switch"
+            aria-pressed={inDepth}
+            title={text.viewHint}
+            onClick={() => {
+              setNoDepth(false);
+              setViewMode(otherViewMode(inDepth ? '3d' : '2d'));
+            }}
+          >
+            <Icon name={inDepth ? 'view3d' : 'view2d'} />
+            <span>{inDepth ? text.view3d : text.view2d}</span>
+          </button>
           {prompt && !seat && <div className="catan-prompt">{prompt}</div>}
         </div>
 

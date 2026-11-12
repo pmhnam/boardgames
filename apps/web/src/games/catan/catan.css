@@ -205,6 +205,73 @@
   user-select: none;
 }
 
+/* The island in three dimensions: a canvas, and over it what can be pointed at or clicked.
+   It is as wide as the flat board and a little less tall, as an island seen from its shore
+   is. Dragging sideways turns it; up and down still scrolls the page. */
+.catan-board3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--island-shape);
+  margin: 0 auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.catan-board3d.turning {
+  cursor: grabbing;
+}
+
+.catan-board3d > canvas,
+.catan-board3d-over {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.catan-board3d-over .catan-hit {
+  stroke-linecap: round;
+}
+
+/* The switch between the two islands, and the buttons that turn the one in 3D: small, in
+   the corners of the sea, where no tile is. */
+button.catan-view-tool {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.3rem 0.55rem;
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-color: rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 4px rgb(0 20 50 / 0.3);
+}
+
+button.catan-view-tool:hover {
+  background: var(--surface);
+}
+
+.catan-view-tool .catan-icon {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.catan-view-switch {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+.catan-turn-tools {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
 .catan-shallows {
   opacity: 0.2;
 }
@@ -1283,7 +1350,8 @@ button.catan-help::after {
 
 /* Wider than a phone, the island is as tall as leaves the hand below it on screen. */
 @media (min-width: 40rem) {
-  .catan-board {
+  .catan-board,
+  .catan-board3d {
     max-height: max(20rem, 100dvh - 27rem);
   }
 }

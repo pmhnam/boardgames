@@ -15,4 +15,5 @@ line when changing the guide.
 | `knight`                                                                            | `mounted-knight`                                                                                   | Skoll      |
 
 The outlines are unchanged; the game only scales and colours them. Everything else on the
-board (terrain, sea, number tokens, pieces, dice) is drawn in this folder's own code.
+board (terrain, sea, number tokens, pieces, dice) is drawn in this folder's own code, and so
+are the island's three-dimensional models in `three/` and the view and turn marks in `icons.ts`.

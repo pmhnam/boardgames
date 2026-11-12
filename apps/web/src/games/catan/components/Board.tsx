@@ -67,7 +67,7 @@ const ART: Record<Terrain, (ink: string) => ReactNode> = {
   desert: (ink) => <Glyph name="cactus" size={30} fill={ink} />,
 };
 
-interface BoardProps {
+export interface BoardProps {
   board: CatanView['board'];
   buildings: CatanView['buildings'];
   roads: CatanView['roads'];
