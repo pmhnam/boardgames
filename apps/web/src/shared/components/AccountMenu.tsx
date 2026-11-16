@@ -2,16 +2,19 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { useT } from '../i18n/useT';
+import { Avatar } from './Avatar';
 
 /**
  * Everything about the signed-in player behind their name, so the header stays one line on a
  * phone. `links` are the pages the header has no room to list there.
  */
 export function AccountMenu({
+  userId,
   name,
   links,
   onSignOut,
 }: {
+  userId: string;
   name: string;
   links: ReactNode;
   onSignOut(): void;
@@ -55,6 +58,7 @@ export function AccountMenu({
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
       >
+        <Avatar person={{ userId, displayName: name }} size="small" />
         <span className="account-menu-name">{name}</span>
         <span aria-hidden="true">▾</span>
       </button>

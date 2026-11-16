@@ -1,0 +1,257 @@
+/*
+ * The drawing of game pieces. Everything is sized against the scene's own width, so it scales
+ * as one picture wherever it is put.
+ */
+
+.game-pieces {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The lamp over the table. */
+.game-pieces-glow {
+  position: absolute;
+  inset: 8% 6% 4%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 196 92 / 42%),
+    rgb(255 150 92 / 12%) 60%,
+    transparent
+  );
+  border-radius: 50%;
+  filter: blur(2cqi);
+}
+
+.piece {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1.4cqi 1.6cqi rgb(5 10 40 / 38%));
+  /* The tilt is the piece's own; the drift is laid over it. */
+  animation: piece-float var(--float-time, 7s) ease-in-out var(--float-delay, 0s) infinite alternate;
+}
+
+@keyframes piece-float {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: 0 var(--float-by, -7%);
+  }
+}
+
+.piece-hex {
+  top: 0;
+  left: 61%;
+  width: 31%;
+  rotate: 13deg;
+  --float-time: 8s;
+  --float-by: -5%;
+}
+
+.piece-hex-face {
+  fill: #2fbf83;
+}
+
+.piece-hex-rim {
+  fill: none;
+  stroke: rgb(255 255 255 / 38%);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.piece-hex-tree {
+  fill: #eafff4;
+}
+
+.piece-card {
+  width: 27%;
+}
+
+.piece-card.back {
+  top: 13%;
+  left: 21%;
+  rotate: -15deg;
+  --float-time: 9s;
+  --float-delay: -3s;
+  --float-by: -4%;
+}
+
+.piece-card.front {
+  top: 19%;
+  left: 37%;
+  rotate: 8deg;
+  --float-time: 7.5s;
+  --float-delay: -1s;
+  --float-by: -6%;
+}
+
+.piece-card-face {
+  fill: #fffdf8;
+}
+
+.piece-card-suit {
+  fill: #3f7cf2;
+}
+
+.piece-card-shine {
+  fill: rgb(255 255 255 / 38%);
+}
+
+.piece-card-back {
+  fill: #3559cf;
+}
+
+.piece-card-crest {
+  fill: #ffd166;
+}
+
+.piece-meeple {
+  top: 50%;
+  left: 13%;
+  width: 28%;
+  fill: #ffc233;
+  rotate: -6deg;
+  --float-time: 6.5s;
+  --float-delay: -2s;
+}
+
+.piece-meeple.small {
+  top: 44%;
+  left: 1%;
+  width: 20%;
+  fill: #5cc8ff;
+  rotate: -14deg;
+  --float-time: 8.5s;
+  --float-delay: -5s;
+}
+
+.piece-meeple-shine {
+  fill: none;
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.piece-die {
+  top: 49%;
+  left: 59%;
+  width: 28%;
+  fill: #fff;
+  rotate: 14deg;
+  --float-time: 7s;
+  --float-delay: -4s;
+  --float-by: -9%;
+}
+
+.piece-die-face {
+  fill: #ff6a5c;
+}
+
+.piece-die-shine {
+  fill: rgb(255 255 255 / 20%);
+}
+
+.piece-gem {
+  top: 3%;
+  left: 3%;
+  width: 15%;
+  rotate: -12deg;
+  --float-time: 6s;
+  --float-delay: -1.5s;
+  --float-by: -14%;
+}
+
+.piece-gem-body {
+  fill: #9a7bff;
+}
+
+.piece-gem-top {
+  fill: #cbbcff;
+}
+
+.piece-gem-side {
+  fill: #7d5ff0;
+}
+
+.piece-coin {
+  top: 36%;
+  left: 87%;
+  width: 12%;
+  rotate: -8deg;
+  --float-time: 5.5s;
+  --float-delay: -2.5s;
+  --float-by: -16%;
+}
+
+.piece-coin-face {
+  fill: #ffb824;
+}
+
+.piece-coin-rim {
+  fill: none;
+  stroke: rgb(255 255 255 / 60%);
+  stroke-width: 2.5;
+}
+
+.piece-coin-star {
+  fill: #fff6d6;
+}
+
+/* Four-pointed glints that come and go. */
+.piece-spark {
+  position: absolute;
+  width: 4.5cqi;
+  aspect-ratio: 1;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: piece-twinkle 3.2s ease-in-out infinite;
+}
+
+.piece-spark.one {
+  top: 8%;
+  left: 52%;
+}
+
+.piece-spark.two {
+  top: 80%;
+  left: 50%;
+  width: 3.2cqi;
+  animation-delay: -1.1s;
+}
+
+.piece-spark.three {
+  top: 30%;
+  left: 94%;
+  width: 3.6cqi;
+  animation-delay: -2.1s;
+}
+
+@keyframes piece-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  50% {
+    opacity: 0.95;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece {
+    animation: none;
+  }
+
+  .piece-spark {
+    opacity: 0.8;
+    animation: none;
+  }
+}

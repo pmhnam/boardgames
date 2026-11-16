@@ -1,50 +1,284 @@
 /* The waiting room. Loaded after styles.css and lobby.css, which it builds on. */
 
+/* How much of the table is ready, from 0 to 1. Registered so the rim can be drawn round to it. */
+@property --ready {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .room {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  /* The cloth and the rail of the table, in the game's own colour. */
+  --felt-1: hsl(var(--game-hue) 46% 37%);
+  --felt-2: hsl(var(--game-hue) 52% 21%);
+  --rail: hsl(var(--game-hue) 34% 13%);
 }
 
+.room h1,
+.room h2 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+/* As weak as a bare button, so that a game's own settings keep the shapes they chose. */
+:where(.room) button,
+:where(.room) a.button {
+  border-radius: 0.7rem;
+}
+
+/* The way back, at the head of the page and in the page's own colours. */
 .room-back {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
   align-self: flex-start;
   font-size: var(--text-sm);
-  color: var(--muted);
+  font-weight: 600;
+  color: rgb(255 255 255 / 72%);
   text-decoration: none;
 }
 
 .room-back:hover {
-  color: var(--text);
-  text-decoration: underline;
+  color: #fff;
 }
 
-.room-header {
-  display: flex;
-  gap: var(--space-3);
+.room-back .icon {
+  transition: translate 0.2s var(--ease-out);
+}
+
+.room-back:hover .icon {
+  translate: -0.15rem 0;
+}
+
+/* Which game, and the way in for everyone else: the two things a waiting room is for. */
+
+.room-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-5);
   align-items: center;
+  padding: clamp(1rem, 2.4vw, 1.4rem) clamp(1rem, 3vw, 1.75rem);
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(
+      90% 130% at 100% 0%,
+      hsl(calc(var(--game-hue) + 40) 85% 62% / 50%),
+      transparent 60%
+    ),
+    linear-gradient(135deg, hsl(var(--game-hue) 58% 18%), hsl(calc(var(--game-hue) - 18) 60% 33%));
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-lg);
+  isolation: isolate;
+  animation: rise-in 0.5s var(--ease-out) backwards;
+}
+
+/* The game's picture again, huge and pale, behind its name. */
+.room-hero-ghost {
+  position: absolute;
+  bottom: -4.5rem;
+  left: 32%;
+  z-index: -1;
+  font-size: 14rem;
+  line-height: 1;
+  opacity: 0.1;
+  filter: brightness(0) invert(1);
+  rotate: -14deg;
+}
+
+.room-hero-main {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  min-width: 0;
+}
+
+.room-hero-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  background: rgb(255 255 255 / 16%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 1.2rem;
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 20%);
 }
 
 .room-header-text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
   min-width: 0;
 }
 
 .room-title {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
+  gap: var(--space-2) var(--space-3);
   align-items: center;
 }
 
-.room-header h1 {
+.room-hero h1 {
   margin: 0;
-  font-size: var(--text-2xl);
-  line-height: 1.2;
+  font-size: clamp(1.6rem, 1.25rem + 1.4vw, 2.2rem);
+  font-weight: 800;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
-.room-header p {
+.room-visibility {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.15rem 0.65rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: var(--radius-pill);
+}
+
+.room-hero-lead {
   margin: 0;
+  color: rgb(255 255 255 / 82%);
+  overflow-wrap: anywhere;
+}
+
+/* The invitation, to hand over: the code to read out, or the link to send. */
+.room-ticket {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-3);
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 1.15rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 28%);
+}
+
+.room-ticket h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+/* The code, and beside it the ways to send the link. */
+.room-ticket-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.room-invite-label {
+  grid-area: label;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* The whole of it is the button: the code is what is wanted, and a press takes it. */
+.room .room-code {
+  display: grid;
+  grid-template-areas:
+    'label mark'
+    'code mark';
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1 0 12.5rem;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  color: var(--text);
+  text-align: left;
+  background: var(--bg);
+  border: 1.5px dashed var(--border);
+  border-radius: 0.9rem;
+}
+
+.room .room-code:hover {
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg));
+  border-color: var(--accent);
+}
+
+/* Large enough to be read out across a room, or off a shared screen. */
+.room-code strong {
+  grid-area: code;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+}
+
+.room-code-mark {
+  display: grid;
+  grid-area: mark;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 50%;
+}
+
+.room .room-code.copied {
+  border-color: var(--success);
+  border-style: solid;
+}
+
+.room-code.copied .room-code-mark {
+  color: #fff;
+  background: var(--success);
+  animation: mark-pop 0.4s var(--ease-spring);
+}
+
+.room-invite-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.room-invite-actions button {
+  display: inline-flex;
+  flex: 1;
+  gap: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.room-invite-actions button.copied {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.room-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.room-link code {
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  /* One click takes the whole link, now that the button cannot. */
+  user-select: all;
 }
 
 /* A match is on: the way back into it comes before anything about the room. */
@@ -58,15 +292,26 @@
   font-weight: 600;
   background: color-mix(in srgb, var(--warning) 12%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 
-/* Who is here and what to do next, beside how to bring others in. */
+.room-banner a.button {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+/* The table and what to do next; beside them, for the host, how the match is set up. */
 .room-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   align-items: start;
+}
+
+.room-layout.with-side {
+  grid-template-columns: minmax(0, 1fr) 20rem;
 }
 
 .room-main,
@@ -85,8 +330,9 @@
   padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 1.35rem;
   box-shadow: var(--shadow-sm);
+  animation: rise-in 0.5s 0.08s var(--ease-out) backwards;
 }
 
 .room-panel h2 {
@@ -105,34 +351,84 @@
   justify-content: space-between;
 }
 
-.room-ready-count {
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+/*
+ * The table. Where the panel is narrow it is a strip of cloth over a list of seats; where
+ * there is room, further down, the same seats are set round it.
+ */
+
+.room-table-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  container: room-table / inline-size;
 }
 
-/* How far the table is from everyone being ready. The count beside it says the same. */
-.room-progress {
-  height: 0.35rem;
+.room-table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: --ready 0.5s var(--ease-out);
+  --seat-size: 2.75rem;
+}
+
+.room-table-top {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
   overflow: hidden;
-  background: var(--ground);
-  border-radius: var(--radius-pill);
+  color: #fff;
+  background: radial-gradient(120% 180% at 50% 0%, var(--felt-1), var(--felt-2));
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 8%);
 }
 
-.room-progress span {
-  display: block;
-  height: 100%;
-  background: var(--success);
-  border-radius: inherit;
-  transition: width 0.3s ease;
+/* How far the table is from everyone being ready. The words on it say the same. */
+.room-table-top::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--ready) * 100%);
+  height: 0.3rem;
+  content: '';
+  background: #6ff0aa;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+}
+
+.room-table-icon {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  filter: drop-shadow(0 0.25rem 0.4rem rgb(0 0 0 / 35%));
+}
+
+.room-table-status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+.room-table.go .room-table-top {
+  animation: table-glow 1.8s ease-in-out infinite;
+}
+
+@keyframes table-glow {
+  50% {
+    box-shadow:
+      inset 0 0 0 2px rgb(255 255 255 / 8%),
+      0 0 0 0.3rem rgb(111 240 170 / 30%);
+  }
 }
 
 /* Seats: the people in them, and the ones still free */
 
-.seat-grid {
+.seat-ring {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
   gap: var(--space-2);
   padding: 0;
   margin: 0;
@@ -148,10 +444,19 @@
   padding: var(--space-3);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: 1rem;
   transition:
     background-color 0.2s,
     border-color 0.2s;
+  /* Someone sitting down is seen to. */
+  animation: seat-in 0.45s var(--ease-spring) backwards;
+}
+
+@keyframes seat-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
 }
 
 /* Room for the button in the corner. */
@@ -168,21 +473,136 @@
   border-color: color-mix(in srgb, var(--success) 55%, var(--border));
 }
 
-.seat.skeleton {
-  border-color: transparent;
+.seat-face {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+
+.seat .avatar.large {
+  width: var(--seat-size);
+  height: var(--seat-size);
+  font-size: calc(var(--seat-size) * 0.36);
+  transition: box-shadow 0.3s var(--ease-out);
+}
+
+.seat .avatar.bot {
+  font-size: calc(var(--seat-size) * 0.5);
+}
+
+.seat.ready .avatar {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4.5px var(--success);
+}
+
+/* Whose room it is. */
+.seat-crown {
+  position: absolute;
+  top: -0.45rem;
+  left: -0.4rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.8rem;
+  color: var(--spark-text);
+  background: var(--spark);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+  rotate: -18deg;
+}
+
+/* Ready, or still making up their mind. */
+.seat-mark {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--ground);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.seat-mark.ready {
+  color: #fff;
+  background: var(--success);
+  animation: mark-pop 0.45s var(--ease-spring);
+}
+
+@keyframes mark-pop {
+  from {
+    scale: 0.2;
+  }
+}
+
+.seat-dots {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.seat-dots i {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: dot-hop 1.2s ease-in-out infinite;
+}
+
+.seat-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.seat-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes dot-hop {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+
+  30% {
+    translate: 0 -3px;
+  }
 }
 
 .seat-text {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.15rem;
   min-width: 0;
 }
 
 .seat-name {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
   font-weight: 600;
+}
+
+.seat-name-text {
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.seat-you {
+  flex: none;
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
 }
 
 /* What they are in the room, then whether they are ready: one line where there is room. */
@@ -200,29 +620,61 @@
   background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.seat-status {
-  font-size: var(--text-sm);
-  color: var(--muted);
-}
-
 .seat-status.ready {
   font-weight: 600;
   color: var(--success);
 }
 
+/* A chair nobody is in. The whole of it is pressed: to sit down, or to bring someone. */
 .seat.empty {
+  padding: 0;
   color: var(--muted);
   background: transparent;
   border-style: dashed;
+}
+
+.seat .seat-chair {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: 4.25rem;
+  padding: var(--space-3);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+}
+
+.seat .seat-chair:hover {
+  color: var(--text);
+  background: var(--surface-hover);
 }
 
 .seat.empty .seat-name {
   font-weight: 500;
 }
 
+.seat .avatar.empty {
+  font-size: calc(var(--seat-size) * 0.4);
+  transition:
+    border-color 0.2s,
+    color 0.2s,
+    scale 0.25s var(--ease-spring);
+}
+
+.seat-chair:hover .avatar.empty {
+  color: var(--accent);
+  border-color: var(--accent);
+  scale: 1.08;
+}
+
 /* The match cannot start until someone sits here. */
-.seat.empty.needed {
-  border-color: color-mix(in srgb, var(--warning) 60%, var(--border));
+.seat.empty.needed,
+.seat.empty.needed .avatar.empty {
+  border-color: color-mix(in srgb, var(--warning) 65%, var(--border));
 }
 
 .seat.empty.needed .seat-status {
@@ -239,8 +691,7 @@
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  font-size: 1.15rem;
-  line-height: 1;
+  font-size: 0.9rem;
   color: var(--muted);
   background: transparent;
   border-radius: 50%;
@@ -248,17 +699,395 @@
 
 .seat .seat-remove:not(:disabled):hover {
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
+.room-more-seats {
+  text-align: center;
+}
+
+/* Paper thrown from the middle of the table. */
+.confetti {
+  position: absolute;
+  top: 2rem;
+  left: 50%;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  width: 0.45rem;
+  height: 0.8rem;
+  background: hsl(var(--hue) 90% 62%);
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fly 1.4s var(--ease-out) var(--delay) forwards;
+}
+
+.confetti i:nth-child(3n) {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+}
+
+@keyframes confetti-fly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--spin));
+  }
+}
+
+@media (pointer: coarse) {
+  .seat .seat-remove {
+    width: 2.75rem;
+  }
+
+  .seat:has(.seat-remove) {
+    padding-right: 3.25rem;
+  }
+}
+
+/* The seats set round the table, the viewer's own nearest the reader. */
+@container room-table (min-width: 34rem) {
+  .room-table {
+    display: block;
+    aspect-ratio: 2.3 / 1;
+    min-height: 20rem;
+    max-height: 24rem;
+    --seat-size: 3.5rem;
+    /* As wide as the table has room for between one seat and the next. */
+    --seat-width: clamp(8.5rem, 20cqi, 11rem);
+    /* Over the far seats and under the near ones, for their names. */
+    --tag-room: 1.9rem;
+  }
+
+  .room-table[data-density='cosy'] {
+    --seat-size: 3rem;
+    --seat-width: clamp(6.75rem, 15cqi, 8.5rem);
+  }
+
+  .room-table[data-density='tight'] {
+    aspect-ratio: 1.9 / 1;
+    min-height: 23rem;
+    max-height: 28rem;
+    --seat-size: 2.5rem;
+    --seat-width: clamp(5.25rem, 12.5cqi, 7rem);
+    --tag-room: 1.7rem;
+  }
+
+  /* An oval of cloth inside a dark rail; the seats straddle the rail. */
+  .room-table-top {
+    position: absolute;
+    inset: calc(var(--seat-size) * 0.8 + var(--tag-room))
+      calc(var(--seat-width) / 2 + var(--seat-size) * 0.1);
+    flex-direction: column;
+    gap: var(--space-1);
+    justify-content: center;
+    padding: 0;
+    overflow: visible;
+    text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, var(--felt-1), var(--felt-2) 78%);
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 0.55rem var(--rail),
+      0 1.2rem 2rem rgb(0 0 0 / 24%),
+      inset 0 0.4rem 1.6rem rgb(0 0 0 / 38%);
+  }
+
+  /* The rail lights up, round from the top, as far as the table is ready. */
+  .room-table-top::before {
+    position: absolute;
+    inset: -0.55rem;
+    padding: 0.3rem;
+    content: '';
+    background: conic-gradient(#6ff0aa calc(var(--ready) * 360deg), transparent 0);
+    border-radius: 50%;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .room-table-top::after {
+    display: none;
+  }
+
+  .room-table-icon {
+    font-size: 2.75rem;
+  }
+
+  .confetti {
+    top: 50%;
+  }
+
+  .room-table-status {
+    font-size: 1.2rem;
+  }
+
+  .room-table.go .room-table-top {
+    animation-name: table-glow-round;
+  }
+
+  @keyframes table-glow-round {
+    50% {
+      box-shadow:
+        0 0 0 0.55rem var(--rail),
+        0 0 2.2rem 0.6rem rgb(111 240 170 / 45%),
+        inset 0 0.4rem 1.6rem rgb(0 0 0 / 38%);
+    }
+  }
+
+  .seat-ring {
+    position: absolute;
+    inset: calc(var(--seat-size) / 2 + var(--tag-room)) calc(var(--seat-width) / 2);
+    display: block;
+  }
+
+  /* Hung from the middle of its face, which is where the ring says the seat is. */
+  .seat,
+  .seat.empty,
+  .seat.ready {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    flex-direction: column;
+    gap: 0.3rem;
+    width: var(--seat-width);
+    min-height: 0;
+    padding: 0;
+    text-align: center;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    translate: -50% calc(var(--seat-size) / -2);
+  }
+
+  .seat .seat-chair {
+    flex-direction: column;
+    gap: 0.3rem;
+    min-height: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  /* Across the table the name goes over the face, so that it is the face that is hung. */
+  .seat[data-side='far'],
+  .seat[data-side='far'] .seat-chair {
+    flex-direction: column-reverse;
+  }
+
+  .seat[data-side='far'] {
+    translate: -50% calc(var(--seat-size) / 2 - 100%);
+  }
+
+  .seat .seat-chair:hover {
+    background: none;
+  }
+
+  .seat .avatar.large {
+    box-shadow: 0 0 0 3px var(--surface);
+  }
+
+  .seat.ready .avatar {
+    box-shadow:
+      0 0 0 3px var(--surface),
+      0 0 0 6px var(--success),
+      0 0 1.1rem rgb(111 240 170 / 50%);
+  }
+
+  .seat .avatar.empty {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border-width: 2px;
+    box-shadow: none;
+  }
+
+  /* A name may reach a little past its seat before it is cut short. */
+  .seat-text {
+    flex: none;
+    align-items: center;
+    max-width: 130%;
+  }
+
+  .room-table[data-density='tight'] .seat-text {
+    max-width: 100%;
+  }
+
+  /* A name plate, readable on the cloth and off it. */
+  .seat-name {
+    max-width: 100%;
+    padding: 0.1rem 0.6rem;
+    font-size: 0.9rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .seat-name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The viewer's own plate is filled in; the word for it is kept for a screen reader. */
+  .seat.you .seat-name {
+    color: var(--accent-text);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .seat-you {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .seat.empty .seat-name {
+    color: var(--muted);
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  /* The face, the crown and the mark say all of this; here it is for a screen reader. */
+  .seat-meta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .room-table[data-density='tight'] .seat-name {
+    padding-inline: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  /* Small faces get small marks, or there is no face left to see. */
+  .room-table[data-density='tight'] :is(.seat-mark, .seat-crown) {
+    width: 1.1rem;
+    height: 1.1rem;
+    font-size: 0.7rem;
+  }
+
+  .seat:has(.seat-remove) {
+    padding-right: 0;
+  }
+
+  /* On the shoulder of the face, and out of the way until the seat is reached for. */
+  .seat .seat-remove {
+    top: -0.5rem;
+    right: calc(50% - var(--seat-size) / 2 - 0.6rem);
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.8rem;
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+  }
+
+  .seat[data-side='far'] .seat-remove {
+    top: auto;
+    bottom: calc(var(--seat-size) - 1rem);
+  }
+
+  .seat:hover .seat-remove,
+  .seat .seat-remove:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .seat .seat-remove {
+      width: 2rem;
+      height: 2rem;
+      opacity: 1;
+    }
+  }
+}
+
+/* A computer player, and how good it should be. */
 .room-add-bot {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-3);
   align-items: center;
-  justify-content: space-between;
   padding-top: var(--space-3);
   border-top: 1px solid var(--border);
+}
+
+.room-add-bot-label {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin-right: auto;
+  font-weight: 600;
+}
+
+.room-add-bot button {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+/* A few choices in a row, one of them pressed in. */
+.segmented {
+  display: inline-flex;
+  min-width: 0;
+  padding: 3px;
+  margin: 0;
+  background: var(--ground);
+  border: 0;
+  border-radius: 0.75rem;
+}
+
+.segmented label {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.segmented span {
+  display: block;
+  padding: 0.3rem 0.8rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 0.55rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.segmented input:checked + span {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.segmented input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* What happens next, kept in reach however long the page above it is. */
@@ -272,14 +1101,20 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-3) var(--space-4);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px) saturate(1.4);
+  transition: border-color 0.3s;
+}
+
+.room-actions.go {
+  border-color: color-mix(in srgb, var(--spark) 70%, var(--border));
 }
 
 .room-actions-hint {
-  flex: 1 1 14rem;
+  flex: 1 1 9rem;
   margin: 0;
   font-weight: 600;
 }
@@ -290,12 +1125,60 @@
   gap: var(--space-2);
   align-items: center;
   justify-content: flex-end;
+  /* Against the far edge, on a line of their own as much as beside the words. */
+  margin-left: auto;
 }
 
 .room-actions-buttons button {
-  padding: 0.6rem 1.1rem;
-  font-weight: 600;
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.25rem;
+  font-size: 1.02rem;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+/* Ready is the colour ready is drawn in everywhere else on the page. */
+.room .room-ready {
+  color: #fff;
+  background: color-mix(in srgb, var(--success) 84%, black);
+}
+
+.room .room-ready:not(:disabled):hover {
+  background: color-mix(in srgb, var(--success) 72%, black);
+}
+
+/* The one press everyone has been waiting for. */
+.room .room-start {
+  color: var(--spark-text);
+  background: linear-gradient(180deg, #ffd768, var(--spark));
+  box-shadow:
+    0 0.4rem 1.2rem rgb(255 184 36 / 40%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+  animation: start-beckon 1.8s ease-in-out infinite;
+}
+
+.room .room-start:not(:disabled):hover {
+  background: linear-gradient(180deg, #ffe085, #ffc64a);
+}
+
+.room-start .icon {
+  transition: translate 0.2s var(--ease-out);
+}
+
+.room-start:hover .icon {
+  translate: 0.2rem 0;
+}
+
+@keyframes start-beckon {
+  50% {
+    box-shadow:
+      0 0.4rem 1.2rem rgb(255 184 36 / 40%),
+      0 0 0 0.4rem rgb(255 184 36 / 22%),
+      inset 0 1px 0 rgb(255 255 255 / 60%);
+  }
 }
 
 /* The way out is there, and is not what the eye lands on. */
@@ -313,94 +1196,110 @@
   margin: 0;
 }
 
-/* The way in for everyone else, so it gets a place of its own. */
-
-.room-code,
-.room-link {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
+/* A word that something was copied, over the bottom of the page for a moment. */
+.room-toast-area {
+  position: fixed;
+  bottom: 6rem;
+  left: 50%;
+  z-index: 40;
+  pointer-events: none;
+  translate: -50% 0;
 }
 
-.room-invite-label {
-  font-size: var(--text-sm);
+.room-toast {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  padding: 0.5rem 1rem;
   font-weight: 600;
-  color: var(--muted);
+  color: #fff;
+  white-space: nowrap;
+  background: rgb(18 22 40 / 92%);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 0.3s var(--ease-spring);
 }
 
-/* Large enough to be read out across a room, or off a shared screen. */
-.room-code strong {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 2rem;
-  line-height: 1.15;
-  letter-spacing: 0.18em;
-  user-select: all;
+.room-toast .icon {
+  color: #6ff0aa;
 }
 
-.room-link code {
-  padding: var(--space-2) var(--space-3);
-  font-size: var(--text-sm);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  /* One click takes the whole link, for when the button cannot. */
-  user-select: all;
-}
-
-.room-invite-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.room-invite-actions button {
-  flex: 1;
-  font-weight: 600;
-}
-
-.room-invite-actions button.copied {
-  color: var(--success);
-  border-color: var(--success);
-}
-
-.room-invite .error {
-  font-size: var(--text-sm);
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 0.6rem;
+    scale: 0.92;
+  }
 }
 
 /* Loading */
 
-.room-skeleton-title {
-  height: 1.6rem;
+.room-hero.skeleton {
+  height: 11rem;
+  box-shadow: none;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-.room-skeleton-invite {
-  height: 14rem;
-  border-radius: var(--radius-lg);
+.room-skeleton-table {
+  height: 26rem;
+  border-color: transparent;
+  box-shadow: none;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-@media (pointer: coarse) {
-  .seat .seat-remove {
-    width: 2.75rem;
+@media (prefers-color-scheme: dark) {
+  .room .room-ready {
+    color: #0b1f14;
+    background: var(--success);
   }
 
-  .seat:has(.seat-remove) {
-    padding-right: 3.25rem;
+  .room .room-ready:not(:disabled):hover {
+    background: color-mix(in srgb, var(--success) 85%, white);
+  }
+
+  .room-hero {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 0 0 1px rgb(255 255 255 / 8%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .room-hero,
+  .room-panel,
   .seat,
-  .room-progress span {
+  .seat-mark.ready,
+  .seat-dots i,
+  .room-table.go .room-table-top,
+  .room .room-start,
+  .room-toast,
+  .room-code.copied .room-code-mark {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
+  }
+
+  .room-table,
+  .seat,
+  .seat .avatar,
+  .room-back .icon,
+  .room-start .icon {
     transition: none;
+  }
+
+  .seat-chair:hover .avatar.empty {
+    scale: none;
   }
 }
 
 @media (max-width: 56rem) {
   /*
-   * One column: the table first, then the invitation and the settings. The two columns give
-   * their panels to the page, so the bar of actions can come last and stay at the bottom.
+   * One column: the table first, then the settings. The two columns give their panels to the
+   * page, so the bar of actions can come last and stay at the bottom.
    */
-  .room-layout {
+  .room-layout.with-side {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -410,26 +1309,64 @@
   }
 
   .room-actions {
-    order: 1;
     bottom: var(--space-2);
+    order: 1;
+  }
+
+  /* The name of the game over the invitation, each the width of the page. */
+  .room-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .room-ticket {
+    width: auto;
+  }
+
+  .room-hero-ghost {
+    top: -2rem;
+    right: -2rem;
+    bottom: auto;
+    left: auto;
+    font-size: 11rem;
+  }
+
+  .room-ticket {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+
+  .room-ticket-row {
+    flex-wrap: wrap;
+  }
+
+  .room-invite-actions {
+    flex: 1 1 auto;
   }
 }
 
 @media (max-width: 40rem) {
-  .room-header h1 {
-    font-size: var(--text-xl);
+  .room-hero {
+    border-radius: 1.25rem;
+  }
+
+  .room-hero-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    font-size: 2rem;
+    border-radius: 1rem;
   }
 
   .room-panel {
     padding: var(--space-3);
+    border-radius: 1.1rem;
   }
 
-  .seat-grid {
+  .seat-ring {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .room-actions {
     padding: var(--space-3);
+    border-radius: 1.1rem;
   }
 
   /* What is going on and the way out on one line, then the buttons across the bar. */
@@ -445,5 +1382,16 @@
 
   .room-actions-buttons button {
     flex: 1;
+    min-width: 0;
+    padding-inline: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .room-add-bot-label {
+    flex-basis: 100%;
+  }
+
+  .room-toast-area {
+    bottom: 8.5rem;
   }
 }

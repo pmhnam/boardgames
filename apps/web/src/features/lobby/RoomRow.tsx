@@ -4,10 +4,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import { getGameUi } from '../../games/registry';
 import { useGameConfig } from '../../games/useGameConfig';
 import { AvatarStack, type AvatarPerson } from '../../shared/components/Avatar';
+import { IconArrowRight, IconEye } from '../../shared/components/icons';
 import { errorText } from '../../shared/i18n/errors';
 import { useLocale, useT, type Translate } from '../../shared/i18n/useT';
 import { joinRoom } from '../rooms/joinRoom';
-import { GameIcon } from './GameIcon';
+import { GameIcon, gameHueStyle } from './GameIcon';
 import { countBots, type ListedRoom } from './rooms';
 
 /** The facts about a room that fit on one line: its code, who is seated, how it is set up. */
@@ -80,7 +81,10 @@ export function RoomRow({
   const actionLabel = (action: string) => `${action}: ${gameName}, ${hostLine}`;
 
   return (
-    <li className={standing === 'joinable' ? 'room-row' : 'room-row closed'}>
+    <li
+      className={standing === 'joinable' ? 'room-row' : 'room-row closed'}
+      style={gameHueStyle(getGameUi(room.gameType)?.card?.hue)}
+    >
       <GameIcon gameType={room.gameType} displayName={gameName} />
       <div className="room-row-main">
         <span className="room-row-title">
@@ -104,6 +108,7 @@ export function RoomRow({
             onClick={() => join.mutate()}
           >
             {join.isPending ? t('room.joining') : t('room.join')}
+            <IconArrowRight />
           </button>
         )}
         {standing === 'full' && <span className="badge">{t('room.full')}</span>}
@@ -116,6 +121,7 @@ export function RoomRow({
             to={`/matches/${room.currentMatchId}`}
             aria-label={actionLabel(t('room.watch'))}
           >
+            <IconEye />
             {t('room.watch')}
           </Link>
         )}

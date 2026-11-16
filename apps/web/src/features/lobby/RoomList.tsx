@@ -7,6 +7,26 @@ import { countRoomsByGame, filterRooms, type ListedRoom } from './rooms';
 
 const PLACEHOLDER_ROWS = [0, 1, 2];
 
+/** A table laid and nobody at it yet. Decoration for the empty list. */
+function EmptyTable() {
+  return (
+    <svg className="lobby-empty-art" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <ellipse className="empty-table-shadow" cx="80" cy="84" rx="58" ry="7" />
+      <circle className="empty-table-chair" cx="26" cy="46" r="11" />
+      <circle className="empty-table-chair" cx="134" cy="46" r="11" />
+      <circle className="empty-table-chair" cx="56" cy="16" r="11" />
+      <circle className="empty-table-chair" cx="104" cy="16" r="11" />
+      <ellipse className="empty-table-top" cx="80" cy="50" rx="46" ry="27" />
+      <g transform="rotate(-12 80 50)">
+        <rect className="empty-table-die" x="68" y="38" width="24" height="24" rx="6.5" />
+        <circle className="empty-table-pip" cx="74.5" cy="44.5" r="2.2" />
+        <circle className="empty-table-pip" cx="80" cy="50" r="2.2" />
+        <circle className="empty-table-pip" cx="85.5" cy="55.5" r="2.2" />
+      </g>
+    </svg>
+  );
+}
+
 /** Other people's rooms, across every game: the ones with a free seat first. */
 export function RoomList({
   rooms,
@@ -16,6 +36,7 @@ export function RoomList({
   isPending,
   error,
   onRetry,
+  onPickGame,
 }: {
   rooms: ListedRoom[];
   gameByType: ReadonlyMap<string, GameDefinitionDto>;
@@ -26,6 +47,8 @@ export function RoomList({
   isPending: boolean;
   error: unknown;
   onRetry(): void;
+  /** Asked for from the empty list: the way to the first room is through a game. */
+  onPickGame(): void;
 }) {
   const t = useT();
   const counts = countRoomsByGame(rooms);
@@ -89,12 +112,14 @@ export function RoomList({
         </ul>
       ) : (
         error === null && (
-          <p className="lobby-empty">
-            <span className="lobby-empty-art" aria-hidden="true">
-              🎲
-            </span>
-            {t('lobby.noRooms')}
-          </p>
+          <div className="lobby-empty rich">
+            <EmptyTable />
+            <strong>{t('lobby.noRooms.title')}</strong>
+            <p>{t('lobby.noRooms')}</p>
+            <button type="button" className="secondary" onClick={onPickGame}>
+              {t('lobby.noRooms.cta')}
+            </button>
+          </div>
         )
       )}
     </section>

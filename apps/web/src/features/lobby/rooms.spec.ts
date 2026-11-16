@@ -6,6 +6,7 @@ import {
   countRoomsByGame,
   filterRooms,
   partitionRooms,
+  pickQuickJoin,
   type ListedRoom,
 } from './rooms';
 
@@ -150,5 +151,37 @@ describe('narrowing the room list to one game', () => {
 
   it('drops the pick once that game has no room left', () => {
     expect(filterRooms(rooms, 'avalon')).toEqual({ active: null, shown: rooms });
+  });
+});
+
+describe('pickQuickJoin', () => {
+  const seated = (...ids: string[]) => ids.map((id) => member(id));
+  const listed = (standing: ListedRoom['standing'], patch: Partial<RoomDto> & { id: string }) => ({
+    room: room(patch),
+    standing,
+  });
+
+  it('picks the room with a free seat that is closest to full', () => {
+    const picked = pickQuickJoin([
+      listed('joinable', { id: 'a' }),
+      listed('joinable', { id: 'b', members: seated('p', 'q') }),
+      listed('full', { id: 'c', members: seated('p', 'q', 'r') }),
+    ]);
+    expect(picked?.id).toBe('b');
+  });
+
+  it('keeps the first of two that are as full as each other', () => {
+    const picked = pickQuickJoin([
+      listed('joinable', { id: 'a' }),
+      listed('joinable', { id: 'b' }),
+    ]);
+    expect(picked?.id).toBe('a');
+  });
+
+  it('has nothing to offer when no room has a free seat', () => {
+    expect(
+      pickQuickJoin([listed('full', { id: 'a' }), listed('watchable', { id: 'b' })]),
+    ).toBeNull();
+    expect(pickQuickJoin([])).toBeNull();
   });
 });

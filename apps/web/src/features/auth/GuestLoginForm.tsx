@@ -3,6 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiRequestError, api } from '../../shared/api/http';
+import { BrandMark } from '../../shared/components/BrandMark';
+import { GamePieces } from '../../shared/components/GamePieces';
 import { errorText } from '../../shared/i18n/errors';
 import { useT } from '../../shared/i18n/useT';
 import { useAuthStore } from './auth.store';
@@ -26,31 +28,36 @@ export function GuestLoginForm() {
     login.error instanceof ApiRequestError && login.error.code === ErrorCodes.PasswordRequired;
 
   return (
-    <form className="card narrow login" onSubmit={submit}>
-      <span className="login-mark" aria-hidden="true">
-        🎲
-      </span>
-      <h1>{t('login.title')}</h1>
-      <p className="muted login-intro">{t('login.intro')}</p>
-      <label htmlFor="display-name">{t('login.displayName')}</label>
-      <input
-        id="display-name"
-        value={displayName}
-        maxLength={32}
-        placeholder={t('login.placeholder')}
-        autoComplete="username"
-        autoFocus
-        onChange={(event) => setDisplayName(event.target.value)}
-      />
-      <button type="submit" disabled={!displayName.trim() || login.isPending}>
-        {t('login.submit')}
-      </button>
-      {login.isError && (
-        <p className="error" role="alert">
-          {errorText(t, login.error)}
-        </p>
-      )}
-      {needsPassword && <Link to="/admin/login">{t('login.adminLink')}</Link>}
-    </form>
+    <div className="login-page">
+      <form className="card login" onSubmit={submit}>
+        <span className="login-mark">
+          <BrandMark />
+        </span>
+        <h1>{t('login.title')}</h1>
+        <p className="muted login-intro">{t('login.intro')}</p>
+        <label htmlFor="display-name">{t('login.displayName')}</label>
+        <input
+          id="display-name"
+          value={displayName}
+          maxLength={32}
+          placeholder={t('login.placeholder')}
+          autoComplete="username"
+          autoFocus
+          onChange={(event) => setDisplayName(event.target.value)}
+        />
+        <button type="submit" disabled={!displayName.trim() || login.isPending}>
+          {t('login.submit')}
+        </button>
+        {login.isError && (
+          <p className="error" role="alert">
+            {errorText(t, login.error)}
+          </p>
+        )}
+        {needsPassword && <Link to="/admin/login">{t('login.adminLink')}</Link>}
+      </form>
+      <div className="login-art">
+        <GamePieces />
+      </div>
+    </div>
   );
 }

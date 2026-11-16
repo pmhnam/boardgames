@@ -1,11 +1,13 @@
 import type { GameDefinitionDto, RoomDto } from '@bgp/shared-types';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { getGameUi } from '../../games/registry';
 import { api } from '../../shared/api/http';
 import { AvatarStack } from '../../shared/components/Avatar';
+import { IconArrowRight } from '../../shared/components/icons';
 import { errorText } from '../../shared/i18n/errors';
 import { useT } from '../../shared/i18n/useT';
-import { GameIcon } from './GameIcon';
+import { GameIcon, gameHueStyle } from './GameIcon';
 import { RoomFacts, roomFaces, roomHostLine } from './RoomRow';
 
 function MyRoom({ room, game }: { room: RoomDto; game: GameDefinitionDto | undefined }) {
@@ -23,7 +25,7 @@ function MyRoom({ room, game }: { room: RoomDto; game: GameDefinitionDto | undef
   const matchId = room.status === 'in_match' ? room.currentMatchId : null;
 
   return (
-    <li className="room-row">
+    <li className="room-row" style={gameHueStyle(getGameUi(room.gameType)?.card?.hue)}>
       <GameIcon gameType={room.gameType} displayName={gameName} />
       <div className="room-row-main">
         <span className="room-row-title">
@@ -48,6 +50,7 @@ function MyRoom({ room, game }: { room: RoomDto; game: GameDefinitionDto | undef
         {matchId ? (
           <Link className="button" to={`/matches/${matchId}`}>
             {t('continue.resume')}
+            <IconArrowRight />
           </Link>
         ) : (
           <>
@@ -63,6 +66,7 @@ function MyRoom({ room, game }: { room: RoomDto; game: GameDefinitionDto | undef
             </button>
             <Link className="button" to={`/rooms/${room.id}`}>
               {t('room.open')}
+              <IconArrowRight />
             </Link>
           </>
         )}

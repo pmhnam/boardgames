@@ -88,3 +88,17 @@ export function filterRooms(
 export function countBots(room: RoomDto): number {
   return room.members.filter((member) => member.botLevel !== null).length;
 }
+
+/**
+ * The room to drop someone into when they just want to play: of the ones with a free seat,
+ * the one closest to full, since that is the one closest to starting. The list is already
+ * newest first, which settles a tie.
+ */
+export function pickQuickJoin(rooms: readonly ListedRoom[]): RoomDto | null {
+  let best: RoomDto | null = null;
+  for (const { room, standing } of rooms) {
+    if (standing !== 'joinable') continue;
+    if (best === null || room.members.length > best.members.length) best = room;
+  }
+  return best;
+}

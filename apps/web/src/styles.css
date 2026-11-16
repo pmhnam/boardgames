@@ -30,6 +30,17 @@
   --text-lg: 1.15rem;
   --text-xl: 1.4rem;
   --text-2xl: 1.75rem;
+  /* For names and headings; what is read at length stays in the system's own face. */
+  --font-display: 'Bricolage Grotesque Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Overshoots a little and settles, as a piece put down does. */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* The one warm colour: for the thing that would be a pity to miss. */
+  --spark: #ffb824;
+  --spark-text: #2b1a00;
+  /* A table under a lamp at night. Dark in either theme, with white text on it. */
+  --night: linear-gradient(135deg, #0d1640 0%, #182a78 52%, #2748b8 100%);
+  --shadow-lg: 0 4px 10px rgb(16 24 64 / 8%), 0 18px 44px rgb(16 24 64 / 16%);
   font-family:
     system-ui,
     -apple-system,
@@ -55,6 +66,8 @@
     --warning: #e0a94f;
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
     --shadow-md: 0 2px 4px rgb(0 0 0 / 30%), 0 8px 22px rgb(0 0 0 / 40%);
+    --shadow-lg: 0 4px 10px rgb(0 0 0 / 30%), 0 18px 44px rgb(0 0 0 / 50%);
+    --night: linear-gradient(135deg, #0b1233 0%, #142362 52%, #1f3a96 100%);
   }
 }
 
@@ -121,10 +134,12 @@ h2 {
 /* Two classes, to keep the name in the text's colour rather than a secondary button's. */
 .account-menu .account-menu-button {
   display: inline-flex;
-  gap: var(--space-1);
+  gap: var(--space-2);
   align-items: center;
-  padding: 0.3rem 0.6rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.3rem;
+  font-weight: 600;
   color: var(--text);
+  border-radius: var(--radius-pill);
 }
 
 .account-menu-name {
@@ -147,8 +162,16 @@ h2 {
   padding: var(--space-3);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: menu-in 0.18s var(--ease-out);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    translate: 0 -0.35rem;
+  }
 }
 
 .account-menu-panel[hidden] {
@@ -204,48 +227,153 @@ h2 {
   margin: 0;
 }
 
-/* The first thing a newcomer sees: the way in, and nothing else. */
+/* The first thing a newcomer sees: the way in, beside the pieces waiting on the table. */
+.login-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+  align-items: center;
+  max-width: 56rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  margin: min(8vh, 3.5rem) auto 0;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 95% at 80% 45%, rgb(255 184 36 / 22%), transparent 62%),
+    radial-gradient(60% 80% at 0% 100%, rgb(64 196 255 / 22%), transparent 60%), var(--night);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-lg);
+  isolation: isolate;
+}
+
+.login-art {
+  width: 100%;
+  max-width: 24rem;
+  justify-self: center;
+}
+
 .card.login {
   gap: var(--space-3);
   padding: var(--space-5);
-  margin-top: min(12vh, 5rem);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
+  border: 0;
+  border-radius: 1.35rem;
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 28%);
+  animation: login-in 0.5s var(--ease-out) backwards;
+}
+
+@keyframes login-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
 }
 
 .card.login h1 {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
 }
 
 .card.login label {
   font-weight: 600;
 }
 
+.card.login input {
+  padding: 0.7rem 0.8rem;
+  font-size: 1.05rem;
+  border-radius: 0.75rem;
+}
+
 .card.login button {
-  padding: 0.6rem 0.8rem;
-  font-weight: 600;
+  padding: 0.7rem 0.8rem;
+  font-weight: 700;
+  border-radius: 0.75rem;
 }
 
 .login-mark {
   display: grid;
   place-items: center;
   align-self: flex-start;
-  width: 3.25rem;
-  height: 3.25rem;
-  font-size: 1.9rem;
-  line-height: 1;
+  width: 3.5rem;
+  height: 3.5rem;
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  border-radius: var(--radius-lg);
+  border-radius: 1rem;
+}
+
+.login-mark .brand-mark {
+  width: 2.4rem;
+  height: 2.4rem;
 }
 
 .brand {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
   text-decoration: none;
 }
 
+.brand-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .brand-mark {
-  margin-right: 0.4rem;
+  flex: none;
+  width: 1.8rem;
+  height: 1.8rem;
+  transition: rotate 0.5s var(--ease-spring);
+}
+
+/* The die turns over when it is reached for. */
+.brand:hover .brand-mark {
+  rotate: 90deg;
+}
+
+.brand-mark-die {
+  fill: var(--accent);
+}
+
+.brand-mark-pip {
+  fill: #fff;
+}
+
+.brand-mark-pip.spark {
+  fill: var(--spark);
+}
+
+/* A wash of colour behind a page that has no table of its own to look at. */
+.page-glow::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: '';
+  background:
+    radial-gradient(
+      60rem 34rem at 8% -8%,
+      color-mix(in srgb, var(--accent) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      46rem 30rem at 100% 4%,
+      color-mix(in srgb, var(--spark) 11%, transparent),
+      transparent 70%
+    );
+}
+
+/* The size of the text around it, and its colour. */
+.icon {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 main {
@@ -353,6 +481,24 @@ button:where(:not(:disabled):hover) {
   background: var(--accent-hover);
 }
 
+/*
+ * A press is felt. Not on a board: the games move their own pieces, and a piece that is a
+ * button would be moved twice.
+ */
+:where(button, a.button):not(:where(.game-area *)) {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.2s,
+    translate 0.15s var(--ease-out),
+    scale 0.12s var(--ease-out);
+}
+
+:where(button:not(:disabled), a.button):not(:where(.game-area *)):active {
+  scale: 0.97;
+}
+
 button.secondary,
 button.link {
   color: var(--accent);
@@ -432,7 +578,30 @@ html:has(dialog[open]) {
 }
 
 .confirm-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
+  background: rgb(8 12 30 / 55%);
+}
+
+/* A dialog comes up to meet the reader rather than appearing. */
+:is(.confirm-dialog, .create-dialog)[open] {
+  animation: dialog-in 0.22s var(--ease-out);
+}
+
+:is(.confirm-dialog, .create-dialog)[open]::backdrop {
+  animation: backdrop-in 0.22s ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+    scale: 0.97;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .confirm-dialog-body {
@@ -505,10 +674,21 @@ code {
 
   .brand {
     flex: 1 1 0;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  /* The pieces go behind the way in, off the corner, and show over the top of it. */
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 6.5rem;
+    margin-top: var(--space-2);
+  }
+
+  .login-art {
+    position: absolute;
+    top: -1rem;
+    right: -2rem;
+    z-index: -1;
+    width: 14rem;
   }
 
   .app-game-controls {
@@ -730,8 +910,25 @@ td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
+  .skeleton,
+  .card.login,
+  .account-menu-panel,
+  :is(.confirm-dialog, .create-dialog)[open],
+  :is(.confirm-dialog, .create-dialog)[open]::backdrop {
     animation: none;
+  }
+
+  .brand-mark,
+  :where(button, a.button):not(:where(.game-area *)) {
+    transition: none;
+  }
+
+  .brand:hover .brand-mark {
+    rotate: none;
+  }
+
+  :where(button:not(:disabled), a.button):not(:where(.game-area *)):active {
+    scale: none;
   }
 }
 

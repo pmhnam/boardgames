@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useState } from 'react';
 import { AccountMenu } from '../shared/components/AccountMenu';
+import { BrandMark } from '../shared/components/BrandMark';
 import { HeaderControlsTarget } from '../shared/components/HeaderControls';
 import { useAuthStore } from '../features/auth/auth.store';
 import { isAdmin } from '../features/auth/roles';
@@ -32,10 +33,8 @@ export function AppLayout() {
         <div className="app">
           <header className="app-header">
             <Link to="/" className="brand">
-              <span className="brand-mark" aria-hidden="true">
-                🎲
-              </span>
-              {t('app.name')}
+              <BrandMark />
+              <span className="brand-name">{t('app.name')}</span>
             </Link>
             <div className="app-header-tools">
               <div className="app-game-controls" ref={setControlsTarget} />
@@ -46,7 +45,12 @@ export function AppLayout() {
                     {links}
                   </nav>
                   <ConnectionIndicator />
-                  <AccountMenu name={session.user.displayName} links={links} onSignOut={signOut} />
+                  <AccountMenu
+                    userId={session.user.id}
+                    name={session.user.displayName}
+                    links={links}
+                    onSignOut={signOut}
+                  />
                 </>
               ) : (
                 <LanguageSwitcher />

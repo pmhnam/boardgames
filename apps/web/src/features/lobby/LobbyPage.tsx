@@ -9,16 +9,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { gamesQuery } from '../../games/gamesQuery';
 import { getGameUi } from '../../games/registry';
 import { api } from '../../shared/api/http';
+import { GamePieces } from '../../shared/components/GamePieces';
 import { useT } from '../../shared/i18n/useT';
 import { useSocket } from '../../shared/websocket/SocketProvider';
 import { useAuthStore } from '../auth/auth.store';
 import { ContinueSection } from './ContinueSection';
 import { CreateRoomDialog } from './CreateRoomDialog';
 import { GameCard } from './GameCard';
+import { greetingKey } from './greeting';
 import { JoinCodeForm } from './JoinCodeForm';
+import { QuickJoin } from './QuickJoin';
 import { RetryNotice } from './RetryNotice';
 import { RoomList } from './RoomList';
-import { partitionRooms } from './rooms';
+import { partitionRooms, pickQuickJoin } from './rooms';
 import './lobby.css';
 
 /**
@@ -31,11 +34,11 @@ const PLACEHOLDER_CARDS = [0, 1, 2, 3];
 
 const isDemo = (game: GameDefinitionDto) => getGameUi(game.gameType)?.card?.demo === true;
 
-/** Brings the room list into view, without the glide for someone who asked for less motion. */
-function scrollToRooms() {
+/** Brings a part of the page into view, without the glide for someone who asked for less motion. */
+function scrollToSection(id: 'games' | 'open-rooms') {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   document
-    .getElementById('open-rooms')
+    .getElementById(id)
     ?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
@@ -45,6 +48,8 @@ export function LobbyPage() {
   const [creating, setCreating] = useState<GameDefinitionDto | null>(null);
   /** The game the room list is narrowed to. */
   const [roomFilter, setRoomFilter] = useState<string | null>(null);
+  // The hour the page was opened at: a greeting that changed under the reader would be odd.
+  const [hour] = useState(() => new Date().getHours());
   const queryClient = useQueryClient();
   const socket = useSocket();
 
@@ -98,13 +103,14 @@ export function LobbyPage() {
     return counts;
   }, [others]);
   const waitingRooms = others.filter((entry) => entry.standing === 'joinable').length;
+  const quickJoin = useMemo(() => pickQuickJoin(others), [others]);
   const matchesInPlay = (rooms.data ?? []).filter((room) => room.status === 'in_match').length;
 
   return (
     <div className="lobby">
       <div className="lobby-hero">
         <div className="lobby-hero-text">
-          <h1>{t('lobby.greeting', { name: user?.displayName ?? '' })}</h1>
+          <h1>{t(greetingKey(hour), { name: user?.displayName ?? '' })}</h1>
           <p className="lobby-hero-lead">{t('lobby.subtitle')}</p>
           {(waitingRooms > 0 || matchesInPlay > 0) && (
             <ul className="lobby-stats">
@@ -119,14 +125,23 @@ export function LobbyPage() {
               )}
             </ul>
           )}
+          <div className="lobby-hero-actions">
+            {quickJoin && <QuickJoin room={quickJoin} game={gameByType.get(quickJoin.gameType)} />}
+            <JoinCodeForm />
+          </div>
         </div>
-        <JoinCodeForm />
+        <div className="lobby-hero-art">
+          <GamePieces />
+        </div>
       </div>
 
       <ContinueSection rooms={mine} gameByType={gameByType} />
 
-      <section className="lobby-section" aria-labelledby="games-title">
-        <h2 id="games-title">{t('lobby.games')}</h2>
+      <section id="games" className="lobby-section" aria-labelledby="games-title">
+        <h2 id="games-title">
+          {t('lobby.games')}
+          {gameList.length > 0 && <span className="chip">{gameList.length}</span>}
+        </h2>
         {games.isPending ? (
           <ul className="game-grid" aria-busy="true">
             {PLACEHOLDER_CARDS.map((card) => (
@@ -139,15 +154,16 @@ export function LobbyPage() {
           <p className="lobby-empty">{t('lobby.noGames')}</p>
         ) : (
           <ul className="game-grid">
-            {gameList.map((game) => (
+            {gameList.map((game, index) => (
               <GameCard
                 key={game.gameType}
                 game={game}
+                index={index}
                 joinableRooms={joinableByGame.get(game.gameType) ?? 0}
                 onCreate={() => setCreating(game)}
                 onShowRooms={() => {
                   setRoomFilter(game.gameType);
-                  scrollToRooms();
+                  scrollToSection('open-rooms');
                 }}
               />
             ))}
@@ -163,6 +179,7 @@ export function LobbyPage() {
         isPending={rooms.isPending}
         error={rooms.error}
         onRetry={() => void rooms.refetch()}
+        onPickGame={() => scrollToSection('games')}
       />
 
       {creating && (

@@ -4,14 +4,18 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  padding-bottom: var(--space-6);
 }
 
 .lobby h1 {
   margin: 0;
-  font-size: clamp(1.6rem, 1.25rem + 1.6vw, 2.25rem);
-  line-height: 1.15;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.3rem + 2.6vw, 3rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .lobby h2 {
@@ -19,16 +23,30 @@
   gap: var(--space-2);
   align-items: center;
   margin: 0 0 var(--space-3);
-  font-size: var(--text-xl);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  letter-spacing: -0.015em;
 }
 
 .lobby h3 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
 }
 
 .lobby p {
   margin: 0;
+}
+
+/*
+ * Rounder than the tables' own controls: nothing here is a playing piece. As weak as a bare
+ * button, so that a game's own settings keep the shapes they chose.
+ */
+:where(.lobby, .create-dialog) button,
+:where(.lobby, .create-dialog) a.button {
+  border-radius: 0.7rem;
 }
 
 /* The filter chips land the room list here; clear of the top edge when they do. */
@@ -36,43 +54,70 @@
   scroll-margin-top: var(--space-4);
 }
 
-/* Greeting, what is going on right now, and the room-code box */
+/* Whatever comes into the page comes up into it. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
+
+/* The greeting: a lamp-lit table at night, in either theme */
 
 .lobby-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-6);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: var(--space-5);
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-5);
+  padding: clamp(1.25rem, 3.6vw, 2.75rem);
+  overflow: hidden;
+  color: #fff;
   background:
-    radial-gradient(
-      120% 150% at 0% 0%,
-      color-mix(in srgb, var(--accent) 16%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      90% 130% at 100% 100%,
-      color-mix(in srgb, var(--success) 13%, transparent),
-      transparent 55%
-    ),
-    var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+    radial-gradient(70% 95% at 84% 42%, rgb(255 184 36 / 22%), transparent 62%),
+    radial-gradient(60% 80% at 0% 100%, rgb(64 196 255 / 22%), transparent 60%), var(--night);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-lg);
+  /* The glints and the grain stay inside, under the words. */
+  isolation: isolate;
+  --live: #5fe3a1;
+}
+
+/* A fine grid of points, fading out toward the words. */
+.lobby-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: '';
+  background-image: radial-gradient(rgb(255 255 255 / 13%) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(115deg, transparent 25%, #000 95%);
 }
 
 .lobby-hero-text {
   display: flex;
-  flex: 1 1 18rem;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-width: 0;
+  animation: rise-in 0.6s var(--ease-out) backwards;
 }
 
 .lobby-hero-lead {
-  max-width: 34rem;
-  font-size: 1.05rem;
-  color: var(--muted);
+  max-width: 32rem;
+  font-size: 1.1rem;
+  color: rgb(255 255 255 / 78%);
+}
+
+.lobby-hero-art {
+  width: 100%;
+  max-width: 26rem;
+  justify-self: end;
+  animation: rise-in 0.8s 0.1s var(--ease-out) backwards;
+}
+
+.lobby-hero .error {
+  font-size: var(--text-sm);
+  color: #ffc2bb;
 }
 
 .lobby-stats {
@@ -80,7 +125,7 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   padding: 0;
-  margin: var(--space-1) 0 0;
+  margin: 0;
   list-style: none;
 }
 
@@ -88,18 +133,18 @@
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
-  padding: 0.2rem 0.7rem;
+  padding: 0.25rem 0.75rem;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--muted);
-  background: color-mix(in srgb, var(--surface) 75%, transparent);
-  border: 1px solid var(--border);
+  color: rgb(255 255 255 / 82%);
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 18%);
   border-radius: var(--radius-pill);
 }
 
 .lobby-stat.live {
-  color: var(--success);
-  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  color: #9af5c7;
+  border-color: rgb(95 227 161 / 45%);
 }
 
 /* Something is waiting on people right now. */
@@ -107,14 +152,14 @@
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
-  background: var(--success);
+  background: var(--live, var(--success));
   border-radius: 50%;
   animation: live-pulse 2s ease-out infinite;
 }
 
 @keyframes live-pulse {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live, var(--success)) 55%, transparent);
   }
 
   70%,
@@ -123,46 +168,159 @@
   }
 }
 
+/* The two ways straight in: the table nearest to starting, and a code from a friend. */
+.lobby-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  align-items: flex-end;
+  margin-top: var(--space-2);
+}
+
+.quick-join {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.lobby .quick-join-button {
+  display: inline-flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.55rem;
+  color: var(--spark-text);
+  text-align: left;
+  background: linear-gradient(180deg, #ffd768, var(--spark));
+  border-radius: 1.05rem;
+  box-shadow:
+    0 8px 22px rgb(255 184 36 / 34%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+
+.lobby .quick-join-button:not(:disabled):hover {
+  background: linear-gradient(180deg, #ffe085, #ffc64a);
+  box-shadow:
+    0 10px 28px rgb(255 184 36 / 46%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+  translate: 0 -1px;
+}
+
+.quick-join-bolt {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.25rem;
+  background: rgb(43 26 0 / 12%);
+  border-radius: 0.75rem;
+}
+
+.quick-join-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.quick-join-text strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.quick-join-text span {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+
+.quick-join-button .avatar-stack .avatar {
+  box-shadow: 0 0 0 2px var(--spark);
+}
+
+.quick-join-arrow {
+  display: grid;
+  font-size: 1.15rem;
+  transition: translate 0.2s var(--ease-out);
+}
+
+.quick-join-button:not(:disabled):hover .quick-join-arrow {
+  translate: 0.2rem 0;
+}
+
 .join-code {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 .join-code label {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--muted);
+  color: rgb(255 255 255 / 72%);
+}
+
+/* The box and its button are one control: the ring of focus goes round both. */
+.join-code .row {
+  gap: 0;
+  min-height: 3.5rem;
+  padding: 0.3rem;
+  background: rgb(255 255 255 / 10%);
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 1.05rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.join-code .row:focus-within {
+  border-color: rgb(255 255 255 / 85%);
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 20%);
 }
 
 .join-code input {
-  width: 10rem;
+  flex: 1;
+  width: 9.5rem;
+  min-width: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1.15rem;
+  font-weight: 700;
   letter-spacing: 0.2em;
+  color: #fff;
+  background: transparent;
+  border: 0;
+}
+
+.join-code input:focus-visible {
+  outline: none;
 }
 
 /* The example code is a hint, and should not pass for something typed. */
 .join-code input::placeholder {
   font-weight: 400;
-  color: var(--muted);
-  opacity: 0.55;
+  color: rgb(255 255 255 / 45%);
 }
 
-.join-code button {
-  font-weight: 600;
+.lobby .join-code button {
+  align-self: stretch;
+  font-weight: 700;
+  color: #14215c;
   white-space: nowrap;
+  background: #fff;
+  border-radius: 0.75rem;
+}
+
+.lobby .join-code button:not(:disabled):hover {
+  background: #e6ecff;
 }
 
 .join-code .error {
   max-width: 19rem;
-  font-size: var(--text-sm);
 }
 
 /* Problems and nothing-here-yet */
@@ -177,7 +335,7 @@
   margin-bottom: var(--space-3);
   background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   border: 1px solid var(--danger);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .lobby-empty {
@@ -189,13 +347,54 @@
   color: var(--muted);
   text-align: center;
   border: 1px dashed var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
+}
+
+.lobby-empty.rich {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  animation: rise-in 0.5s var(--ease-out) backwards;
+}
+
+.lobby-empty.rich strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.lobby-empty.rich button {
+  margin-top: var(--space-2);
+  font-weight: 600;
 }
 
 .lobby-empty-art {
-  font-size: 2rem;
-  line-height: 1;
-  filter: grayscale(0.35);
+  width: 9.5rem;
+  height: auto;
+}
+
+.empty-table-shadow {
+  fill: rgb(0 0 0 / 8%);
+}
+
+.empty-table-top {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  stroke: color-mix(in srgb, var(--accent) 40%, var(--border));
+  stroke-width: 2;
+}
+
+.empty-table-chair {
+  fill: none;
+  stroke: var(--muted);
+  stroke-dasharray: 4 4;
+  stroke-width: 1.8;
+  opacity: 0.6;
+}
+
+.empty-table-die {
+  fill: var(--accent);
+}
+
+.empty-table-pip {
+  fill: #fff;
 }
 
 /* A game's emoji on its own colour */
@@ -204,17 +403,17 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: 1.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  font-size: 1.45rem;
   font-weight: 700;
   color: var(--muted);
   background: var(--ground);
-  border-radius: var(--radius-md);
+  border-radius: 0.8rem;
 }
 
 .game-icon.tinted {
-  background: hsl(var(--game-hue) 65% 88%);
+  background: linear-gradient(140deg, hsl(var(--game-hue) 75% 90%), hsl(var(--game-hue) 70% 82%));
 }
 
 .game-icon.small {
@@ -243,57 +442,131 @@
 }
 
 .game-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: 1.35rem;
   box-shadow: var(--shadow-sm);
+  /* Leans toward the cursor, which the card's own script keeps it told of. */
+  transform: perspective(60rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+    transform 0.18s var(--ease-out),
+    translate 0.25s var(--ease-out),
+    border-color 0.2s,
+    box-shadow 0.25s;
+  animation: rise-in 0.55s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
 }
 
 .game-card:hover,
 .game-card:focus-within {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  translate: 0 -0.3rem;
 }
 
 .game-card.tinted:hover,
 .game-card.tinted:focus-within {
-  border-color: hsl(var(--game-hue) 45% 55%);
+  border-color: hsl(var(--game-hue) 55% 58%);
 }
 
+/* The lid of the box. The same colours in either theme, as a box is. */
 .game-card-art {
   position: relative;
   display: grid;
   place-items: center;
-  height: 6.5rem;
+  height: 8.5rem;
   overflow: hidden;
-  font-size: 3.25rem;
+  font-size: 4rem;
   font-weight: 700;
   line-height: 1;
   color: var(--muted);
+  cursor: pointer;
   background: var(--ground);
 }
 
 .game-card.tinted .game-card-art {
   background:
-    radial-gradient(circle at 78% 18%, rgb(255 255 255 / 55%), transparent 42%),
-    linear-gradient(135deg, hsl(var(--game-hue) 70% 88%), hsl(calc(var(--game-hue) + 35) 70% 78%));
+    radial-gradient(
+      120% 95% at 88% 0%,
+      hsl(calc(var(--game-hue) + 42) 92% 70% / 85%),
+      transparent 58%
+    ),
+    linear-gradient(140deg, hsl(var(--game-hue) 72% 55%), hsl(calc(var(--game-hue) - 24) 72% 38%));
+}
+
+/* The same picture again, huge and pale, slipping off the corner. */
+.game-card-ghost {
+  position: absolute;
+  right: -1.4rem;
+  bottom: -2.6rem;
+  font-size: 9.5rem;
+  opacity: 0.16;
+  filter: brightness(0) invert(1);
+  rotate: -18deg;
+  transition: rotate 0.5s var(--ease-out);
+}
+
+.game-card:hover .game-card-ghost,
+.game-card:focus-within .game-card-ghost {
+  rotate: -10deg;
 }
 
 .game-card-emoji {
-  filter: drop-shadow(0 4px 6px rgb(0 0 0 / 18%));
-  transition: transform 0.2s;
+  position: relative;
+  filter: drop-shadow(0 0.4rem 0.5rem rgb(0 0 0 / 30%));
+  transition: transform 0.4s var(--ease-spring);
 }
 
 .game-card:hover .game-card-emoji,
 .game-card:focus-within .game-card-emoji {
-  transform: scale(1.12) rotate(-5deg);
+  transform: translateY(-0.2rem) scale(1.16) rotate(-8deg);
+}
+
+/* Light off the lid, from where the cursor is. */
+.game-card-glare {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    15rem circle at var(--glare-x, 70%) var(--glare-y, -10%),
+    rgb(255 255 255 / 36%),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.game-card:hover .game-card-glare {
+  opacity: 1;
+}
+
+.game-card-live,
+.game-card-flag {
+  position: absolute;
+  top: 0.65rem;
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgb(8 12 30 / 42%);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(4px);
+  --live: #5fe3a1;
+}
+
+.game-card-live {
+  left: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-card-flag {
+  right: 0.65rem;
+  font-weight: 600;
 }
 
 .game-card-body {
@@ -328,105 +601,81 @@
 }
 
 .game-card-actions button {
-  font-weight: 600;
-}
-
-.game-card-actions .game-card-waiting {
   display: inline-flex;
   gap: var(--space-2);
   align-items: center;
   justify-content: center;
+  padding: 0.55rem 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Each game's way in is in the game's own colour. */
+.game-card.tinted .game-card-create {
+  color: #fff;
+  background: hsl(var(--game-hue) 62% 34%);
+}
+
+.game-card.tinted .game-card-create:hover {
+  background: hsl(var(--game-hue) 62% 28%);
+}
+
+.game-card-actions .game-card-waiting {
   color: var(--success);
   border-color: color-mix(in srgb, var(--success) 45%, var(--border));
 }
 
 .game-card.placeholder {
-  height: 15.5rem;
+  height: 19rem;
   border-color: transparent;
   box-shadow: none;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-/* Rooms: the open ones, and the ones you are in */
+/* Rooms: the open ones, and the ones you are in. A finished match is listed the same way. */
 
 .room-rows {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
   padding: 0;
   margin: 0;
-  overflow: hidden;
   list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-/* The viewer's own rooms come first on the page and are marked as theirs. */
-.room-rows.mine {
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
-  border-color: var(--accent);
 }
 
 .room-row {
+  position: relative;
   display: flex;
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-3) var(--space-4);
-  transition: background-color 0.15s;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    translate 0.2s var(--ease-out);
+  animation: rise-in 0.4s var(--ease-out) backwards;
 }
 
 .room-row:hover {
-  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: var(--shadow-md);
+  translate: 0 -1px;
+}
+
+/* The viewer's own rooms come first on the page and are marked as theirs. */
+.room-rows.mine .room-row {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
 }
 
 /* Nothing to do there but look: full, or already playing. */
 .room-row.closed .game-icon {
   filter: grayscale(0.6);
   opacity: 0.75;
-}
-
-/* One game's rooms out of all of them */
-
-.room-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.room-filter .filter-chip {
-  display: inline-flex;
-  flex: none;
-  gap: var(--space-2);
-  align-items: center;
-  padding: 0.25rem 0.7rem;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-}
-
-.room-filter .filter-chip:hover {
-  color: var(--text);
-  background: var(--surface-hover);
-}
-
-.room-filter .filter-chip[aria-pressed='true'] {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  border-color: var(--accent);
-}
-
-.filter-chip-count {
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.8;
-}
-
-.room-row + .room-row {
-  border-top: 1px solid var(--border);
 }
 
 .room-row-main {
@@ -442,6 +691,11 @@
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
   align-items: center;
+}
+
+.room-row-title strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
 }
 
 .room-row-meta {
@@ -462,6 +716,62 @@
   margin-left: auto;
 }
 
+.room-row-action button,
+.room-row-action a.button {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.room-row-action .icon {
+  transition: translate 0.2s var(--ease-out);
+}
+
+.room-row-action :is(button:not(:disabled), a.button):hover .icon {
+  translate: 0.15rem 0;
+}
+
+/* One game's rooms out of all of them */
+
+.room-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.room-filter .filter-chip {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  padding: 0.3rem 0.8rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.room-filter .filter-chip:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.room-filter .filter-chip[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.filter-chip-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
 /* Creating a room */
 
 .create-dialog {
@@ -473,12 +783,12 @@
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border-radius: 1.35rem;
   box-shadow: 0 16px 48px rgb(0 0 0 / 30%);
 }
 
 .create-dialog::backdrop {
-  background: rgb(0 0 0 / 55%);
+  background: rgb(8 12 30 / 55%);
 }
 
 .create-dialog-body {
@@ -496,6 +806,9 @@
 
 .create-dialog h2 {
   margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
 }
 
 .create-visibility {
@@ -518,15 +831,23 @@
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   cursor: pointer;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.create-visibility label:hover {
+  background: var(--surface-hover);
 }
 
 .create-visibility label:has(input:checked) {
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
   border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .create-visibility input {
@@ -535,6 +856,7 @@
   height: 1rem;
   padding: 0;
   margin-top: 0.25rem;
+  accent-color: var(--accent);
 }
 
 .create-visibility-text {
@@ -548,33 +870,77 @@
   justify-content: flex-end;
 }
 
+.create-dialog-actions button {
+  padding: 0.55rem 1.1rem;
+  font-weight: 700;
+}
+
 @media (prefers-color-scheme: dark) {
   .game-icon.tinted {
-    background: hsl(var(--game-hue) 35% 26%);
+    background: linear-gradient(140deg, hsl(var(--game-hue) 40% 30%), hsl(var(--game-hue) 42% 22%));
   }
 
-  .game-card.tinted .game-card-art {
-    background:
-      radial-gradient(circle at 78% 18%, rgb(255 255 255 / 12%), transparent 42%),
-      linear-gradient(135deg, hsl(var(--game-hue) 42% 27%), hsl(calc(var(--game-hue) + 35) 45% 19%));
+  .lobby-hero {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 0 0 1px rgb(255 255 255 / 8%);
+  }
+
+  .game-card.tinted .game-card-create {
+    background: hsl(var(--game-hue) 55% 40%);
+  }
+
+  .game-card.tinted .game-card-create:hover {
+    background: hsl(var(--game-hue) 55% 46%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .live-dot {
+  .live-dot,
+  .lobby-hero-text,
+  .lobby-hero-art,
+  .lobby-empty.rich,
+  .game-card,
+  .room-row {
     animation: none;
   }
 
   .game-card,
-  .game-card-emoji {
+  .game-card-emoji,
+  .game-card-ghost,
+  .room-row,
+  .quick-join-arrow,
+  .room-row-action .icon {
     transition: none;
+  }
+
+  .game-card,
+  .game-card:hover .game-card-emoji,
+  .game-card:focus-within .game-card-emoji {
+    transform: none;
   }
 
   .game-card:hover,
   .game-card:focus-within,
-  .game-card:hover .game-card-emoji,
-  .game-card:focus-within .game-card-emoji {
-    transform: none;
+  .room-row:hover,
+  .lobby .quick-join-button:not(:disabled):hover {
+    translate: none;
+  }
+}
+
+@media (max-width: 52rem) {
+  /* The pieces go behind the words, off the corner, and the words get the whole width. */
+  .lobby-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-hero-art {
+    position: absolute;
+    top: -1.25rem;
+    right: -3rem;
+    z-index: -1;
+    width: 15rem;
+    opacity: 0.32;
   }
 }
 
@@ -584,21 +950,29 @@
   }
 
   .lobby h2 {
-    font-size: var(--text-lg);
+    font-size: 1.3rem;
   }
 
   .lobby-hero {
-    padding: var(--space-4);
+    border-radius: 1.35rem;
   }
 
+  .lobby-hero-art {
+    width: 12rem;
+  }
+
+  .lobby-hero-actions,
+  .quick-join,
   .join-code {
     width: 100%;
   }
 
-  .join-code input {
+  .lobby .quick-join-button {
+    width: 100%;
+  }
+
+  .quick-join-text {
     flex: 1;
-    width: auto;
-    min-width: 0;
   }
 
   .join-code .error {
@@ -610,13 +984,21 @@
     gap: var(--space-3);
   }
 
+  .game-card {
+    border-radius: 1.1rem;
+  }
+
   .game-card-art {
-    height: 4.5rem;
-    font-size: 2.4rem;
+    height: 5.75rem;
+    font-size: 2.75rem;
+  }
+
+  .game-card-ghost {
+    font-size: 6.5rem;
   }
 
   .game-card.placeholder {
-    height: 13rem;
+    height: 15rem;
   }
 
   /* One line that slides, rather than chips stacking up above the rooms. */
@@ -633,6 +1015,21 @@
 
   .game-card-body {
     padding: var(--space-3);
+  }
+
+  .game-card-actions button {
+    gap: 0.3rem;
+    padding-inline: 0.4rem;
+    font-size: 0.92rem;
+  }
+
+  /* Longer than a narrow card is wide. */
+  .game-card-actions .game-card-waiting {
+    white-space: normal;
+  }
+
+  .lobby h3 {
+    font-size: 1.1rem;
   }
 
   .room-row {
