@@ -1,0 +1,592 @@
+/* A cooperative trick-taking table: seats round a felt, the trick in the middle, the viewer's
+   hand below it, then everyone's tasks. */
+
+.crew-tricks {
+  --crew-suit-0: #b87400;
+  --crew-suit-1: #23804c;
+  --crew-suit-2: #2563c9;
+  --crew-suit-3: #c2402b;
+  --crew-suit-4: #7d45bd;
+  --crew-suit-5: #0d7f86;
+  --crew-suit-6: #a83d76;
+  --crew-suit-7: #5f6e22;
+  --crew-paper: #fbf7ee;
+  --crew-trump-paper: #1d1f27;
+  --crew-trump-ink: #f2c94c;
+  --crew-back: #1f4d57;
+  --crew-back-ink: #9fd3cf;
+  --crew-felt-1: #2f7a6d;
+  --crew-felt-2: #1c4f4a;
+  --crew-card-w: 3.6rem;
+}
+
+/* ---------- Suits ---------- */
+
+.crew-suit-0 {
+  --crew-ink: var(--crew-suit-0);
+}
+
+.crew-suit-1 {
+  --crew-ink: var(--crew-suit-1);
+}
+
+.crew-suit-2 {
+  --crew-ink: var(--crew-suit-2);
+}
+
+.crew-suit-3 {
+  --crew-ink: var(--crew-suit-3);
+}
+
+.crew-suit-4 {
+  --crew-ink: var(--crew-suit-4);
+}
+
+.crew-suit-5 {
+  --crew-ink: var(--crew-suit-5);
+}
+
+.crew-suit-6 {
+  --crew-ink: var(--crew-suit-6);
+}
+
+.crew-suit-7 {
+  --crew-ink: var(--crew-suit-7);
+}
+
+.crew-suit-trump {
+  --crew-ink: var(--crew-trump-ink);
+  --crew-paper: var(--crew-trump-paper);
+}
+
+.crew-suit-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+}
+
+/* ---------- Cards ---------- */
+
+.crew-card {
+  display: inline-block;
+  flex: none;
+  width: var(--crew-card-w);
+  aspect-ratio: 60 / 84;
+  padding: 0;
+  font: inherit;
+  line-height: 0;
+  color: var(--crew-ink, var(--muted));
+  background: none;
+  border: 0;
+  border-radius: 0.4rem;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 30%));
+}
+
+.crew-card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.crew-card.mini {
+  --crew-card-w: 1.9rem;
+}
+
+button.crew-card {
+  cursor: pointer;
+  transition:
+    transform 140ms ease,
+    opacity 140ms ease;
+}
+
+button.crew-card:hover {
+  background: none;
+}
+
+button.crew-card:disabled {
+  cursor: default;
+  opacity: 1;
+  filter: grayscale(0.55) brightness(0.72);
+}
+
+button.crew-card.playable:hover,
+button.crew-card.playable:focus-visible {
+  z-index: 2;
+  transform: translateY(-0.6rem);
+}
+
+.crew-card.winner {
+  outline: 3px solid var(--success);
+  outline-offset: 1px;
+}
+
+/* ---------- Top bar ---------- */
+
+.crew-bar {
+  gap: var(--space-2) var(--space-3);
+}
+
+.crew-status {
+  flex: 1;
+}
+
+.crew-status.mine {
+  color: var(--accent);
+}
+
+.crew-trump-badge {
+  gap: 0.2rem;
+}
+
+.crew-trump-badge > span {
+  display: inline-flex;
+  color: var(--crew-ink, inherit);
+}
+
+.crew-suit-trump-ink {
+  color: var(--warning) !important;
+}
+
+.crew-sound {
+  padding: 0.2rem 0.6rem;
+  font-size: var(--text-sm);
+}
+
+/* ---------- Outcome ---------- */
+
+.crew-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid;
+  border-radius: var(--radius-lg);
+  animation: crew-rise 320ms ease both;
+}
+
+.crew-outcome > strong {
+  font-size: var(--text-xl);
+}
+
+.crew-outcome.won {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  border-color: var(--success);
+}
+
+.crew-outcome.won > strong {
+  color: var(--success);
+}
+
+.crew-outcome.lost {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border-color: var(--danger);
+}
+
+.crew-outcome.lost > strong {
+  color: var(--danger);
+}
+
+.crew-outcome-when {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+/* ---------- Table ---------- */
+
+.crew-table {
+  position: relative;
+  width: 100%;
+  max-width: 54rem;
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  container-type: size;
+}
+
+.crew-felt {
+  position: absolute;
+  inset: 9% 7%;
+  background: radial-gradient(ellipse at 50% 40%, var(--crew-felt-1), var(--crew-felt-2));
+  border: 0.45rem solid #3b2a1c;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 2.5rem rgb(0 0 0 / 45%),
+    var(--shadow-md);
+}
+
+.crew-table-note {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: var(--space-1) var(--space-3);
+  font-weight: 600;
+  color: #fff;
+  background: rgb(0 0 0 / 30%);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+}
+
+.crew-seat {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  align-items: center;
+  width: max-content;
+  max-width: 11rem;
+  padding: 0.35rem 0.6rem;
+  font-size: var(--text-sm);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transform: translate(-50%, -50%);
+}
+
+.crew-seat.you {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.crew-seat.active {
+  border-color: var(--accent);
+  animation: crew-pulse 1.6s ease-in-out infinite;
+}
+
+.crew-seat-name {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  max-width: 100%;
+}
+
+.crew-seat-name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crew-seat-you {
+  color: var(--muted);
+}
+
+.crew-captain {
+  display: inline-flex;
+  color: var(--warning);
+}
+
+.crew-seat-meta {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.crew-seat-meta > span {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.crew-back-icon {
+  width: 0.8rem;
+  height: 1.12rem;
+}
+
+.crew-seat-tasks {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.crew-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+
+.crew-dot.done {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.crew-dot.failed {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.crew-signal {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.crew-signal.spent {
+  opacity: 0.55;
+}
+
+/* A card on the trick: it arrives from its player's seat, and leaves for the winner's. */
+.crew-card.on-table {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  transition:
+    left 450ms ease-in,
+    top 450ms ease-in,
+    opacity 450ms ease-in,
+    scale 450ms ease-in;
+  animation: crew-deal 260ms ease-out both;
+}
+
+.crew-card.on-table.winner {
+  z-index: 2;
+}
+
+.crew-card.on-table.swept {
+  opacity: 0;
+  scale: 0.5;
+}
+
+@keyframes crew-deal {
+  from {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--from-x, 0px)), calc(-50% + var(--from-y, 0px)))
+      scale(0.7);
+  }
+}
+
+@keyframes crew-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent),
+      var(--shadow-md);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 0.4rem color-mix(in srgb, var(--accent) 0%, transparent),
+      var(--shadow-md);
+  }
+}
+
+@keyframes crew-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ---------- Draft ---------- */
+
+.crew-draft.mine,
+.crew-hand-panel.mine {
+  border-color: var(--accent);
+}
+
+.crew-draft ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+button.crew-task-pick {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  align-items: flex-start;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+
+button.crew-task-pick:not(:disabled):hover {
+  background: var(--surface-hover);
+}
+
+button.crew-task-pick:disabled {
+  border-color: var(--border);
+  opacity: 0.75;
+}
+
+.crew-difficulty {
+  font-size: 0.6rem;
+  color: var(--warning);
+  letter-spacing: 0.15em;
+}
+
+/* ---------- Tasks ---------- */
+
+.crew-chip {
+  display: inline-flex;
+  gap: 0.1rem;
+  align-items: center;
+  padding: 0 0.3rem;
+  margin-inline: 0.1rem;
+  font-weight: 700;
+  color: var(--crew-ink);
+  background: var(--crew-paper);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-sm);
+}
+
+.crew-task-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.crew-task-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.crew-task-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.crew-task-owner {
+  font-weight: 600;
+}
+
+.crew-task {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--text-sm);
+}
+
+.crew-task-mark {
+  flex: none;
+  width: 1.1rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.crew-task.done .crew-task-mark {
+  color: var(--success);
+}
+
+.crew-task.failed .crew-task-mark {
+  color: var(--danger);
+}
+
+.crew-task.failed .crew-task-wording {
+  text-decoration: line-through;
+}
+
+/* ---------- Hand ---------- */
+
+.crew-signal-help {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.crew-signal-help strong {
+  color: var(--text);
+}
+
+/* The whole hand stays on one row: cards close up over each other as far as they need to,
+   each keeping the corner that carries its rank in view. */
+.crew-hand {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.6rem;
+}
+
+.crew-hand .crew-card + .crew-card {
+  margin-left: min(0.3rem, calc((100% - var(--n) * var(--crew-card-w)) / (var(--n) - 1)));
+}
+
+.crew-hand.picking .crew-card.playable {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- History ---------- */
+
+.crew-history summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.crew-history ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.crew-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.crew-history-cards {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (width <= 640px) {
+  .crew-tricks {
+    --crew-card-w: 3.1rem;
+  }
+
+  .crew-table {
+    aspect-ratio: 1 / 1.05;
+  }
+
+  .crew-felt {
+    inset: 12% 4%;
+  }
+
+  .crew-seat {
+    max-width: 7.2rem;
+    padding: 0.25rem 0.4rem;
+    font-size: 0.75rem;
+  }
+
+  .crew-card.on-table {
+    --crew-card-w: 2.5rem;
+  }
+
+  .crew-card.mini {
+    --crew-card-w: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.crew-card,
+  .crew-card.on-table {
+    transition: none;
+  }
+
+  .crew-card.on-table,
+  .crew-outcome,
+  .crew-seat.active {
+    animation: none;
+  }
+}

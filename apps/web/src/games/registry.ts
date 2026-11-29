@@ -5,6 +5,8 @@ import { awaitsAvalonViewer } from './avalon/turn';
 import { CatanSettingsForm, describeCatanSettings } from './catan/SettingsForm';
 import { awaitsCatanViewer } from './catan/turn';
 import { awaitsBangViewer } from './bang/turn';
+import { CrewTricksSettingsForm, describeCrewTricksSettings } from './crew-tricks/SettingsForm';
+import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { HarmoniesSettingsForm, describeHarmoniesSettings } from './harmonies/SettingsForm';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
@@ -132,6 +134,24 @@ const definitions: GameUiDefinition[] = [
     },
     ...onDemand(() => import('./bang/GameView').then((module) => module.BangGameView)),
     awaitsViewer: awaitsBangViewer,
+  },
+  {
+    gameType: 'crew-tricks',
+    card: {
+      icon: '🤝',
+      hue: 175,
+      tagline: {
+        vi: 'Cả đội đánh bài theo chất, không nói một lời, để hoàn thành nhiệm vụ.',
+        en: 'A team plays tricks in silence to get every task done.',
+      },
+    },
+    ...onDemand(() => import('./crew-tricks/GameView').then((module) => module.CrewTricksGameView)),
+    awaitsViewer: awaitsCrewTricksViewer,
+    supportsAutoplay: true,
+    SettingsForm: CrewTricksSettingsForm,
+    describeSettings: describeCrewTricksSettings,
+    // Anyone may signal between tricks, racing the card that starts the next.
+    resendOnConflict: true,
   },
   {
     gameType: 'grid-claim',

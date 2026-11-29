@@ -44,6 +44,9 @@ importers:
       '@bgp/game-core':
         specifier: workspace:*
         version: link:../../packages/game-core
+      '@bgp/game-crew-tricks':
+        specifier: workspace:*
+        version: link:../../packages/game-crew-tricks
       '@bgp/game-demo':
         specifier: workspace:*
         version: link:../../packages/game-demo
@@ -141,6 +144,9 @@ importers:
       '@bgp/game-catan':
         specifier: workspace:*
         version: link:../../packages/game-catan
+      '@bgp/game-crew-tricks':
+        specifier: workspace:*
+        version: link:../../packages/game-crew-tricks
       '@bgp/game-demo':
         specifier: workspace:*
         version: link:../../packages/game-demo
@@ -237,6 +243,16 @@ importers:
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/game-core:
+    devDependencies:
+      vitest:
+        specifier: ^5.0.3
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
+
+  packages/game-crew-tricks:
+    dependencies:
+      '@bgp/game-core':
+        specifier: workspace:*
+        version: link:../game-core
     devDependencies:
       vitest:
         specifier: ^5.0.3

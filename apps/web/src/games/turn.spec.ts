@@ -1,6 +1,7 @@
 import type { AvalonView } from '@bgp/game-avalon';
 import type { BangView } from '@bgp/game-bang';
 import type { CatanView } from '@bgp/game-catan';
+import type { CrewTricksView } from '@bgp/game-crew-tricks';
 import type { GridClaimView } from '@bgp/game-demo';
 import type { HarmoniesView } from '@bgp/game-harmonies';
 import type { SplendorView } from '@bgp/game-splendor';
@@ -9,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
 import { awaitsBangViewer } from './bang/turn';
 import { awaitsCatanViewer } from './catan/turn';
+import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
 import { awaitsSplendorViewer } from './splendor/turn';
@@ -77,6 +79,18 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsBangViewer(bang(null))).toBe(false);
     expect(awaitsBangViewer(bang('PLAY', 'FINISHED'))).toBe(false);
     expect(awaitsBangViewer(view<BangView>({ phase: 'PLAYING', me: null }))).toBe(false);
+  });
+
+  it('crew-tricks waits on a player with a prompt, never for a signal', () => {
+    const crew = (prompt: string | null, phase = 'PLAYING') =>
+      view<CrewTricksView>({ phase, me: { legal: { prompt, signalCardIds: ['c1'] } } });
+    expect(awaitsCrewTricksViewer(crew('PLAY_CARD'))).toBe(true);
+    expect(awaitsCrewTricksViewer(crew('TAKE_TASK', 'DRAFT'))).toBe(true);
+    expect(awaitsCrewTricksViewer(crew(null))).toBe(false);
+    expect(awaitsCrewTricksViewer(crew('PLAY_CARD', 'FINISHED'))).toBe(false);
+    expect(awaitsCrewTricksViewer(view<CrewTricksView>({ phase: 'PLAYING', me: null }))).toBe(
+      false,
+    );
   });
 
   it('werewolf waits on a player who owes an action', () => {

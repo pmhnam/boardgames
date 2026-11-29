@@ -14,6 +14,7 @@
     "@bgp/game-avalon": "workspace:*",
     "@bgp/game-bang": "workspace:*",
     "@bgp/game-catan": "workspace:*",
+    "@bgp/game-crew-tricks": "workspace:*",
     "@bgp/game-demo": "workspace:*",
     "@bgp/game-harmonies": "workspace:*",
     "@bgp/game-splendor": "workspace:*",
