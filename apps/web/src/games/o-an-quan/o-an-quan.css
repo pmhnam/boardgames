@@ -1,0 +1,262 @@
+/* Ô Ăn Quan is drawn in chalk on a brick courtyard: ten squares in two rows, a half-moon quan
+   pit at each end, river pebbles for dân and one big stone for each quan. */
+.oaq {
+  --oaq-ground: #b9694a;
+  --oaq-ground-2: #a55a3e;
+  --oaq-chalk: #f6efe2;
+  --oaq-mine: rgb(255 255 255 / 9%);
+  --oaq-glow: #ffd76a;
+  --oaq-take: #ff5a4d;
+  --oaq-stone-0: #e7e2d8;
+  --oaq-stone-1: #c9c2b4;
+  --oaq-stone-2: #9aa3a6;
+  --oaq-stone-3: #d9c7a3;
+  --oaq-quan: #7a1f2b;
+  --oaq-quan-hi: #c2475a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .oaq {
+    --oaq-ground: #6f3d2c;
+    --oaq-ground-2: #5e3224;
+    --oaq-chalk: #e9dfcd;
+    --oaq-mine: rgb(255 255 255 / 7%);
+    --oaq-quan: #9b2c3b;
+    --oaq-quan-hi: #d7667a;
+  }
+}
+
+.oaq-status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.oaq-yard {
+  width: 100%;
+  padding: clamp(0.6rem, 2.5vw, 1.4rem);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 2.4rem,
+      rgb(0 0 0 / 8%) 2.4rem calc(2.4rem + 2px)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 4.8rem,
+      rgb(0 0 0 / 6%) 4.8rem calc(4.8rem + 2px)
+    ),
+    linear-gradient(160deg, var(--oaq-ground), var(--oaq-ground-2));
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-sm);
+}
+
+.oaq-board {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(var(--oaq-cells), 1fr) 1.2fr;
+  width: min(100%, calc((var(--oaq-cells) + 2.4) * 6rem));
+  margin-inline: auto;
+}
+
+.oaq-pit {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  color: var(--oaq-chalk);
+  background: transparent;
+  border: 2px dashed transparent;
+  border-color: var(--oaq-chalk);
+  border-style: solid;
+  border-radius: 0;
+  box-shadow: none;
+  /* Chalk lines are never quite even. */
+  filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 60%));
+  transition:
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.oaq-square {
+  aspect-ratio: 1;
+  margin: 0 -1px -1px 0;
+}
+
+.oaq-square:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.oaq-quan-pit {
+  margin-bottom: -1px;
+}
+
+.oaq-quan-pit.oaq-left {
+  margin-right: -1px;
+  border-radius: 999px 0 0 999px;
+}
+
+.oaq-quan-pit.oaq-right {
+  border-radius: 0 999px 999px 0;
+}
+
+.oaq-mine {
+  background: var(--oaq-mine);
+}
+
+.oaq-legal {
+  cursor: pointer;
+}
+
+.oaq-legal:hover,
+.oaq-legal:focus-visible {
+  background: rgb(255 215 106 / 22%);
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--oaq-glow);
+}
+
+.oaq-selected,
+.oaq-selected:hover {
+  background: rgb(255 215 106 / 32%);
+  box-shadow: inset 0 0 0 3px var(--oaq-glow);
+}
+
+.oaq-pickup {
+  background: rgb(255 215 106 / 30%);
+}
+
+.oaq-sow {
+  box-shadow: inset 0 0 0 3px var(--oaq-glow);
+}
+
+.oaq-capture {
+  background: rgb(255 90 77 / 45%);
+  box-shadow: inset 0 0 0 3px var(--oaq-take);
+}
+
+.oaq-pebbles {
+  position: absolute;
+  inset: 0;
+}
+
+.oaq-quan-pit .oaq-pebbles {
+  inset: 42% 6% 8% 6%;
+}
+
+.oaq-quan-pit.oaq-left .oaq-pebbles {
+  inset: 42% 4% 8% 14%;
+}
+
+.oaq-quan-pit.oaq-right .oaq-pebbles {
+  inset: 42% 14% 8% 4%;
+}
+
+.oaq-pebble {
+  position: absolute;
+  width: 20%;
+  aspect-ratio: 1.15;
+  border-radius: 48% 52% 55% 45% / 55% 48% 52% 45%;
+  box-shadow:
+    inset -1px -2px 2px rgb(0 0 0 / 28%),
+    0 1px 2px rgb(0 0 0 / 35%);
+  transform: translate(-50%, -50%);
+  animation: oaq-drop 160ms var(--ease-out);
+}
+
+.oaq-quan-pit .oaq-pebble {
+  width: 22%;
+}
+
+.oaq-shade-0 {
+  background: var(--oaq-stone-0);
+}
+
+.oaq-shade-1 {
+  background: var(--oaq-stone-1);
+}
+
+.oaq-shade-2 {
+  background: var(--oaq-stone-2);
+}
+
+.oaq-shade-3 {
+  background: var(--oaq-stone-3);
+}
+
+.oaq-quan-stone {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  width: 52%;
+  aspect-ratio: 1.25;
+  background: radial-gradient(circle at 35% 30%, var(--oaq-quan-hi), var(--oaq-quan) 65%);
+  border-radius: 50% 50% 48% 52% / 55% 52% 48% 45%;
+  box-shadow:
+    inset -2px -4px 5px rgb(0 0 0 / 35%),
+    0 2px 4px rgb(0 0 0 / 40%);
+  transform: translateX(-50%);
+}
+
+.oaq-quan-pit.oaq-left .oaq-quan-stone {
+  left: 56%;
+}
+
+.oaq-quan-pit.oaq-right .oaq-quan-stone {
+  left: 44%;
+}
+
+.oaq-count {
+  position: absolute;
+  right: 6%;
+  bottom: 2%;
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 2.6vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+}
+
+.oaq-quan-pit.oaq-left .oaq-count {
+  right: auto;
+  left: 50%;
+  transform: translateX(-30%);
+}
+
+.oaq-quan-pit.oaq-right .oaq-count {
+  right: 50%;
+  transform: translateX(30%);
+}
+
+.oaq-board[data-finished] .oaq-pit {
+  opacity: 0.7;
+}
+
+.oaq-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+}
+
+.oaq-last {
+  margin: 0;
+  text-align: center;
+}
+
+@keyframes oaq-drop {
+  from {
+    transform: translate(-50%, -90%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oaq-pebble {
+    animation: none;
+  }
+
+  .oaq-pit {
+    transition: none;
+  }
+}

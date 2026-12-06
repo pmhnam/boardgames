@@ -63,6 +63,7 @@ packages/
   game-bang/           BANG!: secret roles, hidden hands, cards that ask for an answer
   game-cap-so/         Cặp Số: pair equal numbers or ones that make ten
   game-caro/           Caro: five in a row, with a host-chosen blocked-ends rule
+  game-o-an-quan/      Ô Ăn Quan: sowing pebbles round a chalked board, with a host-chosen quan non rule
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -189,6 +190,16 @@ in Vietnam. Rows longer than five win too. The host picks whether a row whose tw
 held by the opponent wins; the board's edge never counts as a block. Board size and row length
 are config. Bots: **Dễ** plays next to any stone, **Thường** takes or blocks a win and otherwise
 lengthens its line, **Khó** weighs open and half-open threats on both sides.
+
+**Ô Ăn Quan** (2 players) is the Vietnamese sowing game: ten squares of five dân each, and a quan
+worth ten at either end. Lift one of your squares and sow it either way; a filled square after
+your last stone is lifted and sown on, an empty pit lets you take the one after it (and so on
+while empty and full alternate), and a quan pit or two empty pits end the move. A side left
+empty is refilled from its owner's captures, borrowing what they do not cover. The match ends
+when both quan pits are empty, each player keeping the dân on their own side; one match is one
+round. The host picks whether a young quan (fewer than five dân beside it) may be taken. Board
+size, stones, the quan's value and a turn limit are config. Bots: **Dễ** sows anything,
+**Thường** takes the biggest capture on offer, **Khó** looks four turns ahead.
 
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.

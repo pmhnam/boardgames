@@ -19,6 +19,7 @@
     "@bgp/game-crew-tricks": "workspace:*",
     "@bgp/game-demo": "workspace:*",
     "@bgp/game-harmonies": "workspace:*",
+    "@bgp/game-o-an-quan": "workspace:*",
     "@bgp/game-splendor": "workspace:*",
     "@bgp/game-werewolf": "workspace:*",
     "@bgp/shared-types": "workspace:*",

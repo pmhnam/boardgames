@@ -14,6 +14,8 @@ import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { HarmoniesSettingsForm, describeHarmoniesSettings } from './harmonies/SettingsForm';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
+import { OAnQuanSettingsForm, describeOAnQuanSettings } from './o-an-quan/SettingsForm';
+import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { warmSplendorArt } from './splendor/assets';
 import { SplendorSettingsForm, describeSplendorSettings } from './splendor/SettingsForm';
 import { awaitsSplendorViewer } from './splendor/turn';
@@ -188,6 +190,22 @@ const definitions: GameUiDefinition[] = [
     supportsAutoplay: true,
     SettingsForm: CaroSettingsForm,
     describeSettings: describeCaroSettings,
+  },
+  {
+    gameType: 'o-an-quan',
+    card: {
+      icon: '🪨',
+      hue: 95,
+      tagline: {
+        vi: 'Rải sỏi quanh sân, ăn dân ăn quan như ngày bé.',
+        en: 'Sow pebbles round a chalked yard and capture the big stones.',
+      },
+    },
+    ...onDemand(() => import('./o-an-quan/GameView').then((module) => module.OAnQuanGameView)),
+    awaitsViewer: awaitsOAnQuanViewer,
+    supportsAutoplay: true,
+    SettingsForm: OAnQuanSettingsForm,
+    describeSettings: describeOAnQuanSettings,
   },
   {
     gameType: 'grid-claim',
