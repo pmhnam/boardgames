@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import type { GameUiDefinition } from './types';
 import { AvalonSettingsForm, describeAvalonSettings } from './avalon/SettingsForm';
 import { awaitsAvalonViewer } from './avalon/turn';
+import { CaroSettingsForm, describeCaroSettings } from './caro/SettingsForm';
+import { awaitsCaroViewer } from './caro/turn';
 import { CatanSettingsForm, describeCatanSettings } from './catan/SettingsForm';
 import { awaitsCatanViewer } from './catan/turn';
 import { awaitsBangViewer } from './bang/turn';
@@ -152,6 +154,22 @@ const definitions: GameUiDefinition[] = [
     describeSettings: describeCrewTricksSettings,
     // Anyone may signal between tricks, racing the card that starts the next.
     resendOnConflict: true,
+  },
+  {
+    gameType: 'caro',
+    card: {
+      icon: '❌',
+      hue: 5,
+      tagline: {
+        vi: 'Năm quân liền nhau trên giấy kẻ ô là thắng.',
+        en: 'Five in a row on squared paper wins.',
+      },
+    },
+    ...onDemand(() => import('./caro/GameView').then((module) => module.CaroGameView)),
+    awaitsViewer: awaitsCaroViewer,
+    supportsAutoplay: true,
+    SettingsForm: CaroSettingsForm,
+    describeSettings: describeCaroSettings,
   },
   {
     gameType: 'grid-claim',

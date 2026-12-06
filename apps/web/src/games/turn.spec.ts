@@ -1,5 +1,6 @@
 import type { AvalonView } from '@bgp/game-avalon';
 import type { BangView } from '@bgp/game-bang';
+import type { CaroView } from '@bgp/game-caro';
 import type { CatanView } from '@bgp/game-catan';
 import type { CrewTricksView } from '@bgp/game-crew-tricks';
 import type { GridClaimView } from '@bgp/game-demo';
@@ -9,6 +10,7 @@ import type { WerewolfView } from '@bgp/game-werewolf';
 import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
 import { awaitsBangViewer } from './bang/turn';
+import { awaitsCaroViewer } from './caro/turn';
 import { awaitsCatanViewer } from './catan/turn';
 import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
@@ -33,6 +35,12 @@ describe('games that take turns', () => {
     expect(awaitsHarmoniesViewer(view<HarmoniesView>(playing), 'p1')).toBe(true);
     expect(awaitsHarmoniesViewer(view<HarmoniesView>(playing), 'p2')).toBe(false);
     expect(awaitsHarmoniesViewer(view<HarmoniesView>(over), 'p1')).toBe(false);
+  });
+
+  it('caro waits on whoever holds the turn, until it is over', () => {
+    expect(awaitsCaroViewer(view<CaroView>(playing), 'p1')).toBe(true);
+    expect(awaitsCaroViewer(view<CaroView>(playing), 'p2')).toBe(false);
+    expect(awaitsCaroViewer(view<CaroView>(over), 'p1')).toBe(false);
   });
 
   it('grid claim waits on whoever holds the turn, until it is over', () => {

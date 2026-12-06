@@ -61,6 +61,7 @@ packages/
   game-catan/          CATAN: hex island, dice, robber, trading, development cards
   game-werewolf/       Ma Sói (Werewolf): secret roles, nights, votes
   game-bang/           BANG!: secret roles, hidden hands, cards that ask for an answer
+  game-caro/           Caro: five in a row, with a host-chosen blocked-ends rule
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -174,6 +175,12 @@ playing cards and the 16 characters. No expansions, and no three-player variant.
   hand is named to the two players involved and to nobody else.
 - BANG! is a commercial game. Its name, cards and characters belong to its publisher; get a
   licence before shipping this beyond private use. No artwork from the game is used.
+
+**Caro** (2 players) is five in a row on a 15×15 board, the way it is played on squared paper
+in Vietnam. Rows longer than five win too. The host picks whether a row whose two ends are both
+held by the opponent wins; the board's edge never counts as a block. Board size and row length
+are config. Bots: **Dễ** plays next to any stone, **Thường** takes or blocks a win and otherwise
+lengthens its line, **Khó** weighs open and half-open threats on both sides.
 
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.
