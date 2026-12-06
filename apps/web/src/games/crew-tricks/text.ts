@@ -25,6 +25,17 @@ export interface CrewTricksText {
   draftTitle: string;
   draftYourTurn: string;
   draftWaiting(name: string): string;
+  draftHelp: string;
+  draftLeft(count: number): string;
+  draftPickHint: string;
+  draftPreviewHint(name: string): string;
+  draftConfirmHint: string;
+  draftNotTakeable: string;
+  takeTask: string;
+  difficulty(level: number): string;
+  inHand: string;
+  notInHand: string;
+  choosing: string;
   yourTurn: string;
   waiting(name: string): string;
   onTable: string;
@@ -77,6 +88,19 @@ export const CREW_TRICKS_TEXT: Record<Locale, CrewTricksText> = {
     draftTitle: 'Chọn nhiệm vụ',
     draftYourTurn: 'Đến lượt bạn: chọn một nhiệm vụ.',
     draftWaiting: (name) => `${name} đang chọn nhiệm vụ.`,
+    draftHelp:
+      'Đội trưởng chọn trước, rồi lần lượt theo vòng cho đến khi hết. Cả đội phải hoàn thành mọi nhiệm vụ, nên hãy nhận việc hợp với bài của mình.',
+    draftLeft: (count) => `Còn ${count} nhiệm vụ`,
+    draftPickHint: 'Đến lượt bạn: bấm một nhiệm vụ để xem lá liên quan trên tay.',
+    draftPreviewHint: (name) =>
+      `${name} đang chọn. Bạn có thể bấm thử một nhiệm vụ để xem lá liên quan trên tay.`,
+    draftConfirmHint: 'Đã nhận thì không đổi lại được.',
+    draftNotTakeable: 'Đội trưởng chỉ nhận nhiệm vụ này khi không còn nhiệm vụ nào khác.',
+    takeTask: 'Nhận nhiệm vụ này',
+    difficulty: (level) => `Độ khó ${level}`,
+    inHand: 'Trên tay bạn:',
+    notInHand: 'Bạn không giữ lá nào liên quan',
+    choosing: 'đang chọn',
     yourTurn: 'Đến lượt bạn đánh.',
     waiting: (name) => `Đang chờ ${name} đánh.`,
     onTable: 'Lượt đang đánh',
@@ -168,6 +192,19 @@ export const CREW_TRICKS_TEXT: Record<Locale, CrewTricksText> = {
     draftTitle: 'Choose tasks',
     draftYourTurn: 'Your turn: take a task.',
     draftWaiting: (name) => `${name} is choosing a task.`,
+    draftHelp:
+      'The captain chooses first, then everyone in turn until none are left. The team must finish every task, so take what suits your hand.',
+    draftLeft: (count) => `${count} left`,
+    draftPickHint: 'Your turn: press a task to see the cards it is about in your hand.',
+    draftPreviewHint: (name) =>
+      `${name} is choosing. You can press a task to see the cards it is about in your hand.`,
+    draftConfirmHint: 'Once taken, a task cannot be handed back.',
+    draftNotTakeable: 'The captain takes this task only when no other is left.',
+    takeTask: 'Take this task',
+    difficulty: (level) => `Difficulty ${level}`,
+    inHand: 'In your hand:',
+    notInHand: 'You hold none of these cards',
+    choosing: 'choosing',
     yourTurn: 'Your turn to play.',
     waiting: (name) => `Waiting for ${name} to play.`,
     onTable: 'On the table',

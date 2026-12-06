@@ -4,6 +4,7 @@ import type {
   CrewTricksView,
   PlayerView,
   SignalKind,
+  TaskCondition,
   TaskView,
   TrickView,
 } from '@bgp/game-crew-tricks';
@@ -121,6 +122,125 @@ function TaskRow({
       </span>
       <TaskWording view={view} wording={text.task(task.condition)} />
     </li>
+  );
+}
+
+/** Whether a task is about this card, so that a hand can show which cards a task would lean on. */
+function taskNames(condition: TaskCondition, card: { suit: string; rank: number }): boolean {
+  switch (condition.type) {
+    case 'WIN_CARDS':
+      return condition.cards.some((named) => named.suit === card.suit && named.rank === card.rank);
+    case 'WIN_NO_SUIT':
+      return condition.suit === card.suit;
+    case 'WIN_NO_RANK':
+    case 'WIN_TRICK_WITH_RANK':
+      return condition.rank === card.rank;
+    default:
+      return false;
+  }
+}
+
+/** A task about cards, as against one about how many tricks are won or which. */
+function namesCards(condition: TaskCondition): boolean {
+  return (
+    condition.type === 'WIN_CARDS' ||
+    condition.type === 'WIN_NO_SUIT' ||
+    condition.type === 'WIN_NO_RANK' ||
+    condition.type === 'WIN_TRICK_WITH_RANK'
+  );
+}
+
+/**
+ * The tasks still to be shared out. Pressing one only picks it out, and shows which cards in
+ * the viewer's hand it is about; a second press on the button below takes it, so that a slip
+ * of the finger never settles what a player must do for the whole match.
+ */
+function DraftBoard({
+  view,
+  text,
+  hand,
+  chosenId,
+  onChoose,
+  onTake,
+  disabled,
+  waitingFor,
+}: {
+  view: CrewTricksView;
+  text: CrewTricksText;
+  hand: CardView[];
+  chosenId: string | null;
+  onChoose: (taskId: string | null) => void;
+  onTake: (taskId: string) => void;
+  disabled: boolean;
+  waitingFor: string;
+}) {
+  const legal = view.me?.legal;
+  const myTurn = legal?.prompt === 'TAKE_TASK';
+  const chosen = view.draftPool.find((task) => task.id === chosenId);
+  const takeable = chosen !== undefined && (legal?.taskIds.includes(chosen.id) ?? false);
+
+  let note: string;
+  if (!view.me) note = text.draftWaiting(waitingFor);
+  else if (!chosen) note = myTurn ? text.draftPickHint : text.draftPreviewHint(waitingFor);
+  else if (!myTurn) note = text.draftWaiting(waitingFor);
+  else note = takeable ? text.draftConfirmHint : text.draftNotTakeable;
+
+  return (
+    <section className={`card crew-draft${myTurn ? ' mine' : ''}`}>
+      <div className="row wrap crew-draft-head">
+        <strong>{text.draftTitle}</strong>
+        <span className="badge">{text.draftLeft(view.draftPool.length)}</span>
+      </div>
+      <p className="crew-draft-help">{text.draftHelp}</p>
+      <ul className="crew-pool">
+        {view.draftPool.map((task) => {
+          const held = hand.filter((card) => taskNames(task.condition, card));
+          const open = myTurn && (legal?.taskIds.includes(task.id) ?? false);
+          return (
+            <li key={task.id}>
+              <button
+                type="button"
+                className={`crew-task-pick${open ? ' takeable' : ''}`}
+                aria-pressed={task.id === chosen?.id}
+                disabled={!view.me}
+                onClick={() => onChoose(task.id === chosen?.id ? null : task.id)}
+              >
+                <TaskWording view={view} wording={text.task(task.condition)} />
+                <span className="crew-difficulty">{text.difficulty(task.difficulty)}</span>
+                {view.me && namesCards(task.condition) && (
+                  <span className="crew-pick-hand">
+                    {held.length > 0 ? (
+                      <>
+                        {text.inHand}
+                        {held.map((card) => (
+                          <Card key={card.id} view={view} card={card} className="mini" />
+                        ))}
+                      </>
+                    ) : (
+                      text.notInHand
+                    )}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="row wrap crew-confirm">
+        <span className={`crew-confirm-note${myTurn ? ' mine' : ''}`} role="status">
+          {note}
+        </span>
+        {view.me && (
+          <button
+            type="button"
+            disabled={disabled || !myTurn || !takeable}
+            onClick={() => chosen && onTake(chosen.id)}
+          >
+            {text.takeTask}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -287,6 +407,7 @@ export function CrewTricksGameView({
   const locale = useLocale();
   const text = CREW_TRICKS_TEXT[locale];
   const [signalling, setSignalling] = useState(false);
+  const [chosenTaskId, setChosenTaskId] = useState<string | null>(null);
   const shown = useShownTrick(view);
 
   const nameOf = (playerId: string) => playerName(players, playerId);
@@ -328,11 +449,12 @@ export function CrewTricksGameView({
     status = legal?.prompt === 'PLAY_CARD' ? text.yourTurn : text.waiting(nameOf(current));
   }
   const myTurn = (legal?.prompt ?? null) !== null && !view.outcome;
+  const drafting = view.phase === 'DRAFT';
+  const chosenTask = drafting ? view.draftPool.find((task) => task.id === chosenTaskId) : undefined;
 
-  // Whoever is watching reads the table from the first seat, with their own tasks first.
-  const taskOrder = [...view.players].sort(
-    (a, b) => Number(b.playerId === me?.playerId) - Number(a.playerId === me?.playerId),
-  );
+  // Tasks are listed in seat order, starting from whoever is watching.
+  const first = Math.max(0, viewerIndex);
+  const taskOrder = [...view.players.slice(first), ...view.players.slice(0, first)];
 
   return (
     <div className="stack crew-tricks">
@@ -355,7 +477,7 @@ export function CrewTricksGameView({
             </span>
           ))}
         </span>
-        {status && (
+        {status && !(drafting && me) && (
           <strong className={myTurn ? 'crew-status mine' : 'crew-status'} role="status">
             {status}
           </strong>
@@ -374,51 +496,26 @@ export function CrewTricksGameView({
 
       <Outcome view={view} text={text} nameOf={nameOf} />
 
-      <div className={`crew-table crew-seats-${view.players.length}`}>
-        <div className="crew-felt" />
-        {view.players.map((player) => (
-          <Seat
-            key={player.playerId}
-            view={view}
-            player={player}
-            name={nameOf(player.playerId)}
-            isYou={player.playerId === message.viewerPlayerId}
-            spot={spots.get(player.playerId) ?? { x: 50, y: 50 }}
-            text={text}
-          />
-        ))}
-        {view.phase === 'DRAFT' ? (
-          <div className="crew-table-note">{text.draftTitle}</div>
-        ) : (
+      {!drafting && (
+        <div className={`crew-table crew-seats-${view.players.length}`}>
+          <div className="crew-felt" />
+          {view.players.map((player) => (
+            <Seat
+              key={player.playerId}
+              view={view}
+              player={player}
+              name={nameOf(player.playerId)}
+              isYou={player.playerId === message.viewerPlayerId}
+              spot={spots.get(player.playerId) ?? { x: 50, y: 50 }}
+              text={text}
+            />
+          ))}
           <TrickOnTable view={view} trick={shown.trick} stage={shown.stage} spots={spots} />
-        )}
-      </div>
-
-      {view.phase === 'DRAFT' && (
-        <section className={`card crew-draft${myTurn ? ' mine' : ''}`}>
-          <strong>{text.draftTitle}</strong>
-          <ul>
-            {view.draftPool.map((task) => (
-              <li key={task.id}>
-                <button
-                  type="button"
-                  className="crew-task-pick"
-                  disabled={disabled || !legal?.taskIds.includes(task.id)}
-                  onClick={() => sendAction({ type: 'TAKE_TASK', taskId: task.id })}
-                >
-                  <TaskWording view={view} wording={text.task(task.condition)} />
-                  <span className="crew-difficulty" aria-hidden="true">
-                    {'◆'.repeat(task.difficulty)}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        </div>
       )}
 
       {me ? (
-        <section className={`card crew-hand-panel${myTurn ? ' mine' : ''}`}>
+        <section className={`card crew-hand-panel${myTurn && !drafting ? ' mine' : ''}`}>
           <div className="row wrap">
             <strong>{text.yourHand}</strong>
             {view.phase === 'PLAYING' &&
@@ -449,6 +546,18 @@ export function CrewTricksGameView({
               const allowed = picking
                 ? legal?.signalCardIds.includes(card.id)
                 : legal?.cardIds.includes(card.id);
+              if (drafting) {
+                // Nothing is played yet: the hand is there to be read against the tasks.
+                const named = chosenTask ? taskNames(chosenTask.condition, card) : false;
+                return (
+                  <Card
+                    key={card.id}
+                    view={view}
+                    card={card}
+                    className={chosenTask ? (named ? 'related' : 'dimmed') : ''}
+                  />
+                );
+              }
               return (
                 <Card
                   key={card.id}
@@ -469,26 +578,55 @@ export function CrewTricksGameView({
         <p className="muted">{text.spectating}</p>
       )}
 
+      {drafting && (
+        <DraftBoard
+          view={view}
+          text={text}
+          hand={hand}
+          chosenId={chosenTaskId}
+          onChoose={setChosenTaskId}
+          onTake={(taskId) => {
+            sendAction({ type: 'TAKE_TASK', taskId });
+            setChosenTaskId(null);
+          }}
+          disabled={disabled ?? false}
+          waitingFor={current === null ? '' : nameOf(current)}
+        />
+      )}
+
       <section className="card">
         <strong>{text.tasksTitle}</strong>
-        <div className="crew-task-board">
-          {taskOrder.map((player) => (
-            <div key={player.playerId} className="crew-task-group">
-              <span className="crew-task-owner">
-                {nameOf(player.playerId)}
-                {player.playerId === me?.playerId && <span className="muted"> ({text.you})</span>}
-              </span>
-              {player.tasks.length > 0 ? (
-                <ul>
-                  {player.tasks.map((task) => (
-                    <TaskRow key={task.id} view={view} task={task} text={text} />
-                  ))}
-                </ul>
-              ) : (
-                <span className="muted">{text.noTasks}</span>
-              )}
-            </div>
-          ))}
+        <div className={`crew-task-board${drafting ? ' drafting' : ''}`}>
+          {taskOrder.map((player) => {
+            const choosing = drafting && player.playerId === current;
+            return (
+              <div
+                key={player.playerId}
+                className={`crew-task-group${choosing ? ' choosing' : ''}`}
+              >
+                <span className="crew-task-owner">
+                  {player.isCaptain && (
+                    <span className="crew-captain" title={text.captain}>
+                      <SuitIcon suit={view.trump.id} />
+                      <span className="sr-only">{text.captain}</span>
+                    </span>
+                  )}
+                  {nameOf(player.playerId)}
+                  {player.playerId === me?.playerId && <span className="muted"> ({text.you})</span>}
+                  {choosing && <span className="badge crew-choosing">{text.choosing}</span>}
+                </span>
+                {player.tasks.length > 0 ? (
+                  <ul>
+                    {player.tasks.map((task) => (
+                      <TaskRow key={task.id} view={view} task={task} text={text} />
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="muted">{text.noTasks}</span>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 
