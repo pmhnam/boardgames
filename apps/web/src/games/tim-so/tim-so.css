@@ -1,0 +1,191 @@
+/* A sheet torn from an exercise book, numbers jotted all over it, each circled in its finder's pen. */
+
+.tim-so {
+  --tim-seat-0: #d9480f;
+  --tim-seat-1: #1c7ed6;
+  --tim-seat-2: #2b8a3e;
+  --tim-seat-3: #9c36b5;
+  --tim-paper: #fffdf6;
+  --tim-grid-line: #e6dfcc;
+  --tim-ink: #23324a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .tim-so {
+    --tim-seat-0: #ff8a4c;
+    --tim-seat-1: #5ab0ff;
+    --tim-seat-2: #5fd17a;
+    --tim-seat-3: #d77ff0;
+    --tim-paper: #1f2228;
+    --tim-grid-line: #34383f;
+    --tim-ink: #e9edf5;
+  }
+}
+
+.tim-seat-0 {
+  --tim-seat: var(--tim-seat-0);
+}
+
+.tim-seat-1 {
+  --tim-seat: var(--tim-seat-1);
+}
+
+.tim-seat-2 {
+  --tim-seat: var(--tim-seat-2);
+}
+
+.tim-seat-3 {
+  --tim-seat: var(--tim-seat-3);
+}
+
+.tim-bar {
+  align-items: center;
+}
+
+.tim-target {
+  flex: 1;
+  min-width: 10rem;
+  font-size: 1.5rem;
+}
+
+.tim-target.mine {
+  color: var(--accent);
+}
+
+/* ---------- Scores ---------- */
+
+.tim-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tim-score {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+
+.tim-score.winner {
+  border-color: var(--tim-seat);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tim-seat) 30%, transparent);
+}
+
+.tim-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--tim-seat);
+}
+
+.tim-outcome {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ---------- The sheet ---------- */
+
+.tim-board {
+  display: grid;
+  grid-template-columns: repeat(var(--tim-columns), minmax(0, 1fr));
+  width: 100%;
+  max-width: calc(var(--tim-columns) * 3.5rem);
+  border: 1px solid var(--tim-grid-line);
+  border-radius: var(--radius-md, 8px);
+  background: var(--tim-paper);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+.tim-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tim-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tim-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.tim-number {
+  display: grid;
+  place-items: center;
+  width: 86%;
+  aspect-ratio: 1;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  font-size: calc(1.05rem * var(--tim-size, 1));
+  line-height: 1;
+  transform: rotate(var(--tim-tilt, 0deg));
+}
+
+.tim-cell.claimed .tim-number {
+  border-color: var(--tim-seat);
+  background: color-mix(in srgb, var(--tim-seat) 18%, transparent);
+  color: var(--tim-seat);
+}
+
+.tim-cell.just-claimed .tim-number {
+  animation: tim-circled 500ms var(--ease-out, ease-out);
+}
+
+.tim-cell.missed .tim-number {
+  animation: tim-missed 300ms ease-in-out;
+}
+
+@keyframes tim-circled {
+  from {
+    transform: rotate(var(--tim-tilt, 0deg)) scale(1.6);
+    background: color-mix(in srgb, var(--tim-seat) 55%, transparent);
+  }
+}
+
+@keyframes tim-missed {
+  25% {
+    translate: -4px 0;
+  }
+  75% {
+    translate: 4px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tim-cell.just-claimed .tim-number {
+    animation: none;
+  }
+
+  /* Kept, but still: the end of it is what lets the square be tapped in error again. */
+  .tim-cell.missed .tim-number {
+    animation-duration: 1ms;
+  }
+}
+
+.tim-rules {
+  max-width: 44rem;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 480px) {
+  .tim-number {
+    font-size: calc(0.9rem * var(--tim-size, 1));
+  }
+}

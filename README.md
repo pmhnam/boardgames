@@ -64,6 +64,7 @@ packages/
   game-cap-so/         Cặp Số: pair equal numbers or ones that make ten
   game-caro/           Caro: five in a row, with a host-chosen blocked-ends rule
   game-o-an-quan/      Ô Ăn Quan: sowing pebbles round a chalked board, with a host-chosen quan non rule
+  game-tim-so/         Tìm Số: a race to find 1, 2, 3… on a sheet of scattered numbers
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -200,6 +201,12 @@ when both quan pits are empty, each player keeping the dân on their own side; o
 round. The host picks whether a young quan (fewer than five dân beside it) may be taken. Board
 size, stones, the quan's value and a turn limit are config. Bots: **Dễ** sows anything,
 **Thường** takes the biggest capture on offer, **Khó** looks four turns ahead.
+
+**Tìm Số** (2–4 players) is the schoolroom number hunt: the numbers from 1 up are scattered over
+a sheet, and everyone looks for the same one at once, in order. There are no turns: whoever taps
+the next number first circles it in their colour, a wrong tap costs nothing, and when the sheet
+is done the most numbers wins (a tie is shared). The host picks the sheet, 1 to 100 or a quick
+1 to 50; the sheets on offer and their widths are config. It has no bots.
 
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.

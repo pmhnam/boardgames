@@ -134,11 +134,21 @@ export function useMatchState(gameId: string): MatchState {
       )
         return;
       setPending(true);
-      const resendOnConflict = getGameUi(message.gameType)?.resendOnConflict === true;
+      const ui = getGameUi(message.gameType);
+      const resendOnConflict = ui?.resendOnConflict === true;
+      // Beaten to it: the state that says so is already on its way, and that is the answer.
+      const overtaken = (error: ApiError): boolean => {
+        const rule = error.details?.rule;
+        return (
+          error.code === ErrorCodes.InvalidAction &&
+          typeof rule === 'string' &&
+          ui?.overtakenRules?.includes(rule) === true
+        );
+      };
       const attempt = async (expectedVersion: number, resendsLeft: number): Promise<void> => {
         const ack = await send({ gameId, expectedVersion, action });
         if (ack.ok || ack.error.code !== ErrorCodes.GameVersionConflict) {
-          setActionError(ack.ok ? null : ack.error);
+          setActionError(ack.ok || overtaken(ack.error) ? null : ack.error);
           return;
         }
         const resend = resendOnConflict && resendsLeft > 0;

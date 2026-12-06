@@ -63,6 +63,11 @@ export interface GameUiDefinition {
    * got in first is sent again on the fresh state. The server still judges whether it is legal.
    */
   resendOnConflict?: boolean;
+  /**
+   * Rule codes that only ever mean someone else got there first. A refusal with one of them is
+   * not an error to show: the board already says who did.
+   */
+  overtakenRules?: readonly string[];
   /** Lets a seated player hand control to the server's bot. */
   supportsAutoplay?: boolean;
   /**

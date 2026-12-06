@@ -23,6 +23,7 @@
     "@bgp/game-harmonies": "workspace:*",
     "@bgp/game-o-an-quan": "workspace:*",
     "@bgp/game-splendor": "workspace:*",
+    "@bgp/game-tim-so": "workspace:*",
     "@bgp/game-werewolf": "workspace:*",
     "@bgp/shared-types": "workspace:*",
     "@nestjs/common": "^12.1.2",

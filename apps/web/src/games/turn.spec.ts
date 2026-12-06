@@ -8,6 +8,7 @@ import type { GridClaimView } from '@bgp/game-demo';
 import type { HarmoniesView } from '@bgp/game-harmonies';
 import type { OAnQuanView } from '@bgp/game-o-an-quan';
 import type { SplendorView } from '@bgp/game-splendor';
+import type { TimSoView } from '@bgp/game-tim-so';
 import type { WerewolfView } from '@bgp/game-werewolf';
 import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
@@ -20,6 +21,7 @@ import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
 import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { awaitsSplendorViewer } from './splendor/turn';
+import { awaitsTimSoViewer } from './tim-so/turn';
 import { awaitsWerewolfViewer } from './werewolf/turn';
 
 // Each function reads a few fields of a large view; only those are filled in here.
@@ -97,6 +99,14 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsBangViewer(bang(null))).toBe(false);
     expect(awaitsBangViewer(bang('PLAY', 'FINISHED'))).toBe(false);
     expect(awaitsBangViewer(view<BangView>({ phase: 'PLAYING', me: null }))).toBe(false);
+  });
+
+  it('tim-so waits on every player at once, until it is over', () => {
+    const timSo = (phase: string) => view<TimSoView>({ phase, playerIds: ['p1', 'p2'] });
+    expect(awaitsTimSoViewer(timSo('PLAYING'), 'p1')).toBe(true);
+    expect(awaitsTimSoViewer(timSo('PLAYING'), 'p2')).toBe(true);
+    expect(awaitsTimSoViewer(timSo('PLAYING'), 'p3')).toBe(false);
+    expect(awaitsTimSoViewer(timSo('FINISHED'), 'p1')).toBe(false);
   });
 
   it('cap-so waits on whoever holds the turn, until it is over', () => {

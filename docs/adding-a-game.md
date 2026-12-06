@@ -151,6 +151,8 @@ per language (see `games/splendor/SettingsForm.tsx`).
 
 A game where several players act at once also sets `resendOnConflict: true`: an action that
 lost a race to someone else's is then sent again on the fresh state, instead of being reported
-to the player as refused.
+to the player as refused. Where they race for the very same thing (Tìm Số's next number), the
+resent action is then refused by a rule; list that rule's code in `overtakenRules` and the
+refusal is not shown either.
 
 The lobby, room, match page, reconnect and replay now work for the new game.

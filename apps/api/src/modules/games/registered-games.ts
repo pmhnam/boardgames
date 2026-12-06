@@ -9,6 +9,7 @@ import { GridClaimGame } from '@bgp/game-demo';
 import { HarmoniesGame } from '@bgp/game-harmonies';
 import { OAnQuanGame } from '@bgp/game-o-an-quan';
 import { SplendorGame } from '@bgp/game-splendor';
+import { TimSoGame } from '@bgp/game-tim-so';
 import { WerewolfGame } from '@bgp/game-werewolf';
 
 /** The one place the API learns which games exist. Add new game packages here. */
@@ -23,5 +24,6 @@ export const registeredGames: GameModule[] = [
   CapSoGame,
   CaroGame,
   OAnQuanGame,
+  TimSoGame,
   GridClaimGame,
 ];

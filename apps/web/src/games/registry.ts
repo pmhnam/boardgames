@@ -19,6 +19,8 @@ import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { warmSplendorArt } from './splendor/assets';
 import { SplendorSettingsForm, describeSplendorSettings } from './splendor/SettingsForm';
 import { awaitsSplendorViewer } from './splendor/turn';
+import { TimSoSettingsForm, describeTimSoSettings } from './tim-so/SettingsForm';
+import { TIM_SO_OVERTAKEN_RULES, awaitsTimSoViewer } from './tim-so/turn';
 import { WerewolfSettingsForm, describeWerewolfSettings } from './werewolf/SettingsForm';
 import { awaitsWerewolfViewer } from './werewolf/turn';
 
@@ -206,6 +208,24 @@ const definitions: GameUiDefinition[] = [
     supportsAutoplay: true,
     SettingsForm: OAnQuanSettingsForm,
     describeSettings: describeOAnQuanSettings,
+  },
+  {
+    gameType: 'tim-so',
+    card: {
+      icon: '🔍',
+      hue: 265,
+      tagline: {
+        vi: 'Đua nhau tìm số theo thứ tự 1, 2, 3… ai khoanh nhiều hơn thắng.',
+        en: 'Race to find 1, 2, 3… on a scattered sheet; most numbers wins.',
+      },
+    },
+    ...onDemand(() => import('./tim-so/GameView').then((module) => module.TimSoGameView)),
+    awaitsViewer: awaitsTimSoViewer,
+    SettingsForm: TimSoSettingsForm,
+    describeSettings: describeTimSoSettings,
+    // Everyone is after the same number: whoever loses the race is refused, not at fault.
+    resendOnConflict: true,
+    overtakenRules: TIM_SO_OVERTAKEN_RULES,
   },
   {
     gameType: 'grid-claim',
