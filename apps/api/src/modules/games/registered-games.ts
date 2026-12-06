@@ -1,5 +1,6 @@
 import type { GameModule } from '@bgp/game-core';
 import { AvalonGame } from '@bgp/game-avalon';
+import { CapSoGame } from '@bgp/game-cap-so';
 import { CaroGame } from '@bgp/game-caro';
 import { CatanGame } from '@bgp/game-catan';
 import { BangGame } from '@bgp/game-bang';
@@ -18,6 +19,7 @@ export const registeredGames: GameModule[] = [
   CatanGame,
   BangGame,
   CrewTricksGame,
+  CapSoGame,
   CaroGame,
   GridClaimGame,
 ];

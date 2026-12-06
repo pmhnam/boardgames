@@ -1,5 +1,6 @@
 import type { AvalonView } from '@bgp/game-avalon';
 import type { BangView } from '@bgp/game-bang';
+import type { CapSoView } from '@bgp/game-cap-so';
 import type { CaroView } from '@bgp/game-caro';
 import type { CatanView } from '@bgp/game-catan';
 import type { CrewTricksView } from '@bgp/game-crew-tricks';
@@ -10,6 +11,7 @@ import type { WerewolfView } from '@bgp/game-werewolf';
 import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
 import { awaitsBangViewer } from './bang/turn';
+import { awaitsCapSoViewer } from './cap-so/turn';
 import { awaitsCaroViewer } from './caro/turn';
 import { awaitsCatanViewer } from './catan/turn';
 import { awaitsCrewTricksViewer } from './crew-tricks/turn';
@@ -87,6 +89,13 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsBangViewer(bang(null))).toBe(false);
     expect(awaitsBangViewer(bang('PLAY', 'FINISHED'))).toBe(false);
     expect(awaitsBangViewer(view<BangView>({ phase: 'PLAYING', me: null }))).toBe(false);
+  });
+
+  it('cap-so waits on whoever holds the turn, until it is over', () => {
+    const capSo = (phase: string) => view<CapSoView>({ phase, activePlayerId: 'p1' });
+    expect(awaitsCapSoViewer(capSo('PLAYING'), 'p1')).toBe(true);
+    expect(awaitsCapSoViewer(capSo('PLAYING'), 'p2')).toBe(false);
+    expect(awaitsCapSoViewer(capSo('FINISHED'), 'p1')).toBe(false);
   });
 
   it('crew-tricks waits on a player with a prompt, never for a signal', () => {

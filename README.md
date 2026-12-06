@@ -61,6 +61,7 @@ packages/
   game-catan/          CATAN: hex island, dice, robber, trading, development cards
   game-werewolf/       Ma Sói (Werewolf): secret roles, nights, votes
   game-bang/           BANG!: secret roles, hidden hands, cards that ask for an answer
+  game-cap-so/         Cặp Số: pair equal numbers or ones that make ten
   game-caro/           Caro: five in a row, with a host-chosen blocked-ends rule
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
@@ -175,6 +176,13 @@ playing cards and the 16 characters. No expansions, and no three-player variant.
   hand is named to the two players involved and to nobody else.
 - BANG! is a commercial game. Its name, cards and characters belong to its publisher; get a
   licence before shipping this beyond private use. No artwork from the game is used.
+
+**Cặp Số** (2–4 players) is a number-pairing race on a board nine wide. On a turn a player
+clears two numbers that are equal or add up to ten, lined up across, down or diagonally with
+only cleared cells between them; rows run on from the end of one to the start of the next.
+Instead, a player may copy the numbers left onto the end of the board, from a pool of adds the
+table shares (the host sets it). Most pairs wins. Bots: **Dễ** notices about half the pairs,
+**Thường** takes any, **Khó** leaves the next player the fewest.
 
 **Caro** (2 players) is five in a row on a 15×15 board, the way it is played on squared paper
 in Vietnam. Rows longer than five win too. The host picks whether a row whose two ends are both

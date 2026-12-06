@@ -2,6 +2,8 @@ import { lazy } from 'react';
 import type { GameUiDefinition } from './types';
 import { AvalonSettingsForm, describeAvalonSettings } from './avalon/SettingsForm';
 import { awaitsAvalonViewer } from './avalon/turn';
+import { CapSoSettingsForm, describeCapSoSettings } from './cap-so/SettingsForm';
+import { awaitsCapSoViewer } from './cap-so/turn';
 import { CaroSettingsForm, describeCaroSettings } from './caro/SettingsForm';
 import { awaitsCaroViewer } from './caro/turn';
 import { CatanSettingsForm, describeCatanSettings } from './catan/SettingsForm';
@@ -154,6 +156,22 @@ const definitions: GameUiDefinition[] = [
     describeSettings: describeCrewTricksSettings,
     // Anyone may signal between tricks, racing the card that starts the next.
     resendOnConflict: true,
+  },
+  {
+    gameType: 'cap-so',
+    card: {
+      icon: '🔢',
+      hue: 30,
+      tagline: {
+        vi: 'Ghép cặp số giống nhau hoặc tổng 10, ai nhiều cặp hơn thắng.',
+        en: 'Pair equal numbers or ones that make ten; most pairs wins.',
+      },
+    },
+    ...onDemand(() => import('./cap-so/GameView').then((module) => module.CapSoGameView)),
+    awaitsViewer: awaitsCapSoViewer,
+    supportsAutoplay: true,
+    SettingsForm: CapSoSettingsForm,
+    describeSettings: describeCapSoSettings,
   },
   {
     gameType: 'caro',
