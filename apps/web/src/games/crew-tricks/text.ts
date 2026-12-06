@@ -1,4 +1,4 @@
-import type { SignalKind, TaskCondition, TaskStatus } from '@bgp/game-crew-tricks';
+import type { SignalKind, TaskCondition, TaskFailure, TaskStatus } from '@bgp/game-crew-tricks';
 import type { Locale } from '../../shared/i18n/locales';
 
 /**
@@ -51,6 +51,8 @@ export interface CrewTricksText {
   trickNumber(number: number): string;
   wonBy(name: string): string;
   lostTask(name: string): string;
+  /** Why the task failed. `holder` is the name of whoever held it. */
+  lostWhy(failure: TaskFailure, holder: string, nameOf: (playerId: string) => string): string;
   lostAtTrick(number: number): string;
   lostAtDraft: string;
   spectating: string;
@@ -101,6 +103,26 @@ export const CREW_TRICKS_TEXT: Record<Locale, CrewTricksText> = {
     trickNumber: (number) => `Lượt ${number}`,
     wonBy: (name) => `${name} ăn`,
     lostTask: (name) => `Nhiệm vụ của ${name} đã hỏng:`,
+    lostWhy: (failure, holder, nameOf) => {
+      switch (failure.type) {
+        case 'CARD_TAKEN':
+          return `${nameOf(failure.winnerId)} đã ăn mất lá ${cardName(failure.card)}, nên ${holder} không còn cách nào ăn được lá này.`;
+        case 'CARD_WON':
+          return `${holder} đã ăn phải lá ${cardName(failure.card)}.`;
+        case 'TOO_MANY_TRICKS':
+          return `${holder} đã ăn ${failure.won} lượt, quá số cho phép.`;
+        case 'TOO_FEW_TRICKS':
+          return `${holder} mới ăn ${failure.won} lượt mà chỉ còn ${failure.left} lượt, không thể đủ.`;
+        case 'CANNOT_PASS':
+          return `${holder} không còn đủ lượt để vượt ${nameOf(failure.rivalId)}.`;
+        case 'CANNOT_STAY_BELOW':
+          return `${nameOf(failure.rivalId)} không còn đủ lượt để vượt ${holder}.`;
+        case 'TRICK_TAKEN':
+          return `${nameOf(failure.winnerId)} đã ăn lượt đó.`;
+        case 'NEVER_HAPPENED':
+          return 'Đã hết bài mà nhiệm vụ vẫn chưa xong.';
+      }
+    },
     lostAtTrick: (number) => `Hỏng ở lượt ${number}.`,
     lostAtDraft: 'Bộ bài không đủ lượt để hoàn thành nhiệm vụ này.',
     spectating: 'Bạn đang xem trận.',
@@ -172,6 +194,26 @@ export const CREW_TRICKS_TEXT: Record<Locale, CrewTricksText> = {
     trickNumber: (number) => `Trick ${number}`,
     wonBy: (name) => `won by ${name}`,
     lostTask: (name) => `${name}'s task has failed:`,
+    lostWhy: (failure, holder, nameOf) => {
+      switch (failure.type) {
+        case 'CARD_TAKEN':
+          return `${nameOf(failure.winnerId)} won the ${cardName(failure.card)}, so ${holder} can no longer win it.`;
+        case 'CARD_WON':
+          return `${holder} won the ${cardName(failure.card)}.`;
+        case 'TOO_MANY_TRICKS':
+          return `${holder} has won ${failure.won} tricks, more than the task allows.`;
+        case 'TOO_FEW_TRICKS':
+          return `${holder} has won ${failure.won} tricks and only ${failure.left} are left, which is not enough.`;
+        case 'CANNOT_PASS':
+          return `${holder} no longer has the tricks to pass ${nameOf(failure.rivalId)}.`;
+        case 'CANNOT_STAY_BELOW':
+          return `${nameOf(failure.rivalId)} no longer has the tricks to pass ${holder}.`;
+        case 'TRICK_TAKEN':
+          return `${nameOf(failure.winnerId)} won that trick.`;
+        case 'NEVER_HAPPENED':
+          return 'The hands ran out before the task was done.';
+      }
+    },
     lostAtTrick: (number) => `It failed on trick ${number}.`,
     lostAtDraft: 'The hands do not hold enough tricks for this task.',
     spectating: 'You are watching this match.',

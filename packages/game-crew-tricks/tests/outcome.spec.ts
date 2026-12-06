@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CrewTricksRuleCodes } from '../src/domain/errors.js';
 import {
+  SPECTATOR,
   engine,
   expectRejected,
   play,
@@ -59,6 +60,22 @@ describe('the end of a match', () => {
     expect(state.phase).toBe('FINISHED');
     expect(state.outcome).toEqual({ result: 'LOST', failedTaskId: 'leaf-2' });
     expect(engine.getResult(state)).toEqual({ winnerPlayerIds: [] });
+  });
+
+  it('tells the table why the match was lost', () => {
+    const lost = playAll(start('p1'), LEAVES);
+    expect(engine.getPublicView(lost, SPECTATOR).outcome).toEqual({
+      result: 'LOST',
+      failedTaskId: 'leaf-2',
+      failure: { type: 'CARD_TAKEN', card: { suit: 'leaf', rank: 2 }, winnerId: 'p3' },
+    });
+
+    const won = playAll(start(), [['p1', 'sun-9'], ['p2', 'sun-3'], ['p3', 'sun-4'], ...LEAVES]);
+    expect(engine.getPublicView(won, SPECTATOR).outcome).toEqual({
+      result: 'WON',
+      failedTaskId: null,
+      failure: null,
+    });
   });
 
   it('accepts nothing afterwards', () => {

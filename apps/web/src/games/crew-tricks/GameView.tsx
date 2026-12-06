@@ -248,6 +248,11 @@ function Outcome({
   const failedId = view.outcome.failedTaskId;
   const holder = view.players.find((player) => player.tasks.some((task) => task.id === failedId));
   const failed = holder?.tasks.find((task) => task.id === failedId);
+  const failure = view.outcome.failure;
+  // A captain measured against the captain: there is no rival to name.
+  const selfRival =
+    (failure?.type === 'CANNOT_PASS' || failure?.type === 'CANNOT_STAY_BELOW') &&
+    failure.rivalId === holder?.playerId;
   return (
     <section className="crew-outcome lost" role="status">
       <strong>{text.lost}</strong>
@@ -255,6 +260,14 @@ function Outcome({
         <span>
           {text.lostTask(nameOf(holder.playerId))}{' '}
           <TaskWording view={view} wording={text.task(failed.condition)} />
+        </span>
+      )}
+      {holder && failure && !selfRival && (
+        <span>
+          <TaskWording
+            view={view}
+            wording={text.lostWhy(failure, nameOf(holder.playerId), nameOf)}
+          />
         </span>
       )}
       <span className="crew-outcome-when">

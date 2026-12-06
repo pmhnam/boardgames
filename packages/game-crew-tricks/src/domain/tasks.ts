@@ -40,3 +40,24 @@ export interface TaskDef {
 
 /** OPEN can still go either way. DONE and FAILED are final. */
 export type TaskStatus = 'OPEN' | 'DONE' | 'FAILED';
+
+/**
+ * Why a task can no longer be done, in terms a table can show: the card that got away and
+ * who took it, the trick that went elsewhere, the count that can no longer be reached.
+ */
+export type TaskFailure =
+  /** A card the task needs went into somebody else's trick. */
+  | { type: 'CARD_TAKEN'; card: Card; winnerId: string }
+  /** The holder won a card the task forbids. */
+  | { type: 'CARD_WON'; card: Card }
+  | { type: 'TOO_MANY_TRICKS'; won: number }
+  /** Even winning every trick left would not be enough. */
+  | { type: 'TOO_FEW_TRICKS'; won: number; left: number }
+  /** A rival is too far ahead to be passed in the tricks left. */
+  | { type: 'CANNOT_PASS'; rivalId: string }
+  /** A rival is too far behind to overtake the holder in the tricks left. */
+  | { type: 'CANNOT_STAY_BELOW'; rivalId: string }
+  /** The trick the task names went to somebody else. */
+  | { type: 'TRICK_TAKEN'; winnerId: string }
+  /** The hands ran out before the task came about. */
+  | { type: 'NEVER_HAPPENED' };

@@ -1,16 +1,10 @@
 import type { GameViewer } from '@bgp/game-core';
 import type { SuitConfig } from '../domain/cards.js';
-import type {
-  CrewTricksPhase,
-  CrewTricksState,
-  Outcome,
-  SignalKind,
-  TrickPlay,
-} from '../domain/state.js';
-import type { TaskCondition, TaskDef, TaskStatus } from '../domain/tasks.js';
+import type { CrewTricksPhase, CrewTricksState, SignalKind, TrickPlay } from '../domain/state.js';
+import type { TaskCondition, TaskDef, TaskFailure, TaskStatus } from '../domain/tasks.js';
 import { getLegalMoves, type LegalMoves } from '../rules/legal-moves.js';
 import { cloneState, countTricksWon, getCard, getOwingPlayerId } from '../rules/players.js';
-import { getTask, getTaskStatus } from '../rules/task.rules.js';
+import { getTask, getTaskFailure, getTaskHolder, getTaskStatus } from '../rules/task.rules.js';
 
 export interface CardView {
   id: string;
@@ -63,6 +57,13 @@ export interface MyView {
   legal: LegalMoves;
 }
 
+export interface OutcomeView {
+  result: 'WON' | 'LOST';
+  failedTaskId: string | null;
+  /** Why the failed task can no longer be done. Null for a win. */
+  failure: TaskFailure | null;
+}
+
 export interface CrewTricksView {
   phase: CrewTricksPhase;
   mission: { id: string; difficulty: number };
@@ -79,7 +80,7 @@ export interface CrewTricksView {
   trick: TrickView;
   /** Every finished trick, oldest first. All of it was played face up. */
   tricks: TrickView[];
-  outcome: Outcome | null;
+  outcome: OutcomeView | null;
   /** Null for spectators. */
   me: MyView | null;
 }
@@ -103,6 +104,18 @@ function showPlays(state: CrewTricksState, plays: TrickPlay[]): TrickPlayView[] 
     playerId: play.playerId,
     card: showCard(state, play.cardId),
   }));
+}
+
+function showOutcome(state: CrewTricksState): OutcomeView | null {
+  if (!state.outcome) return null;
+  const { result, failedTaskId } = state.outcome;
+  const task = failedTaskId === null ? undefined : getTask(state, failedTaskId);
+  const holderId = failedTaskId === null ? null : getTaskHolder(state, failedTaskId);
+  return {
+    result,
+    failedTaskId,
+    failure: task && holderId !== null ? getTaskFailure(state, holderId, task) : null,
+  };
 }
 
 function showLegal(legal: LegalMoves): LegalMoves {
@@ -168,9 +181,7 @@ export function getPublicView(state: CrewTricksState, viewer: GameViewer): CrewT
       winnerId: trick.winnerId,
       plays: showPlays(state, trick.plays),
     })),
-    outcome: state.outcome
-      ? { result: state.outcome.result, failedTaskId: state.outcome.failedTaskId }
-      : null,
+    outcome: showOutcome(state),
     me:
       viewerId !== null && me
         ? {

@@ -47,6 +47,7 @@ export type {
   TaskCondition,
   TaskConditionType,
   TaskDef,
+  TaskFailure,
   TaskStatus,
   TrickPosition,
 } from './domain/tasks.js';
@@ -55,6 +56,7 @@ export type {
   CardView,
   CrewTricksView,
   MyView,
+  OutcomeView,
   PlayerView,
   SignalView,
   TaskView,

@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskCondition } from '../src/domain/tasks.js';
-import { getTaskStatus } from '../src/rules/task.rules.js';
+import { getTaskFailure, getTaskStatus } from '../src/rules/task.rules.js';
 import { table, task, type PlaySpec } from './fixtures/states.js';
 
 type Trick = { winner: string; plays: PlaySpec[] };
 
+interface Options {
+  holder?: string;
+  captain?: string;
+}
+
 /** Three players, three tricks in all, with the tricks given already played. */
-function statusFor(
-  condition: TaskCondition,
-  tricks: Trick[],
-  options: { holder?: string; captain?: string } = {},
-) {
+function positionFor(condition: TaskCondition, tricks: Trick[], options: Options = {}) {
   const holder = options.holder ?? 'p1';
   const held = task('t', condition);
   const left = 3 - tricks.length;
@@ -25,7 +26,17 @@ function statusFor(
     tricks,
     trickCount: 3,
   });
+  return { state, holder, held };
+}
+
+function statusFor(condition: TaskCondition, tricks: Trick[], options: Options = {}) {
+  const { state, holder, held } = positionFor(condition, tricks, options);
   return getTaskStatus(state, holder, held);
+}
+
+function failureFor(condition: TaskCondition, tricks: Trick[], options: Options = {}) {
+  const { state, holder, held } = positionFor(condition, tricks, options);
+  return getTaskFailure(state, holder, held);
 }
 
 const trick = (winner: string, ...cards: [string, string, string]): Trick => ({
@@ -205,5 +216,84 @@ describe('WIN_TRICK_WITH_RANK', () => {
 
   it('fails if it never happens', () => {
     expect(statusFor(withNine, [P2_SUNS, P2_LEAVES, P3_EMBERS])).toBe('FAILED');
+  });
+});
+
+describe('why a task failed', () => {
+  const sun3: TaskCondition = { type: 'WIN_CARDS', cards: [{ suit: 'sun', rank: 3 }] };
+
+  it('says nothing while the task is open or done', () => {
+    expect(failureFor(sun3, [])).toBeNull();
+    expect(failureFor(sun3, [P1_SUNS])).toBeNull();
+  });
+
+  it('names the card that got away and who took it', () => {
+    const both: TaskCondition = {
+      type: 'WIN_CARDS',
+      cards: [
+        { suit: 'sun', rank: 9 },
+        { suit: 'ember', rank: 1 },
+      ],
+    };
+    expect(failureFor(both, [P1_SUNS, P3_EMBERS])).toEqual({
+      type: 'CARD_TAKEN',
+      card: { suit: 'ember', rank: 1 },
+      winnerId: 'p3',
+    });
+  });
+
+  it('names the forbidden card the holder won', () => {
+    expect(failureFor({ type: 'WIN_NO_SUIT', suit: 'sun' }, [P2_LEAVES, P1_SUNS])).toEqual({
+      type: 'CARD_WON',
+      card: { suit: 'sun', rank: 9 },
+    });
+    expect(failureFor({ type: 'WIN_NO_RANK', rank: 4 }, [P1_SUNS])).toEqual({
+      type: 'CARD_WON',
+      card: { suit: 'sun', rank: 4 },
+    });
+  });
+
+  it('counts the tricks when there are too many or too few left', () => {
+    const atMostOne: TaskCondition = { type: 'WIN_TRICK_COUNT', cmp: 'AT_MOST', count: 1 };
+    expect(failureFor(atMostOne, [P1_SUNS, P1_LEAVES])).toEqual({
+      type: 'TOO_MANY_TRICKS',
+      won: 2,
+    });
+    const atLeastTwo: TaskCondition = { type: 'WIN_TRICK_COUNT', cmp: 'AT_LEAST', count: 2 };
+    expect(failureFor(atLeastTwo, [P2_SUNS, P2_LEAVES])).toEqual({
+      type: 'TOO_FEW_TRICKS',
+      won: 0,
+      left: 1,
+    });
+    const exactlyThree: TaskCondition = { type: 'WIN_TRICK_COUNT', cmp: 'EXACT', count: 3 };
+    expect(failureFor(exactlyThree, [P2_SUNS])).toEqual({
+      type: 'TOO_FEW_TRICKS',
+      won: 0,
+      left: 2,
+    });
+  });
+
+  it('names the rival who can no longer be passed, or kept ahead', () => {
+    expect(
+      failureFor({ type: 'WIN_MORE_TRICKS_THAN', who: 'EVERYONE' }, [P2_SUNS, P2_LEAVES]),
+    ).toEqual({ type: 'CANNOT_PASS', rivalId: 'p2' });
+    expect(
+      failureFor({ type: 'WIN_FEWER_TRICKS_THAN', who: 'CAPTAIN' }, [P1_SUNS, P1_LEAVES], {
+        captain: 'p3',
+      }),
+    ).toEqual({ type: 'CANNOT_STAY_BELOW', rivalId: 'p3' });
+  });
+
+  it('names who took the trick the task wanted', () => {
+    expect(failureFor({ type: 'WIN_TRICK_AT', position: 'FIRST' }, [P2_SUNS])).toEqual({
+      type: 'TRICK_TAKEN',
+      winnerId: 'p2',
+    });
+  });
+
+  it('says the hands ran out for a task that never came about', () => {
+    expect(
+      failureFor({ type: 'WIN_TRICK_WITH_RANK', rank: 7 }, [P1_SUNS, P1_LEAVES, P1_EMBERS]),
+    ).toEqual({ type: 'NEVER_HAPPENED' });
   });
 });

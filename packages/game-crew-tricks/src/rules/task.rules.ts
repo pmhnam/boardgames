@@ -1,6 +1,6 @@
 import { sameCard, type Card } from '../domain/cards.js';
 import type { CrewTricksState } from '../domain/state.js';
-import type { Rival, TaskCondition, TaskDef, TaskStatus } from '../domain/tasks.js';
+import type { Rival, TaskCondition, TaskDef, TaskFailure, TaskStatus } from '../domain/tasks.js';
 import { countTricksWon, getCard } from './players.js';
 
 export function getTask(state: CrewTricksState, taskId: string): TaskDef | undefined {
@@ -116,6 +116,78 @@ export function getTaskStatus(state: CrewTricksState, playerId: string, task: Ta
   const status = evaluate(state, playerId, task.condition);
   const finished = state.tricks.length >= state.setup.trickCount;
   return status === 'OPEN' && finished ? 'FAILED' : status;
+}
+
+/**
+ * Why a failed task failed, or null while it is open or done. Read off the same tricks as the
+ * status, so that a table can say which card got away rather than only that the match is lost.
+ */
+export function getTaskFailure(
+  state: CrewTricksState,
+  playerId: string,
+  task: TaskDef,
+): TaskFailure | null {
+  if (getTaskStatus(state, playerId, task) !== 'FAILED') return null;
+  const { condition } = task;
+  const left = Math.max(0, state.setup.trickCount - state.tricks.length);
+  const own = countTricksWon(state, playerId);
+  const unmet: TaskFailure = { type: 'NEVER_HAPPENED' };
+
+  switch (condition.type) {
+    case 'WIN_CARDS':
+      for (const trick of state.tricks) {
+        if (trick.winnerId === playerId) continue;
+        for (const play of trick.plays) {
+          const card = getCard(state, play.cardId);
+          if (condition.cards.some((wanted) => sameCard(wanted, card))) {
+            return {
+              type: 'CARD_TAKEN',
+              card: { suit: card.suit, rank: card.rank },
+              winnerId: trick.winnerId,
+            };
+          }
+        }
+      }
+      return unmet;
+
+    case 'WIN_NO_SUIT':
+    case 'WIN_NO_RANK': {
+      const card = cardsWonBy(state, playerId).find((won) =>
+        condition.type === 'WIN_NO_SUIT'
+          ? won.suit === condition.suit
+          : won.rank === condition.rank,
+      );
+      return card ? { type: 'CARD_WON', card: { suit: card.suit, rank: card.rank } } : unmet;
+    }
+
+    case 'WIN_TRICK_COUNT':
+      return condition.cmp !== 'AT_LEAST' && own > condition.count
+        ? { type: 'TOO_MANY_TRICKS', won: own }
+        : { type: 'TOO_FEW_TRICKS', won: own, left };
+
+    case 'WIN_MORE_TRICKS_THAN': {
+      const rivalId = rivalsOf(state, playerId, condition.who).find(
+        (id) => own + left <= countTricksWon(state, id),
+      );
+      return rivalId ? { type: 'CANNOT_PASS', rivalId } : unmet;
+    }
+
+    case 'WIN_FEWER_TRICKS_THAN': {
+      const rivalId = rivalsOf(state, playerId, condition.who).find(
+        (id) => countTricksWon(state, id) + left <= own,
+      );
+      return rivalId ? { type: 'CANNOT_STAY_BELOW', rivalId } : unmet;
+    }
+
+    case 'WIN_TRICK_AT': {
+      const index = condition.position === 'FIRST' ? 0 : state.setup.trickCount - 1;
+      const trick = state.tricks[index];
+      return trick ? { type: 'TRICK_TAKEN', winnerId: trick.winnerId } : unmet;
+    }
+
+    case 'WIN_TRICK_WITH_RANK':
+      return unmet;
+  }
 }
 
 /**
