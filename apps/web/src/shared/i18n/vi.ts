@@ -75,6 +75,15 @@ export const vi = {
   'admin.configs.current': 'Cấu hình hiện hành',
   'admin.configs.publishedAt': 'Phát hành lúc',
   'admin.configs.engine': 'Phiên bản luật',
+  'admin.configs.visibility': 'Hiện cho người chơi',
+  'admin.configs.shown': 'Đang hiện',
+  'admin.configs.hidden': 'Đang ẩn',
+  'admin.configs.hide': 'Ẩn',
+  'admin.configs.show': 'Hiện',
+  'admin.configs.hideLabel': 'Ẩn {game} khỏi người chơi',
+  'admin.configs.showLabel': 'Hiện {game} cho người chơi',
+  'admin.configs.visibilityHint':
+    'Game đang ẩn không chọn được cho phòng mới. Phòng và ván đang dùng game đó vẫn chơi tiếp.',
 
   'admin.config.back': '← Tất cả game',
   'admin.config.title': 'Cấu hình {game}',
@@ -414,6 +423,7 @@ export const vi = {
   'error.notEnoughPlayers': 'Chưa đủ người để bắt đầu trận.',
   'error.notRoomHost': 'Chỉ chủ phòng mới làm được việc này.',
   'error.botsNotSupported': 'Game này không chơi được với máy.',
+  'error.gameHidden': 'Game này hiện không mở để chơi.',
   'error.tooManyPlayersForGame': 'Phòng đang có nhiều người hơn số người game này cho phép.',
 };
 

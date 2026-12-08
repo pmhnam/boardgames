@@ -11,3 +11,13 @@ export const gamesQuery = queryOptions({
   queryFn: () => api<GameDefinitionDto[]>('GET', '/games'),
   staleTime: GAMES_STALE_MS,
 });
+
+/**
+ * The games a new room can be opened with. Hidden ones stay in the full list so rooms and
+ * matches already made with them keep their names; they are only left out of the pickers.
+ */
+export function offeredGames<T extends Pick<GameDefinitionDto, 'hidden'>>(
+  games: readonly T[],
+): T[] {
+  return games.filter((game) => !game.hidden);
+}

@@ -19,6 +19,7 @@ import {
 } from '../../common/events/platform-events.js';
 import { uniqueViolationConstraint } from '../../infrastructure/database/pg-errors.js';
 import { GameConfigService } from '../games/game-config.service.js';
+import { GameVisibilityService } from '../games/game-visibility.service.js';
 import { GameRegistry } from '../games/game-registry.js';
 import { MatchesService } from '../matches/matches.service.js';
 import { UsersRepository } from '../users/users.repository.js';
@@ -55,6 +56,7 @@ export class RoomsService {
     private readonly users: UsersRepository,
     private readonly registry: GameRegistry,
     private readonly configs: GameConfigService,
+    private readonly visibility: GameVisibilityService,
     private readonly matches: MatchesService,
     private readonly events: EventEmitter2,
   ) {}
@@ -64,6 +66,7 @@ export class RoomsService {
     input: { gameType: string; visibility: RoomVisibility; settings?: Record<string, unknown> },
   ): Promise<RoomDto> {
     const { engine } = this.registry.get(input.gameType);
+    await this.visibility.requireOffered(input.gameType);
     const current = await this.configs.getCurrentForPlay(input.gameType);
     const parsed = engine.parseSettings(input.settings, current.config);
     if (!parsed.ok) throw new AppError(ErrorCodes.InvalidRoomSettings, parsed.message, 400);
@@ -362,6 +365,7 @@ export class RoomsService {
 
     const game = this.registry.get(gameType);
     if (gameType === room.gameType) return this.toDto(room, members);
+    await this.visibility.requireOffered(gameType);
 
     const { maxPlayers } = game.definition;
     if (members.length > maxPlayers) {

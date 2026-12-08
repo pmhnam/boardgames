@@ -32,6 +32,8 @@ export type UserListQuery = z.infer<typeof userListQuerySchema>;
 
 export const setDisabledSchema = z.object({ disabled: z.boolean() });
 
+export const setGameHiddenSchema = z.object({ hidden: z.boolean() });
+
 const note = z.string().trim().max(500).optional();
 const expectedVersion = z.number().int().min(1);
 

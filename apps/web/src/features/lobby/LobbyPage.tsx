@@ -6,7 +6,7 @@ import {
 } from '@bgp/shared-types';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { gamesQuery } from '../../games/gamesQuery';
+import { gamesQuery, offeredGames } from '../../games/gamesQuery';
 import { getGameUi } from '../../games/registry';
 import { api } from '../../shared/api/http';
 import { GamePieces } from '../../shared/components/GamePieces';
@@ -83,17 +83,19 @@ export function LobbyPage() {
   }, [socket, queryClient]);
 
   // The server's order, with the demos moved behind the games people came for.
+  // Hidden games are not offered, but rooms already open with one still need its name.
+  const allGames = useMemo(() => games.data ?? [], [games.data]);
   const gameList = useMemo(
-    () => [...(games.data ?? [])].sort((a, b) => Number(isDemo(a)) - Number(isDemo(b))),
-    [games.data],
+    () => offeredGames(allGames).sort((a, b) => Number(isDemo(a)) - Number(isDemo(b))),
+    [allGames],
   );
   const gameByType = useMemo(
-    () => new Map(gameList.map((game) => [game.gameType, game])),
-    [gameList],
+    () => new Map(allGames.map((game) => [game.gameType, game])),
+    [allGames],
   );
   const { mine, others } = useMemo(
-    () => partitionRooms(rooms.data ?? [], gameList, user?.id),
-    [rooms.data, gameList, user?.id],
+    () => partitionRooms(rooms.data ?? [], allGames, user?.id),
+    [rooms.data, allGames, user?.id],
   );
   const joinableByGame = useMemo(() => {
     const counts = new Map<string, number>();

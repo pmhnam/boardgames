@@ -40,6 +40,7 @@ const MESSAGE_FOR_CODE: Partial<Record<ErrorCode, MessageKey>> = {
   [ErrorCodes.NotEnoughPlayers]: 'error.notEnoughPlayers',
   [ErrorCodes.NotRoomHost]: 'error.notRoomHost',
   [ErrorCodes.BotsNotSupported]: 'error.botsNotSupported',
+  [ErrorCodes.GameHidden]: 'error.gameHidden',
 };
 
 /** Codes whose server message says which thing was wrong: it is shown after ours. */

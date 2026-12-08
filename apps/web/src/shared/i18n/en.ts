@@ -75,6 +75,15 @@ export const en: Messages = {
   'admin.configs.current': 'Config in force',
   'admin.configs.publishedAt': 'Published',
   'admin.configs.engine': 'Rules version',
+  'admin.configs.visibility': 'Players see it',
+  'admin.configs.shown': 'Shown',
+  'admin.configs.hidden': 'Hidden',
+  'admin.configs.hide': 'Hide',
+  'admin.configs.show': 'Show',
+  'admin.configs.hideLabel': 'Hide {game} from players',
+  'admin.configs.showLabel': 'Show {game} to players',
+  'admin.configs.visibilityHint':
+    'A hidden game cannot be picked for a new room. Rooms and matches already using it carry on.',
 
   'admin.config.back': '← All games',
   'admin.config.title': '{game} config',
@@ -417,5 +426,6 @@ export const en: Messages = {
   'error.notEnoughPlayers': 'Not enough players to start the match.',
   'error.notRoomHost': 'Only the host can do that.',
   'error.botsNotSupported': 'This game cannot be played against the computer.',
+  'error.gameHidden': 'This game is not available right now.',
   'error.tooManyPlayersForGame': 'There are more people in the room than this game takes.',
 };

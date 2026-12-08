@@ -69,6 +69,18 @@ export const gameConfigs = pgTable(
   (table) => [primaryKey({ columns: [table.gameType, table.version] })],
 );
 
+/**
+ * Whether players are offered a game. One row per game an administrator has ever shown or
+ * hidden; a game with no row is shown. Unlike `game_configs` this is platform state, not the
+ * game's data, so the row is updated in place.
+ */
+export const gameVisibility = pgTable('game_visibility', {
+  gameType: text('game_type').primaryKey(),
+  hidden: boolean('hidden').notNull(),
+  updatedBy: uuid('updated_by').references(() => users.id),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const rooms = pgTable(
   'rooms',
   {
