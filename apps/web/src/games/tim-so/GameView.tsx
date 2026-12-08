@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/useT';
 import { useSharedView } from '../shared/useSharedView';
 import { playerName, type GameViewProps } from '../types';
+import { scatter } from './scatter';
 import { TIM_SO_TEXT } from './text';
 import './tim-so.css';
 
@@ -14,13 +15,19 @@ function seatClass(view: TimSoView, playerId: string): string {
 }
 
 /**
- * How a number is written on the sheet: tilted and sized a little differently each, as by
- * hand. Decoration only, and read off the number so that everyone sees the same sheet.
+ * How a number is written on the sheet: tilted, sized and placed a little differently each, as by
+ * hand. Decoration only, and read off the square and its number so that everyone sees the same sheet.
  */
-function handwriting(value: number): CSSProperties {
+function handwriting(index: number, value: number): CSSProperties {
   const tilt = (((value * 7) % 9) - 4) * 4;
   const size = [0.9, 1.05, 1.2, 1][(value * 5) % 4];
-  return { '--tim-tilt': `${tilt}deg`, '--tim-size': size } as CSSProperties;
+  const { dx, dy } = scatter(index, value);
+  return {
+    '--tim-tilt': `${tilt}deg`,
+    '--tim-size': size,
+    '--tim-dx': `${(dx * 100).toFixed(1)}%`,
+    '--tim-dy': `${(dy * 100).toFixed(1)}%`,
+  } as CSSProperties;
 }
 
 export function TimSoGameView({
@@ -108,7 +115,7 @@ export function TimSoGameView({
               key={index}
               type="button"
               className={classes.join(' ')}
-              style={handwriting(value)}
+              style={handwriting(index, value)}
               disabled={!canTap || owner !== null}
               aria-label={
                 owner === null ? text.cell(value) : text.cellClaimed(value, nameOf(owner))

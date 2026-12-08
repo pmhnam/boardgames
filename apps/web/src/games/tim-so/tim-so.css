@@ -129,13 +129,14 @@
 .tim-number {
   display: grid;
   place-items: center;
-  width: 86%;
+  /* Leaves room round the circle for the scatter (`scatter.ts`), so neighbours never touch. */
+  width: 74%;
   aspect-ratio: 1;
   border: 2px solid transparent;
   border-radius: 50%;
   font-size: calc(1.05rem * var(--tim-size, 1));
   line-height: 1;
-  transform: rotate(var(--tim-tilt, 0deg));
+  transform: translate(var(--tim-dx, 0%), var(--tim-dy, 0%)) rotate(var(--tim-tilt, 0deg));
 }
 
 .tim-cell.claimed .tim-number {
@@ -154,7 +155,8 @@
 
 @keyframes tim-circled {
   from {
-    transform: rotate(var(--tim-tilt, 0deg)) scale(1.6);
+    transform: translate(var(--tim-dx, 0%), var(--tim-dy, 0%)) rotate(var(--tim-tilt, 0deg))
+      scale(1.6);
     background: color-mix(in srgb, var(--tim-seat) 55%, transparent);
   }
 }
