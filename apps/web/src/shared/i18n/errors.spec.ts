@@ -28,6 +28,18 @@ describe('errorText', () => {
     expect(errorText(t, settings)).toBe('error.invalidRoomSettings Bad map.');
   });
 
+  it('uses the game’s own wording for a broken rule where it has some', () => {
+    const refused: ApiError = {
+      ...failure(ErrorCodes.InvalidAction, 'Path blocked.'),
+      details: { rule: 'PATH_BLOCKED' },
+    };
+    const ruleText = (rule: string) => (rule === 'PATH_BLOCKED' ? 'Bị chắn.' : null);
+    expect(errorText(t, refused, ruleText)).toBe('Bị chắn.');
+    const other: ApiError = { ...refused, details: { rule: 'OTHER' } };
+    expect(errorText(t, other, ruleText)).toBe('error.invalidAction Path blocked.');
+    expect(errorText(t, refused)).toBe('error.invalidAction Path blocked.');
+  });
+
   it('shows the server’s message for a code it has no wording for', () => {
     const unknown = failure('SOMETHING_NEW' as ErrorCode, 'Said by the server.');
     expect(errorText(t, unknown)).toBe('Said by the server.');

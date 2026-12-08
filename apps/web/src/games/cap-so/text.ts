@@ -1,3 +1,4 @@
+import { CapSoRuleCodes } from '@bgp/game-cap-so';
 import type { Locale } from '../../shared/i18n/locales';
 
 export interface CapSoText {
@@ -20,6 +21,16 @@ export interface CapSoText {
   cleared(row: number, col: number): string;
   soundOn: string;
   soundOff: string;
+  howToPlay: string;
+  botPlaying: string;
+  autoplayOn: string;
+  autoplayOff: string;
+  autoplayPending: string;
+  toMove: string;
+  you: string;
+  finalScores: string;
+  /** Wording for the rules a refused move can break, keyed by rule code. */
+  ruleText: Record<string, string>;
   alerts: { title: string; body: string };
 }
 
@@ -43,8 +54,24 @@ export const CAP_SO_TEXT: Record<Locale, CapSoText> = {
     addsOption: (count) => (count === 0 ? 'Không thêm' : `${count} lần`),
     cell: (value, row, col) => `Số ${value}, hàng ${row}, cột ${col}`,
     cleared: (row, col) => `Đã xoá, hàng ${row}, cột ${col}`,
-    soundOn: '🔔 Âm báo',
-    soundOff: '🔕 Tắt âm',
+    soundOn: 'Đang bật âm báo lượt',
+    soundOff: 'Đang tắt âm báo lượt',
+    howToPlay: 'Cách chơi',
+    botPlaying: 'Bot đang chơi giùm bạn.',
+    autoplayOn: '🤖 Bot chơi giùm',
+    autoplayOff: 'Lấy lại quyền chơi',
+    autoplayPending: 'Đang chuyển quyền…',
+    toMove: 'Đang đi',
+    you: 'bạn',
+    finalScores: 'Kết quả',
+    ruleText: {
+      [CapSoRuleCodes.NotAMatch]: 'Hai số phải giống nhau hoặc cộng lại bằng 10.',
+      [CapSoRuleCodes.PathBlocked]:
+        'Hai số phải thẳng hàng (ngang, dọc, chéo hoặc nối dòng) và không có số nào chắn giữa.',
+      [CapSoRuleCodes.CellEmpty]: 'Ô đó đã được xoá.',
+      [CapSoRuleCodes.SameCell]: 'Hãy chọn hai số khác nhau.',
+      [CapSoRuleCodes.NoAddsLeft]: 'Đã hết lượt thêm số.',
+    },
     alerts: { title: 'Cặp Số: tới bạn', body: 'Tới lượt bạn tìm cặp.' },
   },
   en: {
@@ -66,8 +93,28 @@ export const CAP_SO_TEXT: Record<Locale, CapSoText> = {
     addsOption: (count) => (count === 0 ? 'None' : String(count)),
     cell: (value, row, col) => `${value}, row ${row}, column ${col}`,
     cleared: (row, col) => `Cleared, row ${row}, column ${col}`,
-    soundOn: '🔔 Sound on',
-    soundOff: '🔕 Sound off',
+    soundOn: 'Turn sound is on',
+    soundOff: 'Turn sound is off',
+    howToPlay: 'How to play',
+    botPlaying: 'The bot is playing for you.',
+    autoplayOn: '🤖 Let the bot play',
+    autoplayOff: 'Take back control',
+    autoplayPending: 'Handing over…',
+    toMove: 'To move',
+    you: 'you',
+    finalScores: 'Final scores',
+    ruleText: {
+      [CapSoRuleCodes.NotAMatch]: 'The two numbers must be equal or add up to 10.',
+      [CapSoRuleCodes.PathBlocked]:
+        'The numbers must be lined up (across, down, diagonally or running on a row) with no number between them.',
+      [CapSoRuleCodes.CellEmpty]: 'That number is already cleared.',
+      [CapSoRuleCodes.SameCell]: 'Pick two different numbers.',
+      [CapSoRuleCodes.NoAddsLeft]: 'No adds are left.',
+    },
     alerts: { title: 'Number pairs: your turn', body: 'Your turn to find a pair.' },
   },
 };
+
+export function capSoRuleText(rule: string, locale: Locale): string | null {
+  return CAP_SO_TEXT[locale].ruleText[rule] ?? null;
+}

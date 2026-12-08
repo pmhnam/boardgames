@@ -9,7 +9,7 @@ import { playerName } from '../../games/types';
 import { UnsupportedGame } from '../../games/UnsupportedGame';
 import { api } from '../../shared/api/http';
 import { errorText } from '../../shared/i18n/errors';
-import { useT } from '../../shared/i18n/useT';
+import { useLocale, useT } from '../../shared/i18n/useT';
 import { useDocumentTitle } from '../../shared/useDocumentTitle';
 import { useMusicRoom } from '../../shared/music/MusicProvider';
 import { useVoiceRoom } from '../../shared/voice/VoiceProvider';
@@ -21,6 +21,7 @@ import './match.css';
 
 export function MatchPage() {
   const t = useT();
+  const locale = useLocale();
   const { matchId = '' } = useParams();
   const { message, loadError, actionError, pending, sendAction, acceptControl } =
     useMatchState(matchId);
@@ -135,7 +136,12 @@ export function MatchPage() {
 
   return (
     <>
-      <ActionErrorToast error={actionError} />
+      <ActionErrorToast
+        error={actionError}
+        ruleText={
+          definition?.ruleText ? (rule) => definition.ruleText?.(rule, locale) ?? null : undefined
+        }
+      />
       <div className={connectionLost ? 'stack match-page offline' : 'stack match-page'}>
         {finished && (
           <div className="card result">
@@ -190,6 +196,7 @@ export function MatchPage() {
                   connectionLost
                 }
                 autoplay={autoplay}
+                actionError={actionError}
               />
             </Suspense>
           ) : (

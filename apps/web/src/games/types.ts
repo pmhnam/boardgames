@@ -1,4 +1,4 @@
-import type { GameStateMessage, MatchPlayerDto } from '@bgp/shared-types';
+import type { ApiError, GameStateMessage, MatchPlayerDto } from '@bgp/shared-types';
 import type { ComponentType } from 'react';
 import type { Locale } from '../shared/i18n/locales';
 
@@ -10,6 +10,11 @@ export interface GameViewProps<TView = unknown, TAction = unknown> {
   sendAction(action: TAction): void;
   /** True while an action is in flight, or when the view is read-only (replay). */
   disabled: boolean;
+  /**
+   * Why this viewer's last action was refused, until their next one is answered. A new refusal
+   * is a new object, so the same reason twice can be told apart. Absent in replays.
+   */
+  actionError?: ApiError | null;
   /** Live match control only; absent for spectators and replays. */
   autoplay?: {
     enabled: boolean;
@@ -68,6 +73,11 @@ export interface GameUiDefinition {
    * not an error to show: the board already says who did.
    */
   overtakenRules?: readonly string[];
+  /**
+   * The game's own wording for one of its rule codes, said when a move breaking it is refused.
+   * Null, or left out, falls back to the platform's line and the server's message.
+   */
+  ruleText?(rule: string, locale: Locale): string | null;
   /** Lets a seated player hand control to the server's bot. */
   supportsAutoplay?: boolean;
   /**

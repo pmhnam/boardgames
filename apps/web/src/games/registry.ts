@@ -3,6 +3,7 @@ import type { GameUiDefinition } from './types';
 import { AvalonSettingsForm, describeAvalonSettings } from './avalon/SettingsForm';
 import { awaitsAvalonViewer } from './avalon/turn';
 import { CapSoSettingsForm, describeCapSoSettings } from './cap-so/SettingsForm';
+import { capSoRuleText } from './cap-so/text';
 import { awaitsCapSoViewer } from './cap-so/turn';
 import { CaroSettingsForm, describeCaroSettings } from './caro/SettingsForm';
 import { awaitsCaroViewer } from './caro/turn';
@@ -178,6 +179,7 @@ const definitions: GameUiDefinition[] = [
     supportsAutoplay: true,
     SettingsForm: CapSoSettingsForm,
     describeSettings: describeCapSoSettings,
+    ruleText: capSoRuleText,
   },
   {
     gameType: 'caro',

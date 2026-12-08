@@ -9,6 +9,8 @@
   --cap-grid-line: #e6dfcc;
   --cap-ink: #23324a;
   --cap-cleared: #c9c2ae;
+  --cap-margin-ink: #b7ad94;
+  --cap-refused: #e03131;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,6 +23,8 @@
     --cap-grid-line: #34383f;
     --cap-ink: #e9edf5;
     --cap-cleared: #4a4f58;
+    --cap-margin-ink: #6b717c;
+    --cap-refused: #ff6b6b;
   }
 }
 
@@ -40,24 +44,11 @@
   --cap-seat: var(--cap-seat-3);
 }
 
-.cap-bar {
-  align-items: center;
-}
-
-.cap-status {
-  flex: 1;
-  min-width: 12rem;
-}
-
-.cap-status.mine {
-  color: var(--accent);
-}
-
 /* ---------- Scores ---------- */
 
 .cap-scores {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -65,16 +56,23 @@
 }
 
 .cap-score {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
   padding: var(--space-2) var(--space-3);
   border: 2px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   transition:
     border-color 200ms var(--ease-out),
-    box-shadow 200ms var(--ease-out);
+    box-shadow 200ms var(--ease-out),
+    background 200ms var(--ease-out);
+}
+
+.cap-score.me {
+  background: color-mix(in srgb, var(--cap-seat) 6%, var(--surface));
 }
 
 .cap-score.active {
@@ -82,29 +80,123 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--cap-seat) 22%, transparent);
 }
 
-.cap-score.winner {
-  border-color: var(--cap-seat);
-  background: color-mix(in srgb, var(--cap-seat) 14%, var(--surface));
-}
-
 .cap-dot {
-  width: 0.7rem;
-  height: 0.7rem;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 50%;
   background: var(--cap-seat);
 }
 
+.cap-name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cap-you {
+  color: var(--muted);
+  font-weight: normal;
+  opacity: 0.75;
+}
+
+.cap-to-move {
+  flex: none;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--cap-seat);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
 .cap-points {
+  position: relative;
+  margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
 
+.cap-points-number {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.cap-plus {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  color: var(--cap-seat);
+  font-family: var(--font-display);
+  font-weight: 700;
+  pointer-events: none;
+  animation: cap-plus 1100ms var(--ease-out) forwards;
+}
+
+@keyframes cap-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(0.4rem) scale(0.8);
+  }
+
+  20% {
+    opacity: 1;
+    transform: translateY(0) scale(1.15);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-0.9rem) scale(1);
+  }
+}
+
+/* ---------- Outcome ---------- */
+
 .cap-outcome {
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--night);
   color: #fff;
+}
+
+.cap-outcome-title {
+  margin: 0 0 var(--space-3);
   font-family: var(--font-display);
   font-size: var(--text-xl);
+  text-align: center;
+}
+
+.cap-ranking {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 24rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.cap-rank {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 8%);
+}
+
+.cap-rank.winner {
+  background: color-mix(in srgb, var(--cap-seat) 35%, transparent);
+  font-weight: 600;
+}
+
+.cap-outcome .cap-you {
+  color: inherit;
+}
+
+.cap-medal {
+  width: 1.4rem;
   text-align: center;
 }
 
@@ -115,13 +207,38 @@
   overflow-x: auto;
 }
 
-.cap-board {
-  /* Shrinks to fit a phone, a 16px gutter each side. */
-  --cap-cell: min(2.6rem, (100vw - 2rem - 2px) / var(--cap-columns));
-  display: grid;
-  grid-template-columns: repeat(var(--cap-columns), var(--cap-cell));
+.cap-board-frame {
+  --cap-gutter: 1.4rem;
+  /* Shrinks to fit a phone: a 16px gutter each side, the row numbers and the paper's edge. */
+  --cap-cell: min(2.9rem, (100vw - 2rem - 2px - var(--cap-gutter)) / var(--cap-columns));
+  display: flex;
   width: max-content;
   margin: 0 auto;
+}
+
+.cap-row-numbers {
+  width: var(--cap-gutter);
+  margin: 0;
+  padding: 1px 0 0;
+  list-style: none;
+  color: var(--cap-margin-ink);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cap-row-numbers li {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--cap-cell);
+  padding-right: 0.35rem;
+}
+
+.cap-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cap-columns), var(--cap-cell));
   border-top: 1px solid var(--cap-grid-line);
   border-left: 1px solid var(--cap-grid-line);
   border-radius: var(--radius-sm);
@@ -129,8 +246,15 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Rows are there for screen readers; the grid lays the cells out itself. */
+.cap-row,
+.cap-gridcell {
+  display: contents;
+}
+
 .cap-cell {
   position: relative;
+  box-sizing: border-box;
   width: var(--cap-cell);
   height: var(--cap-cell);
   padding: 0;
@@ -141,20 +265,27 @@
   background: transparent;
   color: var(--cap-ink);
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: calc(var(--cap-cell) * 0.52);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background 120ms var(--ease-out);
+  transition:
+    background 120ms var(--ease-out),
+    color 120ms var(--ease-out);
 }
 
-.cap-cell:disabled {
+.cap-cell[aria-disabled='true'] {
   cursor: default;
-  opacity: 1;
 }
 
-.cap-cell:not(:disabled):hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+.cap-cell:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.cap-cell:not([aria-disabled='true']):hover {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .cap-cell.selected {
@@ -162,18 +293,25 @@
   background: var(--accent);
   color: var(--accent-text);
   /* No scale-up: the board's frame scrolls, so a cell growing past its edge brings up scrollbars. */
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--accent-text) 35%, transparent),
+    var(--shadow-md);
+}
+
+.cap-cell.selected:hover {
+  background: var(--accent);
 }
 
 .cap-cell.cleared {
   color: var(--cap-cleared);
+  font-weight: 500;
 }
 
 /* A cleared cell keeps its place, struck through. */
 .cap-cell.cleared::after {
   content: '';
   position: absolute;
-  inset: 30%;
+  inset: 28%;
   background: linear-gradient(
     to top right,
     transparent calc(50% - 1px),
@@ -198,7 +336,39 @@
 }
 
 .cap-cell.just-added {
-  animation: cap-added 1200ms var(--ease-out);
+  animation: cap-added 700ms var(--ease-out) var(--cap-row-delay, 0ms) both;
+}
+
+.cap-cell.refused {
+  z-index: 1;
+  box-shadow: inset 0 0 0 2px var(--cap-refused);
+  color: var(--cap-refused);
+}
+
+.cap-cell.refused-odd {
+  animation: cap-refused-odd 420ms ease-in-out;
+}
+
+.cap-cell.refused-even {
+  animation: cap-refused-even 420ms ease-in-out;
+}
+
+/* The last pair taken, a stroke from one number to the other in the taker's colour. */
+.cap-pair-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: cap-line 900ms var(--ease-out);
+}
+
+.cap-pair-line line {
+  stroke: var(--cap-seat);
+  stroke-linecap: round;
+  stroke-opacity: 0.45;
+  stroke-width: 4px;
 }
 
 @keyframes cap-paired {
@@ -209,22 +379,92 @@
 
 @keyframes cap-added {
   from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
     background: color-mix(in srgb, var(--spark) 55%, transparent);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .cap-cell.just-paired,
-  .cap-cell.just-added,
-  .cap-add.pulse {
-    animation: none;
+  60% {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* ---------- Actions ---------- */
+@keyframes cap-line {
+  from {
+    opacity: 0;
+  }
 
-.cap-actions {
+  30% {
+    opacity: 1;
+  }
+}
+
+@keyframes cap-refused-odd {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes cap-refused-even {
+  20%,
+  60% {
+    transform: translateX(-3px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- Dock ---------- */
+
+/* Stays at the foot of the screen while a long board scrolls under it. */
+.cap-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+}
+
+.cap-dock.mine {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.cap-dock-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 12rem;
+}
+
+.cap-dock.mine .cap-status {
+  color: var(--accent);
+}
+
+.cap-move-note {
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}
+
+.cap-sound {
+  padding-inline: var(--space-2);
 }
 
 .cap-add.pulse {
@@ -237,13 +477,49 @@
   }
 }
 
+/* ---------- Rules ---------- */
+
 .cap-rules {
   max-width: 44rem;
   font-size: var(--text-sm);
 }
 
+.cap-rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cap-rules p {
+  margin: var(--space-2) 0 0;
+}
+
 @media (max-width: 480px) {
-  .cap-cell {
-    font-size: 1.1rem;
+  /* The ringed card already says who is to move; the name needs the room. */
+  .cap-to-move {
+    display: none;
+  }
+
+  .cap-dock-text {
+    min-width: 100%;
+  }
+
+  .cap-add {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cap-cell.just-paired,
+  .cap-cell.just-added,
+  .cap-cell.refused-odd,
+  .cap-cell.refused-even,
+  .cap-pair-line,
+  .cap-plus,
+  .cap-add.pulse {
+    animation: none;
+  }
+
+  .cap-plus {
+    opacity: 0;
   }
 }

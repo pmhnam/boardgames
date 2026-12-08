@@ -62,10 +62,18 @@ function apiError(error: unknown): ApiError | null {
   return typeof code === 'string' && typeof message === 'string' ? (error as ApiError) : null;
 }
 
+/** A game's own wording for one of its rule codes, in the viewer's language; null if it has none. */
+export type RuleText = (rule: string) => string | null;
+
 /** What to tell the person about a failed request, in their language where we have the words. */
-export function errorText(t: Translate, error: unknown): string {
+export function errorText(t: Translate, error: unknown, ruleText?: RuleText): string {
   const failure = apiError(error);
   if (failure) {
+    const rule = failure.details?.rule;
+    if (failure.code === ErrorCodes.InvalidAction && typeof rule === 'string' && ruleText) {
+      const own = ruleText(rule);
+      if (own !== null) return own;
+    }
     const key = MESSAGE_FOR_CODE[failure.code];
     if (!key) return failure.message;
     return KEEPS_SERVER_DETAIL.has(failure.code) ? `${t(key)} ${failure.message}` : t(key);
