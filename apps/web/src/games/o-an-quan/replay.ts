@@ -12,6 +12,8 @@ export interface ReplayFrame {
   /** The pit this moment is about. */
   pit: number;
   kind: 'PICKUP' | 'SOW' | 'CAPTURE';
+  /** For a capture, the stones and the quan it took off the board. */
+  taken: { dan: number; quan: boolean } | null;
 }
 
 /** The move as a film: the board after each handful lifted, stone dropped and pit taken. */
@@ -38,13 +40,23 @@ export function framesOf(move: OAnQuanMove, cellsPerSide: number): ReplayFrame[]
       hand,
       pit: step.pit,
       kind: step.type,
+      taken: step.type === 'CAPTURE' ? { dan: step.dan, quan: step.quan } : null,
     };
   });
 }
 
-/** A long move is played faster, so that no move takes much more than a few seconds. */
-export function stepDelay(frameCount: number): number {
-  return Math.round(Math.min(280, Math.max(70, 3600 / Math.max(frameCount, 1))));
+/**
+ * How long each moment stays on screen, whatever the length of the move: slow enough to watch
+ * every handful lifted and every stone dropped, lingering a little on lifting and taking.
+ */
+const STEP_DELAY: Record<ReplayFrame['kind'], number> = {
+  PICKUP: 800,
+  SOW: 500,
+  CAPTURE: 900,
+};
+
+export function stepDelay(kind: ReplayFrame['kind']): number {
+  return STEP_DELAY[kind];
 }
 
 function prefersReducedMotion(): boolean {
@@ -87,17 +99,18 @@ export function useReplay(
 
   const { index } = current;
   const frameCount = current.frames.length;
+  const kind = index === null ? null : (current.frames[index]?.kind ?? null);
   useEffect(() => {
-    if (index === null) return;
+    if (index === null || kind === null) return;
     const timer = setTimeout(() => {
       setPlayback((now) =>
         now.key === key && now.index === index
           ? { ...now, index: index + 1 < frameCount ? index + 1 : null }
           : now,
       );
-    }, stepDelay(frameCount));
+    }, stepDelay(kind));
     return () => clearTimeout(timer);
-  }, [index, key, frameCount]);
+  }, [index, key, frameCount, kind]);
 
   return {
     frame: index === null ? null : (current.frames[index] ?? null),

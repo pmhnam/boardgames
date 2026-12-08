@@ -25,6 +25,24 @@ export function tableLayout(cellsPerSide: number, bottomSeat: number): TableLayo
   };
 }
 
+export interface GridCell {
+  /** CSS grid-row and grid-column of the pit on the board. */
+  row: string;
+  column: number;
+}
+
+/**
+ * The grid area a pit takes up: the quan pits span both rows at either end, the squares sit
+ * between them. Anything that has to be drawn on top of a pit is placed with this as well.
+ */
+export function gridCellOf(layout: TableLayout, pit: number): GridCell {
+  if (pit === layout.left) return { row: '1 / span 2', column: 1 };
+  if (pit === layout.right) return { row: '1 / span 2', column: layout.top.length + 2 };
+  const top = layout.top.indexOf(pit);
+  if (top !== -1) return { row: '1', column: top + 2 };
+  return { row: '2', column: layout.bottom.indexOf(pit) + 2 };
+}
+
 export interface Pebble {
   /** Centre, in percent of the pit's box. */
   x: number;

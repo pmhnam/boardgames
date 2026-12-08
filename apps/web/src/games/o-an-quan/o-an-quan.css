@@ -138,6 +138,97 @@
   inset: 0;
 }
 
+/* Drawn over a pit's grid cell without taking clicks away from the pits around it. */
+.oaq-over {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.oaq-aim {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: clamp(2.25rem, 9vw, 2.75rem);
+  aspect-ratio: 1;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #3a2410;
+  pointer-events: auto;
+  background: var(--oaq-glow);
+  border: 2px solid var(--oaq-chalk);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  animation: oaq-pop 160ms var(--ease-out);
+}
+
+.oaq-aim:hover,
+.oaq-aim:focus-visible {
+  background: #ffe9a8;
+  outline: 3px solid var(--oaq-chalk);
+  outline-offset: 1px;
+}
+
+.oaq-aim-left {
+  left: 0;
+  transform: translate(-50%, -50%);
+}
+
+.oaq-aim-right {
+  right: 0;
+  transform: translate(50%, -50%);
+}
+
+/* The sowing hand: a palm hovering over the pit, holding what is left to sow. */
+.oaq-hand {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(80%, 5rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(60 28 14 / 55%) 55%, rgb(60 28 14 / 0%) 72%);
+  border-radius: 999px;
+  transform: translate(-50%, -40%);
+  animation: oaq-hover 220ms var(--ease-out);
+}
+
+.oaq-hand .oaq-pebble {
+  animation: none;
+}
+
+.oaq-hand .oaq-quan-stone {
+  top: 22%;
+}
+
+.oaq-hand-pickup {
+  animation: oaq-lift 420ms var(--ease-out);
+}
+
+.oaq-hand-capture {
+  background: radial-gradient(circle, rgb(255 90 77 / 45%) 55%, rgb(255 90 77 / 0%) 72%);
+  animation: oaq-take 900ms ease-in forwards;
+}
+
+.oaq-hand-count {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  min-width: 1.4rem;
+  padding: 0 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4rem;
+  color: #3a2410;
+  text-align: center;
+  background: var(--oaq-glow);
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 40%);
+}
+
 .oaq-quan-pit .oaq-pebbles {
   inset: 42% 6% 8% 6%;
 }
@@ -159,7 +250,7 @@
     inset -1px -2px 2px rgb(0 0 0 / 28%),
     0 1px 2px rgb(0 0 0 / 35%);
   transform: translate(-50%, -50%);
-  animation: oaq-drop 160ms var(--ease-out);
+  animation: oaq-drop 300ms var(--ease-out);
 }
 
 .oaq-quan-pit .oaq-pebble {
@@ -246,13 +337,47 @@
 
 @keyframes oaq-drop {
   from {
-    transform: translate(-50%, -90%) scale(1.25);
+    transform: translate(-50%, -160%) scale(1.25);
+    opacity: 0;
+  }
+}
+
+@keyframes oaq-pop {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@keyframes oaq-hover {
+  from {
+    transform: translate(-50%, -25%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes oaq-lift {
+  from {
+    transform: translate(-50%, 15%) scale(0.75);
+    opacity: 0.3;
+  }
+}
+
+@keyframes oaq-take {
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(-50%, -140%) scale(0.6);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .oaq-pebble {
+  .oaq-pebble,
+  .oaq-aim,
+  .oaq-hand {
     animation: none;
   }
 

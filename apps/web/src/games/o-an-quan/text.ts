@@ -43,7 +43,7 @@ export const O_AN_QUAN_TEXT: Record<Locale, OAnQuanText> = {
         .filter(Boolean)
         .join(' · '),
     pickSquare: 'Chọn một ô của bạn để rải.',
-    chosen: (dan) => `Rải ${dan} dân về phía nào?`,
+    chosen: (dan) => `Rải ${dan} dân: bấm ← hoặc → cạnh ô.`,
     sowLeft: 'Sang trái',
     sowRight: 'Sang phải',
     cancel: 'Bỏ chọn',
@@ -87,7 +87,7 @@ export const O_AN_QUAN_TEXT: Record<Locale, OAnQuanText> = {
         .filter(Boolean)
         .join(' · '),
     pickSquare: 'Pick one of your squares to sow.',
-    chosen: (dan) => `Sow these ${dan} stones which way?`,
+    chosen: (dan) => `Sow these ${dan} stones: press ← or → beside the square.`,
     sowLeft: 'To the left',
     sowRight: 'To the right',
     cancel: 'Cancel',

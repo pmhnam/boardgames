@@ -1,6 +1,6 @@
 import type { OAnQuanMove } from '@bgp/game-o-an-quan';
 import { describe, expect, it } from 'vitest';
-import { MAX_PEBBLES, pebbles, tableLayout } from './layout';
+import { gridCellOf, MAX_PEBBLES, pebbles, tableLayout } from './layout';
 import { framesOf, stepDelay } from './replay';
 
 describe('ô ăn quan table layout', () => {
@@ -20,6 +20,20 @@ describe('ô ăn quan table layout', () => {
       top: [5, 4, 3, 2, 1],
       bottom: [7, 8, 9, 10, 11],
     });
+  });
+
+  it('places each pit in its grid cell, for either seat', () => {
+    const near = tableLayout(5, 0);
+    expect(gridCellOf(near, 0)).toEqual({ row: '1 / span 2', column: 1 });
+    expect(gridCellOf(near, 6)).toEqual({ row: '1 / span 2', column: 7 });
+    expect(gridCellOf(near, 1)).toEqual({ row: '2', column: 2 });
+    expect(gridCellOf(near, 5)).toEqual({ row: '2', column: 6 });
+    expect(gridCellOf(near, 11)).toEqual({ row: '1', column: 2 });
+
+    const far = tableLayout(5, 1);
+    expect(gridCellOf(far, 6)).toEqual({ row: '1 / span 2', column: 1 });
+    expect(gridCellOf(far, 7)).toEqual({ row: '2', column: 2 });
+    expect(gridCellOf(far, 1)).toEqual({ row: '1', column: 6 });
   });
 
   it('keeps rising pit numbers running anticlockwise for either seat', () => {
@@ -78,6 +92,7 @@ describe('ô ăn quan replay', () => {
       ['CAPTURE', 6, 0],
     ]);
     expect(frames.every((frame) => frame.playerId === 'p1')).toBe(true);
+    expect(frames.map((frame) => frame.taken)).toEqual([null, null, null, { dan: 6, quan: true }]);
     expect(frames[0]?.pits).toEqual([0, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0]);
     expect(frames[2]?.pits).toEqual([0, 0, 0, 0, 1, 1, 6, 0, 0, 0, 0, 0]);
     expect(frames[2]?.quan).toEqual([true, true]);
@@ -91,9 +106,9 @@ describe('ô ăn quan replay', () => {
     expect(move.before.quan).toEqual([true, true]);
   });
 
-  it('plays long moves faster, within limits', () => {
-    expect(stepDelay(4)).toBe(280);
-    expect(stepDelay(20)).toBe(180);
-    expect(stepDelay(400)).toBe(70);
+  it('plays every step slowly, lingering on lifting and taking', () => {
+    expect(stepDelay('SOW')).toBe(500);
+    expect(stepDelay('PICKUP')).toBeGreaterThan(stepDelay('SOW'));
+    expect(stepDelay('CAPTURE')).toBeGreaterThan(stepDelay('SOW'));
   });
 });

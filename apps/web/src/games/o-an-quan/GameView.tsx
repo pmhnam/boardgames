@@ -1,9 +1,9 @@
 import type { OAnQuanAction, OAnQuanView } from '@bgp/game-o-an-quan';
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { PlayerList } from '../../shared/components/PlayerList';
 import { useLocale } from '../../shared/i18n/useT';
 import { playerName, type GameViewProps } from '../types';
-import { pebbles, tableLayout } from './layout';
+import { gridCellOf, pebbles, tableLayout, type GridCell } from './layout';
 import { useReplay, type ReplayFrame } from './replay';
 import { O_AN_QUAN_TEXT } from './text';
 import './o-an-quan.css';
@@ -32,15 +32,7 @@ function Pit({ pit, dan, quan, label, style, acting, mine, selected, onSelect }:
   const contents = (
     <>
       {quan?.present && <span className="oaq-quan-stone" aria-hidden="true" />}
-      <span className="oaq-pebbles" aria-hidden="true">
-        {pebbles(pit, dan).map((pebble, index) => (
-          <span
-            key={index}
-            className={`oaq-pebble oaq-shade-${pebble.shade}`}
-            style={{ left: `${pebble.x}%`, top: `${pebble.y}%` }}
-          />
-        ))}
-      </span>
+      <Stones seed={pit} count={dan} />
       <span className="oaq-count" aria-hidden="true">
         {dan > 0 ? dan : ''}
       </span>
@@ -66,6 +58,42 @@ function Pit({ pit, dan, quan, label, style, acting, mine, selected, onSelect }:
     >
       {contents}
     </button>
+  );
+}
+
+const gridStyle = (cell: GridCell): CSSProperties => ({
+  gridRow: cell.row,
+  gridColumn: cell.column,
+});
+
+/** Stones drawn loose inside a box, as in a pit or a hand. */
+function Stones({ seed, count }: { seed: number; count: number }) {
+  return (
+    <span className="oaq-pebbles" aria-hidden="true">
+      {pebbles(seed, count).map((pebble, index) => (
+        <span
+          key={index}
+          className={`oaq-pebble oaq-shade-${pebble.shade}`}
+          style={{ left: `${pebble.x}%`, top: `${pebble.y}%` }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The sowing hand over the pit the move is at: it lifts a handful, holds what is left while it
+ * drops one stone a pit, and carries off what a capture takes.
+ */
+function Hand({ frame }: { frame: ReplayFrame }) {
+  const carried = frame.taken ? frame.taken.dan : frame.hand;
+  if (carried === 0 && !frame.taken?.quan) return null;
+  return (
+    <span className={`oaq-hand oaq-hand-${frame.kind.toLowerCase()}`} aria-hidden="true">
+      {frame.taken?.quan && <span className="oaq-quan-stone" />}
+      <Stones seed={frame.pit} count={carried} />
+      {carried > 0 && <span className="oaq-hand-count">{carried}</span>}
+    </span>
   );
 }
 
@@ -103,15 +131,21 @@ export function OAnQuanGameView({
     sendAction({ type: 'SOW', pit: selected, direction });
   };
 
+  // Picking a square brings its arrows up; the first one takes the focus for the keyboard.
+  const aimRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (selected !== null) aimRef.current?.focus();
+  }, [selected]);
+
   const mine = new Set(mySeat === -1 ? [] : layout.bottom);
   const actingOn = (pit: number) => (frame?.pit === pit ? frame.kind : undefined);
-  const square = (pit: number, row: number, column: number) => (
+  const square = (pit: number) => (
     <Pit
       key={pit}
       pit={pit}
       dan={pits[pit] ?? 0}
       label={mine.has(pit) ? text.yourSquare(pits[pit] ?? 0) : text.square(pits[pit] ?? 0)}
-      style={{ gridRow: row, gridColumn: column + 2 }}
+      style={gridStyle(gridCellOf(layout, pit))}
       acting={actingOn(pit)}
       mine={mine.has(pit)}
       selected={selected === pit}
@@ -128,7 +162,7 @@ export function OAnQuanGameView({
         dan={pits[pit] ?? 0}
         quan={{ side, present }}
         label={text.quanPit(pits[pit] ?? 0, present)}
-        style={{ gridRow: '1 / span 2', gridColumn: side === 'left' ? 1 : view.cellsPerSide + 2 }}
+        style={gridStyle(gridCellOf(layout, pit))}
         acting={actingOn(pit)}
       />
     );
@@ -182,11 +216,42 @@ export function OAnQuanGameView({
           data-finished={view.phase === 'FINISHED' || undefined}
           role="group"
           aria-label={text.board}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && selected !== null) setPicked(null);
+          }}
         >
           {quanPit(layout.left, 'left')}
-          {layout.top.map((pit, column) => square(pit, 1, column))}
-          {layout.bottom.map((pit, column) => square(pit, 2, column))}
+          {layout.top.map(square)}
+          {layout.bottom.map(square)}
           {quanPit(layout.right, 'right')}
+          {selected !== null && (
+            <div className="oaq-over" style={gridStyle(gridCellOf(layout, selected))}>
+              <button
+                ref={aimRef}
+                type="button"
+                className="oaq-aim oaq-aim-left"
+                aria-label={text.sowLeft}
+                title={text.sowLeft}
+                onClick={() => sow('cw')}
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                className="oaq-aim oaq-aim-right"
+                aria-label={text.sowRight}
+                title={text.sowRight}
+                onClick={() => sow('ccw')}
+              >
+                →
+              </button>
+            </div>
+          )}
+          {frame !== null && (
+            <div className="oaq-over" style={gridStyle(gridCellOf(layout, frame.pit))}>
+              <Hand key={`${frame.kind}:${frame.pit}:${frame.hand}`} frame={frame} />
+            </div>
+          )}
         </div>
       </div>
 
@@ -202,12 +267,6 @@ export function OAnQuanGameView({
           ) : selected !== null ? (
             <>
               <span>{text.chosen(pits[selected] ?? 0)}</span>
-              <button type="button" onClick={() => sow('cw')}>
-                ← {text.sowLeft}
-              </button>
-              <button type="button" onClick={() => sow('ccw')}>
-                {text.sowRight} →
-              </button>
               <button type="button" className="secondary" onClick={() => setPicked(null)}>
                 {text.cancel}
               </button>
