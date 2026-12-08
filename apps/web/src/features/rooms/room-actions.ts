@@ -58,3 +58,22 @@ export function emptySeats(
   const optional = Math.min(Math.max(0, spare), mostOptional);
   return { required, optional, more: Math.max(0, spare) - optional };
 }
+
+/** Why the room cannot switch to a game, in the order the server checks; null if it can. */
+export type GameSwitchBlocker =
+  { kind: 'tooManyPlayers'; maxPlayers: number; players: number } | { kind: 'noBots' };
+
+export function gameSwitchBlocker(
+  room: Pick<RoomDto, 'members'>,
+  game: Pick<GameDefinitionDto, 'maxPlayers' | 'supportsBots'>,
+): GameSwitchBlocker | null {
+  // Nobody is put out of the room to make it fit: the host has to do that first.
+  const players = room.members.length;
+  if (players > game.maxPlayers) {
+    return { kind: 'tooManyPlayers', maxPlayers: game.maxPlayers, players };
+  }
+  if (!game.supportsBots && room.members.some((member) => member.botLevel !== null)) {
+    return { kind: 'noBots' };
+  }
+  return null;
+}

@@ -37,6 +37,7 @@ import { useSocket } from '../../shared/websocket/SocketProvider';
 import { useAuthStore } from '../auth/auth.store';
 import { gameHueStyle, gameInitial } from '../lobby/GameIcon';
 import '../lobby/lobby.css';
+import { ChangeGameDialog } from './ChangeGameDialog';
 import { primaryAction, startBlocker } from './room-actions';
 import { BOT_LEVEL_KEYS, RoomTable } from './RoomTable';
 import './room.css';
@@ -151,6 +152,7 @@ export function RoomPage() {
   const [botLevel, setBotLevel] = useState<BotLevel>('normal');
   /** Who the host is being asked about, while the question is open. */
   const [kicking, setKicking] = useState<RoomMemberDto | null>(null);
+  const [choosingGame, setChoosingGame] = useState(false);
   const [copyState, setCopyState] = useState<CopyState>('idle');
   useEffect(() => {
     if (copyState !== 'code' && copyState !== 'link') return;
@@ -256,6 +258,19 @@ export function RoomPage() {
                 {isPrivate ? <IconLock /> : <IconGlobe />}
                 {isPrivate ? t('create.private') : t('create.public')}
               </span>
+              {isHost && isOpen && games.data && (
+                <button
+                  type="button"
+                  className="room-change-game"
+                  onClick={() => {
+                    // A start refused for the old game says nothing about the new one.
+                    start.reset();
+                    setChoosingGame(true);
+                  }}
+                >
+                  {t('roomPage.changeGame')}
+                </button>
+              )}
             </div>
             {settingsSummary && <p className="room-hero-lead">{settingsSummary}</p>}
           </div>
@@ -473,6 +488,15 @@ export function RoomPage() {
           </span>
         )}
       </div>
+
+      {choosingGame && games.data && (
+        <ChangeGameDialog
+          room={data}
+          games={games.data}
+          onChanged={update}
+          onClose={() => setChoosingGame(false)}
+        />
+      )}
 
       {kicking && (
         <ConfirmDialog

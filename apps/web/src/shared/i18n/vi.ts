@@ -324,6 +324,17 @@ export const vi = {
   'roomPage.canStart': 'Mọi người đã sẵn sàng. Bắt đầu thôi!',
   'roomPage.allReady': 'Tất cả đã sẵn sàng!',
   'roomPage.inviteToSeat': 'Ghế trống: chép link mời',
+  'roomPage.changeGame': 'Đổi game',
+  'roomPage.changeGameTitle': 'Chơi game khác trong phòng này',
+  'roomPage.changeGameHint':
+    'Mọi người ở lại phòng, mã phòng giữ nguyên. Cài đặt về mặc định và mọi người xác nhận sẵn sàng lại.',
+  'roomPage.changeGameConfirm': 'Đổi sang {game}',
+  'roomPage.changingGame': 'Đang đổi…',
+  'roomPage.currentGame': 'Game hiện tại',
+  'roomPage.gameTooFew':
+    'Không đổi được: {game} chỉ chơi tối đa {max} người, phòng đang có {count} người. Mời bớt người ra trước.',
+  'roomPage.gameNoBots':
+    'Không đổi được: {game} không chơi được với máy. Xoá người chơi máy trước.',
   'roomPage.botLevel': 'Độ khó của máy',
   'botLevel.easy': 'Dễ',
   'botLevel.normal': 'Thường',
@@ -390,6 +401,7 @@ export const vi = {
   'error.notEnoughPlayers': 'Chưa đủ người để bắt đầu trận.',
   'error.notRoomHost': 'Chỉ chủ phòng mới làm được việc này.',
   'error.botsNotSupported': 'Game này không chơi được với máy.',
+  'error.tooManyPlayersForGame': 'Phòng đang có nhiều người hơn số người game này cho phép.',
 };
 
 export type MessageKey = keyof typeof vi;

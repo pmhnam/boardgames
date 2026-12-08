@@ -18,6 +18,7 @@ export const ErrorCodes = {
 
   RoomNotFound: 'ROOM_NOT_FOUND',
   RoomFull: 'ROOM_FULL',
+  TooManyPlayersForGame: 'TOO_MANY_PLAYERS_FOR_GAME',
   InvalidRoomSettings: 'INVALID_ROOM_SETTINGS',
   BotsNotSupported: 'BOTS_NOT_SUPPORTED',
   RoomNotOpen: 'ROOM_NOT_OPEN',

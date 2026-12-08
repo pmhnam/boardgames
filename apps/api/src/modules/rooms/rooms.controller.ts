@@ -31,6 +31,8 @@ const setReadySchema = z.object({ ready: z.boolean() });
 
 const updateSettingsSchema = z.object({ settings: z.record(z.string(), z.unknown()) });
 
+const changeGameSchema = z.object({ gameType: z.string().min(1) });
+
 const addBotSchema = z.object({ level: z.enum(['easy', 'normal', 'hard']) });
 
 @Controller('rooms')
@@ -105,6 +107,15 @@ export class RoomsController {
     @Body(new ZodValidationPipe(updateSettingsSchema)) body: z.infer<typeof updateSettingsSchema>,
   ): Promise<RoomDto> {
     return this.rooms.updateSettings(roomId, user.userId, body.settings);
+  }
+
+  @Put(':roomId/game')
+  changeGame(
+    @Param('roomId', ParseUUIDPipe) roomId: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(changeGameSchema)) body: z.infer<typeof changeGameSchema>,
+  ): Promise<RoomDto> {
+    return this.rooms.changeGame(roomId, user.userId, body.gameType);
   }
 
   @Post(':roomId/bots')

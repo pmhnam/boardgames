@@ -1,6 +1,6 @@
 import type { RoomDto, RoomMemberDto } from '@bgp/shared-types';
 import { describe, expect, it } from 'vitest';
-import { emptySeats, primaryAction, startBlocker } from './room-actions';
+import { emptySeats, gameSwitchBlocker, primaryAction, startBlocker } from './room-actions';
 
 const member = (userId: string, status: RoomMemberDto['status'] = 'ready'): RoomMemberDto => ({
   userId,
@@ -101,5 +101,38 @@ describe('emptySeats', () => {
 
   it('draws nothing for a game it knows nothing about', () => {
     expect(emptySeats(seated(1), undefined)).toEqual({ required: 0, optional: 0, more: 0 });
+  });
+});
+
+describe('gameSwitchBlocker', () => {
+  const bot: RoomMemberDto = { ...member('bot'), botLevel: 'easy' };
+
+  it('refuses a game that takes fewer players than are in the room', () => {
+    const members = [member('host'), member('an'), member('binh')];
+    expect(gameSwitchBlocker({ members }, { maxPlayers: 2, supportsBots: true })).toEqual({
+      kind: 'tooManyPlayers',
+      maxPlayers: 2,
+      players: 3,
+    });
+  });
+
+  it('allows a game that takes exactly as many players as are here', () => {
+    const members = [member('host'), member('an')];
+    expect(gameSwitchBlocker({ members }, { maxPlayers: 2, supportsBots: false })).toBeNull();
+  });
+
+  it('refuses a game without computer players while one is seated', () => {
+    const members = [member('host'), bot];
+    expect(gameSwitchBlocker({ members }, { maxPlayers: 4, supportsBots: false })).toEqual({
+      kind: 'noBots',
+    });
+    expect(gameSwitchBlocker({ members }, { maxPlayers: 4, supportsBots: true })).toBeNull();
+  });
+
+  it('names the player count first when both are wrong', () => {
+    const members = [member('host'), member('an'), bot];
+    expect(gameSwitchBlocker({ members }, { maxPlayers: 2, supportsBots: false })?.kind).toBe(
+      'tooManyPlayers',
+    );
   });
 });

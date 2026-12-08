@@ -110,6 +110,13 @@ When a match starts it is validated again against the config then in force, pass
 `createInitialState`, and saved on the match so a replay sets up the same way. Sending nothing
 always yields the game's defaults.
 
+A room is not tied to its game. While it is open, the host can switch it to another one
+(`PUT /rooms/:id/game`) and keep its people and code: the settings go back to the new game's
+defaults, the seats are closed up to 0, 1, 2…, and people have to say they are ready again. It
+is refused when more people are seated than the new game takes (`TOO_MANY_PLAYERS_FOR_GAME`) or
+when the room has computer players and the new game has no bot (`BOTS_NOT_SUPPORTED`): nobody is
+taken out of a room to make a game fit.
+
 On the web, a game opts in by registering a `SettingsForm` (and `describeSettings`) next to its
 renderer in `apps/web/src/games/registry.ts`; the lobby and room pages stay game-agnostic.
 

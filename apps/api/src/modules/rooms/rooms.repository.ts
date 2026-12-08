@@ -238,6 +238,48 @@ export class RoomsRepository {
     await this.connection.db.update(rooms).set(patch).where(eq(rooms.id, roomId));
   }
 
+  /**
+   * Switches an open room to another game, in one step: the game and its settings, the seats
+   * closed up to 0, 1, 2… (the new game may have fewer), and every person asked to be ready
+   * again. Conditional on the room still being open, so a match that started a moment ago is
+   * not left under a room that now names another game. Returns false if it was not open.
+   */
+  async changeGame(
+    roomId: string,
+    gameType: string,
+    settings: Record<string, unknown>,
+  ): Promise<boolean> {
+    return this.connection.db.transaction(async (tx) => {
+      const changed = await tx
+        .update(rooms)
+        .set({ gameType, settings })
+        .where(and(eq(rooms.id, roomId), eq(rooms.status, 'open')))
+        .returning({ id: rooms.id });
+      if (changed.length === 0) return false;
+
+      const seated = await tx
+        .select({ userId: roomMembers.userId, seat: roomMembers.seat })
+        .from(roomMembers)
+        .where(eq(roomMembers.roomId, roomId))
+        .orderBy(asc(roomMembers.seat));
+      // In seat order, each moves to a seat at or below its own that the ones before it left
+      // free, so the unique (room, seat) constraint holds after every single update.
+      for (const [index, member] of seated.entries()) {
+        if (member.seat === index) continue;
+        await tx
+          .update(roomMembers)
+          .set({ seat: index })
+          .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.userId, member.userId)));
+      }
+      await tx
+        .update(roomMembers)
+        .set({ status: 'joined' })
+        // Computer players stay ready.
+        .where(and(eq(roomMembers.roomId, roomId), isNull(roomMembers.botLevel)));
+      return true;
+    });
+  }
+
   /** Rooms that are still in use and were created recently, newest first. */
   listActive(createdAfter: Date, limit: number): Promise<RoomRecord[]> {
     return this.connection.db

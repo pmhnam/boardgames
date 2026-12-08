@@ -229,6 +229,11 @@ export interface UpdateRoomSettingsRequest {
   settings: Record<string, unknown>;
 }
 
+/** The host switches the room to another game; its settings go back to that game's defaults. */
+export interface ChangeRoomGameRequest {
+  gameType: string;
+}
+
 export interface AddBotRequest {
   level: BotLevel;
 }

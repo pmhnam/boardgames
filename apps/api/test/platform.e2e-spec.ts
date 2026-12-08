@@ -1368,6 +1368,68 @@ describe('platform MVP flow', () => {
     expect(tooLate.body.error.code).toBe(ErrorCodes.RoomNotOpen);
   });
 
+  it('lets the host switch the room to another game that fits everyone in it', async () => {
+    type ErrorBody = { error: { code: string; details?: Record<string, unknown> } };
+    const host = await createClient('Host');
+    const leaver = await createClient('Leaver');
+    const guest = await createClient('Guest');
+    const { body: room } = await host.api<RoomDto>('POST', '/rooms', {
+      gameType: 'harmonies',
+      settings: { mapId: 'B' },
+    });
+    await leaver.api('POST', `/rooms/${room.id}/join`);
+    await guest.api('POST', `/rooms/${room.id}/join`);
+    await host.api('POST', `/rooms/${room.id}/bots`, { level: 'easy' });
+    // Seats 0, 2 and 3 are left: a gap the new game must not inherit.
+    await leaver.api('POST', `/rooms/${room.id}/leave`);
+    const change = (client: Client, gameType: string) =>
+      client.api<ErrorBody>('PUT', `/rooms/${room.id}/game`, { gameType });
+
+    expect((await change(guest, 'splendor')).body.error.code).toBe(ErrorCodes.NotRoomHost);
+    expect((await change(host, 'no-such-game')).body.error.code).toBe(ErrorCodes.UnknownGameType);
+    // Three people in the room, and Grid Claim takes two: nobody is put out to make it fit.
+    const tooMany = await change(host, 'grid-claim');
+    expect(tooMany.status).toBe(409);
+    expect(tooMany.body.error).toMatchObject({
+      code: ErrorCodes.TooManyPlayersForGame,
+      details: { maxPlayers: 2, players: 3 },
+    });
+    // Tìm Số has no computer players, and there is one here.
+    expect((await change(host, 'tim-so')).body.error.code).toBe(ErrorCodes.BotsNotSupported);
+    const { body: unchanged } = await host.api<RoomDto>('GET', `/rooms/${room.id}`);
+    expect(unchanged).toMatchObject({ gameType: 'harmonies', settings: { mapId: 'B' } });
+
+    // Same people and code; the new game's defaults; seats closed up; people ready again.
+    await guest.api('POST', `/rooms/${room.id}/ready`, { ready: true });
+    const { status, body: switched } = await host.api<RoomDto>('PUT', `/rooms/${room.id}/game`, {
+      gameType: 'splendor',
+    });
+    expect(status).toBe(200);
+    expect(switched).toMatchObject({ code: room.code, gameType: 'splendor', status: 'open' });
+    expect(switched.settings).not.toHaveProperty('mapId');
+    expect(
+      switched.members.map((member) => [member.displayName, member.seat, member.status]),
+    ).toEqual([
+      ['Host', 0, 'joined'],
+      ['Guest', 1, 'joined'],
+      [expect.stringContaining('Bot'), 2, 'ready'],
+    ]);
+
+    // Without the computer player, Tìm Số fits, and the next match is a game of it.
+    const bot = switched.members.find((member) => member.botLevel !== null)!;
+    await host.api('DELETE', `/rooms/${room.id}/bots/${bot.userId}`);
+    const { body: timSo } = await host.api<RoomDto>('PUT', `/rooms/${room.id}/game`, {
+      gameType: 'tim-so',
+    });
+    expect(timSo.gameType).toBe('tim-so');
+    await host.api('POST', `/rooms/${room.id}/ready`, { ready: true });
+    await guest.api('POST', `/rooms/${room.id}/ready`, { ready: true });
+    const { body: started } = await host.api<StartRoomResponse>('POST', `/rooms/${room.id}/start`);
+    const { body: match } = await host.api<MatchDto>('GET', `/matches/${started.matchId}`);
+    expect(match.gameType).toBe('tim-so');
+    expect((await change(host, 'splendor')).body.error.code).toBe(ErrorCodes.RoomNotOpen);
+  });
+
   it('tells an open lobby when the rooms change, and only while it is open', async () => {
     const host = await createClient('Host');
     const watcher = await createClient('Watcher');

@@ -20,6 +20,7 @@ const MESSAGE_FOR_CODE: Partial<Record<ErrorCode, MessageKey>> = {
   [ErrorCodes.GameConfigConflict]: 'error.gameConfigConflict',
   [ErrorCodes.RoomNotFound]: 'error.roomNotFound',
   [ErrorCodes.RoomFull]: 'error.roomFull',
+  [ErrorCodes.TooManyPlayersForGame]: 'error.tooManyPlayersForGame',
   [ErrorCodes.RoomNotOpen]: 'error.roomNotOpen',
   [ErrorCodes.RoomInMatch]: 'error.roomInMatch',
   [ErrorCodes.NotRoomMember]: 'error.notRoomMember',

@@ -327,6 +327,17 @@ export const en: Messages = {
   'roomPage.canStart': 'Everyone is ready. Start when you like!',
   'roomPage.allReady': 'Everyone is ready!',
   'roomPage.inviteToSeat': 'Empty seat: copy the invite link',
+  'roomPage.changeGame': 'Change game',
+  'roomPage.changeGameTitle': 'Play another game in this room',
+  'roomPage.changeGameHint':
+    'Everyone stays in the room and the code stays the same. Settings go back to the defaults and everyone confirms they are ready again.',
+  'roomPage.changeGameConfirm': 'Switch to {game}',
+  'roomPage.changingGame': 'Switching…',
+  'roomPage.currentGame': 'Current',
+  'roomPage.gameTooFew':
+    "Can't switch: {game} takes at most {max} players, and there are {count} in the room. Ask some to leave first.",
+  'roomPage.gameNoBots':
+    "Can't switch: {game} cannot be played against the computer. Remove the computer players first.",
   'roomPage.botLevel': 'Computer difficulty',
   'botLevel.easy': 'Easy',
   'botLevel.normal': 'Normal',
@@ -394,4 +405,5 @@ export const en: Messages = {
   'error.notEnoughPlayers': 'Not enough players to start the match.',
   'error.notRoomHost': 'Only the host can do that.',
   'error.botsNotSupported': 'This game cannot be played against the computer.',
+  'error.tooManyPlayersForGame': 'There are more people in the room than this game takes.',
 };

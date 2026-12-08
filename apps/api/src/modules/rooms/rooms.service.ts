@@ -348,6 +348,50 @@ export class RoomsService {
     return this.changed(roomId);
   }
 
+  /**
+   * The host switches the room to another game, keeping the people and the code. Refused if
+   * more people are seated than the new game takes, or if it has computer players and the new
+   * game cannot be played against the computer: nobody is taken out of the room to make it fit.
+   * The settings go back to the new game's defaults, and people have to say they are ready again.
+   */
+  async changeGame(roomId: string, userId: string, gameType: string): Promise<RoomDto> {
+    const room = await this.requireRoom(roomId);
+    const members = await this.requireMember(roomId, userId);
+    this.requireOpen(room);
+    this.requireHost(room, userId, 'Only the host can change the game.');
+
+    const game = this.registry.get(gameType);
+    if (gameType === room.gameType) return this.toDto(room, members);
+
+    const { maxPlayers } = game.definition;
+    if (members.length > maxPlayers) {
+      throw new AppError(
+        ErrorCodes.TooManyPlayersForGame,
+        `This game takes at most ${maxPlayers} players, and ${members.length} are in the room.`,
+        409,
+        { maxPlayers, players: members.length },
+      );
+    }
+    if (!game.bot && members.some((member) => member.botLevel !== null)) {
+      throw new AppError(
+        ErrorCodes.BotsNotSupported,
+        'This game cannot be played against the computer. Remove the computer players first.',
+        409,
+      );
+    }
+
+    const current = await this.configs.getCurrentForPlay(gameType);
+    const parsed = game.engine.parseSettings(undefined, current.config);
+    if (!parsed.ok) throw new AppError(ErrorCodes.InvalidRoomSettings, parsed.message, 400);
+
+    if (!(await this.rooms.changeGame(roomId, gameType, parsed.settings))) {
+      // A match started between our read and our write.
+      throw new AppError(ErrorCodes.RoomNotOpen, 'The room is not open.', 409);
+    }
+    this.logger.log({ event: 'room_game_changed', roomId, from: room.gameType, to: gameType });
+    return this.changed(roomId);
+  }
+
   async start(roomId: string, userId: string): Promise<StartRoomResponse> {
     const room = await this.requireRoom(roomId);
     const members = await this.requireMember(roomId, userId);
