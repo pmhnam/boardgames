@@ -16,6 +16,8 @@ export class RoomPlaylist {
   private positionSec = 0;
   private anchorMs = 0;
   private revision = 0;
+  /** Paused because nobody was listening, not by anyone: the next listener takes it on again. */
+  private pausedForNoListeners = false;
 
   constructor(private readonly maxQueue: number) {}
 
@@ -31,6 +33,7 @@ export class RoomPlaylist {
   }
 
   play(nowMs: number): void {
+    this.pausedForNoListeners = false;
     if (this.current === null || this.playing) return;
     this.anchorMs = nowMs;
     this.playing = true;
@@ -38,6 +41,7 @@ export class RoomPlaylist {
   }
 
   pause(nowMs: number): void {
+    this.pausedForNoListeners = false;
     if (this.current === null || !this.playing) return;
     this.positionSec = this.positionAt(nowMs);
     this.anchorMs = nowMs;
@@ -80,16 +84,34 @@ export class RoomPlaylist {
     this.revision++;
   }
 
+  /** Nobody is playing the room's music: it stops where it is, until somebody listens again. */
+  pauseForNoListeners(nowMs: number): void {
+    if (this.current === null || !this.playing) return;
+    this.pause(nowMs);
+    this.pausedForNoListeners = true;
+  }
+
+  /** Somebody listens again: music that stopped for want of listeners goes on from there. */
+  resumeAfterNoListeners(nowMs: number): void {
+    if (!this.pausedForNoListeners) return;
+    this.play(nowMs);
+  }
+
+  get isPlaying(): boolean {
+    return this.playing;
+  }
+
   get isEmpty(): boolean {
     return this.current === null;
   }
 
-  view(roomId: string, nowMs: number): MusicState {
+  view(roomId: string, nowMs: number, listeners: string[] = []): MusicState {
     return {
       roomId,
       current: this.current,
       queue: [...this.queue],
       playing: this.playing,
+      listeners,
       positionSec: this.current === null ? 0 : this.positionAt(nowMs),
       revision: this.revision,
     };
@@ -101,6 +123,7 @@ export class RoomPlaylist {
   }
 
   private start(track: MusicTrack, nowMs: number): void {
+    this.pausedForNoListeners = false;
     this.current = track;
     this.positionSec = 0;
     this.anchorMs = nowMs;
@@ -108,6 +131,7 @@ export class RoomPlaylist {
   }
 
   private stop(): void {
+    this.pausedForNoListeners = false;
     this.current = null;
     this.positionSec = 0;
     this.playing = false;

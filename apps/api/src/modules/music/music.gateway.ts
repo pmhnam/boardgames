@@ -3,6 +3,8 @@ import { OnEvent } from '@nestjs/event-emitter';
 import {
   ConnectedSocket,
   MessageBody,
+  type OnGatewayDisconnect,
+  type OnGatewayInit,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
@@ -39,7 +41,7 @@ const musicChannel = (roomId: string) => `music:${roomId}`;
  * itself never comes here; each browser fetches it from YouTube.
  */
 @WebSocketGateway(GATEWAY_OPTIONS)
-export class MusicGateway {
+export class MusicGateway implements OnGatewayInit, OnGatewayDisconnect {
   @WebSocketServer()
   private server: Server;
 
@@ -47,6 +49,50 @@ export class MusicGateway {
   private readonly limiters = new WeakMap<MusicSocket, RateLimiter>();
 
   constructor(private readonly music: MusicService) {}
+
+  afterInit(): void {
+    this.music.onChange((roomId) => this.broadcast(roomId));
+  }
+
+  /** A closed page plays nothing: once nobody plays a room's music, it stops after a while. */
+  handleDisconnect(socket: MusicSocket): void {
+    const roomId = this.music.unlisten(socket.id);
+    if (roomId) this.broadcast(roomId);
+  }
+
+  /** This browser plays the room's music now. */
+  @SubscribeMessage(ClientEvents.MusicListen)
+  listen(
+    @ConnectedSocket() socket: MusicSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ack<MusicState>> {
+    return toAck(this.logger, async () => {
+      const { roomId } = parseWithSchema(musicRoomSchema, body);
+      const before = this.music.unlisten(socket.id);
+      const state = await this.music.listen(roomId, socket.data.userId, socket.id);
+      // Gone while its membership was being looked up: nothing else would ever notice.
+      if (socket.disconnected) {
+        this.handleDisconnect(socket);
+        return state;
+      }
+      await socket.join(musicChannel(roomId));
+      if (before && before !== roomId) this.broadcast(before);
+      this.server.to(musicChannel(roomId)).emit(ServerEvents.MusicState, state);
+      return state;
+    });
+  }
+
+  @SubscribeMessage(ClientEvents.MusicUnlisten)
+  unlisten(
+    @ConnectedSocket() socket: MusicSocket,
+    @MessageBody() body: unknown,
+  ): Promise<Ack<null>> {
+    return toAck(this.logger, () => {
+      parseWithSchema(musicRoomSchema, body);
+      this.handleDisconnect(socket);
+      return null;
+    });
+  }
 
   /** Starts telling this connection about the room's music, and says how it stands now. */
   @SubscribeMessage(ClientEvents.MusicSync)
@@ -98,7 +144,11 @@ export class MusicGateway {
       const message: MusicClosedMessage = { roomId: event.roomId };
       socket.emit(ServerEvents.MusicClosed, message);
     }
-    this.music.forgetIfEmpty(event.roomId, memberIds.size);
+    if (this.music.membersChanged(event.roomId, memberIds)) this.broadcast(event.roomId);
+  }
+
+  private broadcast(roomId: string): void {
+    this.server.to(musicChannel(roomId)).emit(ServerEvents.MusicState, this.music.state(roomId));
   }
 
   private limiterOf(socket: MusicSocket): RateLimiter {

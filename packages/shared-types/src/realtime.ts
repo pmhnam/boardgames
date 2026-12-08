@@ -15,6 +15,9 @@ export const ClientEvents = {
   MusicSync: 'music.sync',
   MusicLeave: 'music.leave',
   MusicControl: 'music.control',
+  /** This browser plays the room's music now. While nobody does, the room's music stops. */
+  MusicListen: 'music.listen',
+  MusicUnlisten: 'music.unlisten',
 } as const;
 
 export const ServerEvents = {
@@ -194,6 +197,8 @@ export interface MusicState {
   /** What plays after the current track, in order. */
   queue: MusicTrack[];
   playing: boolean;
+  /** Who is playing it in their browser right now, each named once however many tabs they use. */
+  listeners: string[];
   /** Seconds into the current track at the moment this was sent. */
   positionSec: number;
   /** Goes up by one with every change, so a client can drop an older state that arrives late. */

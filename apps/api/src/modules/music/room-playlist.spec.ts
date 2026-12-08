@@ -95,4 +95,44 @@ describe('a room’s music', () => {
     list.pause(0);
     expect(list.view('room', 0).revision).toBe(before + 1);
   });
+
+  it('stops where it is for want of listeners, and goes on when someone listens again', () => {
+    const list = new RoomPlaylist(10);
+    list.add(track('a'), 0);
+    list.pauseForNoListeners(20_000);
+    expect(list.view('room', 90_000)).toMatchObject({ playing: false, positionSec: 20 });
+    list.resumeAfterNoListeners(90_000);
+    expect(list.view('room', 95_000)).toMatchObject({ playing: true, positionSec: 25 });
+  });
+
+  it('stays paused for the next listener when a person paused it', () => {
+    const list = new RoomPlaylist(10);
+    list.add(track('a'), 0);
+    list.pause(5_000);
+    list.pauseForNoListeners(6_000);
+    list.resumeAfterNoListeners(9_000);
+    expect(list.view('room', 9_000).playing).toBe(false);
+  });
+
+  it('forgets why it stopped once a person pauses or moves it on', () => {
+    const list = new RoomPlaylist(10);
+    list.add(track('a'), 0);
+    list.add(track('b'), 0);
+    list.pauseForNoListeners(1_000);
+    list.pause(2_000);
+    list.resumeAfterNoListeners(3_000);
+    expect(list.view('room', 3_000).playing).toBe(false);
+    list.play(3_000);
+    list.pauseForNoListeners(4_000);
+    list.skip(5_000);
+    list.pause(5_000);
+    list.resumeAfterNoListeners(6_000);
+    expect(list.view('room', 6_000)).toMatchObject({ current: { id: 'b' }, playing: false });
+  });
+
+  it('says who is listening', () => {
+    const list = new RoomPlaylist(10);
+    expect(list.view('room', 0).listeners).toEqual([]);
+    expect(list.view('room', 0, ['Ann', 'Bo']).listeners).toEqual(['Ann', 'Bo']);
+  });
 });

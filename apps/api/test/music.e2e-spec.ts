@@ -203,4 +203,21 @@ describe('listening together', () => {
     await waitFor(() => ann.states[0], 'ann to hear the song');
     expect(ben.states).toEqual([]);
   });
+
+  it('tells the room who is listening, and when they stop', async () => {
+    const [ann, ben] = [await createClient('HearAnn'), await createClient('HearBen')];
+    const room = await roomOf(ann, ben);
+    await sync(ann, room.id);
+    const listened = await ben.emit<MusicState>(ClientEvents.MusicListen, { roomId: room.id });
+    expect(listened).toMatchObject({ ok: true, data: { listeners: ['HearBen'] } });
+    await waitFor(
+      () => ann.states.find((state) => state.listeners.includes('HearBen')),
+      'ann to hear that ben listens',
+    );
+    await ben.emit(ClientEvents.MusicUnlisten, { roomId: room.id });
+    await waitFor(
+      () => ann.states.find((state, index) => index > 0 && state.listeners.length === 0),
+      'ann to hear that ben stopped',
+    );
+  });
 });

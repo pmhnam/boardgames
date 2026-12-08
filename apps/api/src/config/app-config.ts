@@ -15,6 +15,8 @@ const envSchema = z.object({
   BOT_ACTION_DELAY_MS: z.coerce.number().int().min(0).max(10_000).default(700),
   VOICE_MAX_PEERS: z.coerce.number().int().min(2).max(16).default(8),
   VOICE_RESUME_GRACE_MS: z.coerce.number().int().min(0).max(120_000).default(20_000),
+  /** How long a room's music plays on once nobody listens, for a reload to come back to it. */
+  MUSIC_IDLE_GRACE_MS: z.coerce.number().int().min(0).max(300_000).default(15_000),
   /** A JSON list of ICE servers. Left out, calls use public STUN servers and no relay. */
   VOICE_ICE_SERVERS: z.string().optional(),
 });
@@ -64,6 +66,8 @@ export class AppConfig {
   readonly voiceMaxPeers: number;
   /** How long a place in a call is kept for a connection that dropped, for it to come back to. */
   readonly voiceResumeGraceMs: number;
+  /** How long a room's music plays on with nobody listening before it pauses where it is. */
+  readonly musicIdleGraceMs: number;
   /** What browsers in a call are told to ask about reaching each other. */
   readonly voiceIceServers: VoiceIceServer[];
 
@@ -83,6 +87,7 @@ export class AppConfig {
     this.botActionDelayMs = env.BOT_ACTION_DELAY_MS;
     this.voiceMaxPeers = env.VOICE_MAX_PEERS;
     this.voiceResumeGraceMs = env.VOICE_RESUME_GRACE_MS;
+    this.musicIdleGraceMs = env.MUSIC_IDLE_GRACE_MS;
     this.voiceIceServers = readIceServers(env.VOICE_ICE_SERVERS);
   }
 }

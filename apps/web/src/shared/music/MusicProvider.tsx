@@ -20,6 +20,8 @@ import { useSocket } from '../websocket/SocketProvider';
 import type { HeardState } from './music-sync';
 
 const VOLUME_KEY = 'bgp-music-volume';
+/** The room this tab was listening to, so a reload goes on listening. Per tab, like its page. */
+const LISTENING_KEY = 'bgp-music-listening';
 const DEFAULT_VOLUME = 60;
 
 interface MusicActions {
@@ -63,6 +65,23 @@ function loadVolume(): number {
     : DEFAULT_VOLUME;
 }
 
+function loadListening(): string | null {
+  try {
+    return sessionStorage.getItem(LISTENING_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeListening(roomId: string | null): void {
+  try {
+    if (roomId === null) sessionStorage.removeItem(LISTENING_KEY);
+    else sessionStorage.setItem(LISTENING_KEY, roomId);
+  } catch {
+    // Without storage a reload simply starts without the music.
+  }
+}
+
 /**
  * A room's music, kept above the pages like its call: it plays on while its people move between
  * the room and the match. The server says what is playing and where it is up to; each browser
@@ -72,6 +91,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   const socket = useSocket();
   const [offeredRoomId, setOfferedRoomId] = useState<string | null>(null);
   const [listeningRoomId, setListeningRoomId] = useState<string | null>(null);
+  // Listened to before this page loaded: taken up again once a page of that room is open.
+  const [resumeRoomId, setResumeRoomId] = useState<string | null>(loadListening);
   const [heard, setHeard] = useState<HeardState | null>(null);
   const [opened, setOpened] = useState(false);
   const [volume, setVolumeState] = useState(loadVolume);
@@ -120,6 +141,31 @@ export function MusicProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!socket) setListeningRoomId(null);
   }, [socket]);
+
+  useEffect(() => {
+    if (resumeRoomId === null || offeredRoomId === null) return;
+    if (offeredRoomId === resumeRoomId)
+      setListeningRoomId((listening) => listening ?? resumeRoomId);
+    setResumeRoomId(null);
+  }, [resumeRoomId, offeredRoomId]);
+
+  useEffect(() => {
+    // Not cleared while a reload is still to take it up.
+    if (listeningRoomId !== null || resumeRoomId === null) storeListening(listeningRoomId);
+  }, [listeningRoomId, resumeRoomId]);
+
+  // The server counts who plays the music: once nobody does, it stops where it is.
+  useEffect(() => {
+    if (!socket || listeningRoomId === null) return;
+    const roomId = listeningRoomId;
+    const say = () => socket.emit(ClientEvents.MusicListen, { roomId });
+    say();
+    socket.on('connect', say);
+    return () => {
+      socket.off('connect', say);
+      socket.emit(ClientEvents.MusicUnlisten, { roomId });
+    };
+  }, [socket, listeningRoomId]);
 
   const actions = useMemo<MusicActions>(
     () => ({

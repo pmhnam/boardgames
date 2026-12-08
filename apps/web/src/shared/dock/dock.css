@@ -1,0 +1,725 @@
+/*
+ * A room's call and music: one slim bar under the header, its details opening below. It sits
+ * over every page of the room, so it keeps to one line and takes as little height as it can.
+ */
+
+.dock {
+  --dock-speaking: #1f9d55;
+  position: relative;
+  flex: none;
+  font-size: var(--text-sm);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border-bottom: 1px solid var(--border);
+}
+
+.dock-row {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-4);
+}
+
+.dock-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock-icon .dock-icon-fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.dock-icon .dock-icon-slash {
+  stroke: var(--danger);
+  stroke-width: 2.2;
+}
+
+.dock-chevron {
+  transition: rotate 0.2s var(--ease-out);
+}
+
+.dock-chevron.up {
+  rotate: 180deg;
+}
+
+/* Round icon buttons: the bar's controls. */
+.dock .dock-button {
+  display: inline-flex;
+  flex: none;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.45rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+}
+
+.dock .dock-button:not(:disabled):hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.dock .dock-button.small {
+  min-width: 1.75rem;
+  height: 1.75rem;
+}
+
+.dock .dock-button.primary {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.dock .dock-button.primary:not(:disabled):hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+
+.dock .dock-button.on {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* Muted is the state to notice: it is why nobody answers. */
+.dock .dock-button.danger,
+.dock .dock-button.leave:not(:disabled):hover {
+  color: #fff;
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.dock .dock-button.danger .dock-icon-slash {
+  stroke: #fff;
+}
+
+.dock .dock-button.leave {
+  color: var(--danger);
+}
+
+.dock .dock-button.danger-ghost {
+  color: var(--muted);
+}
+
+.dock .dock-button.danger-ghost:not(:disabled):hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.dock-button-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.dock-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  margin: var(--space-1) 0;
+  background: var(--border);
+}
+
+.dock-end {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+  margin-left: auto;
+}
+
+/* The call. */
+
+.dock-voice {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+}
+
+.dock-faces {
+  display: flex;
+  gap: 0.3rem;
+  align-items: center;
+  margin: 0 var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dock-face {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  transition:
+    box-shadow 0.15s,
+    opacity 0.2s;
+}
+
+/* The ring is the voice: it lights up while its person is heard. */
+.dock-face.speaking {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--dock-speaking);
+  animation: dock-speaking 1.2s ease-in-out infinite;
+}
+
+@keyframes dock-speaking {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--dock-speaking),
+      0 0 0 7px color-mix(in srgb, var(--dock-speaking) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-face.speaking {
+    animation: none;
+  }
+}
+
+.dock-face.connecting,
+.dock-face.failed {
+  opacity: 0.45;
+}
+
+.dock-face-badge {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.3rem;
+  display: grid;
+  place-items: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--danger);
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.dock-face-badge .dock-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.dock-status {
+  white-space: nowrap;
+}
+
+/* The music. */
+
+.dock-music {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  min-width: 0;
+}
+
+.dock-art {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 36px;
+  overflow: hidden;
+  background: #000;
+  border-radius: var(--radius-sm);
+}
+
+/* Small, but there: YouTube's player is what is playing, and it stays in sight. */
+.dock-art .music-player,
+.dock-art iframe,
+.dock-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.dock-thumb.empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--surface-hover);
+}
+
+.dock-now {
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.dock-title,
+.dock-ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dock-title {
+  font-weight: 600;
+}
+
+.dock-meta {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.dock-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.dock-listeners {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dock-listeners .dock-icon {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+.dock .dock-add-first {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+.dock-buttons {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.dock-listen-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The music's volume shows beside its button while the pointer or focus is on them. */
+.dock-volume-pop {
+  display: inline-flex;
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width 0.2s var(--ease-out),
+    opacity 0.2s;
+}
+
+.dock-listen-group:hover .dock-volume-pop,
+.dock-listen-group:focus-within .dock-volume-pop {
+  width: 7.5rem;
+  opacity: 1;
+}
+
+.dock-volume {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 0 var(--space-1);
+  color: var(--muted);
+}
+
+.dock-range {
+  width: 6rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+/* Held back by the browser: the one thing to press. */
+.dock .dock-resume {
+  display: inline-flex;
+  flex: none;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  animation: dock-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dock-pulse {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock .dock-resume {
+    animation: none;
+  }
+}
+
+/* How far into the track: a hairline along the bottom edge, thicker to grab when it can be. */
+.dock-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  display: block;
+  height: 2px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.dock-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+
+.dock-progress.seek {
+  height: 2px;
+  appearance: none;
+  cursor: pointer;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 0%) 100% no-repeat;
+  transition: height 0.15s;
+}
+
+.dock-progress.seek:hover,
+.dock-progress.seek:focus-visible {
+  height: 6px;
+  outline: none;
+}
+
+.dock-progress.seek::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  appearance: none;
+  background: var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.dock-progress.seek:hover::-webkit-slider-thumb,
+.dock-progress.seek:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.dock-progress.seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
+}
+
+/* What went wrong, under the bar. */
+
+.dock-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+.dock-message,
+.dock-notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin: 0;
+  color: var(--danger);
+}
+
+.dock-notice {
+  flex: none;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border-bottom: 1px solid var(--danger);
+}
+
+/* The details. */
+
+.dock-panel {
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+  max-height: min(60vh, 28rem);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  animation: dock-open 0.18s var(--ease-out);
+}
+
+.dock-panel.two {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+
+@keyframes dock-open {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+.dock-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.dock-heading {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-2) 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.dock-heading:first-child {
+  margin-top: 0;
+}
+
+.dock-count {
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  border-radius: var(--radius-pill);
+}
+
+.dock-people,
+.dock-queue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dock-person,
+.dock-track {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  padding: 0.35rem var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.dock-person:hover,
+.dock-track:hover {
+  background: var(--surface-hover);
+}
+
+.dock-person-name,
+.dock-track-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.dock-person-state {
+  font-size: 0.75rem;
+}
+
+.dock-person-volume {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+.dock-person-volume .dock-range {
+  width: 5.5rem;
+}
+
+.dock-track.current {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.dock-track-thumb {
+  flex: none;
+  width: 48px;
+  height: 27px;
+  object-fit: cover;
+  background: #000;
+  border-radius: 4px;
+}
+
+.dock-track-title {
+  font-weight: 600;
+}
+
+.dock-track-text .muted {
+  font-size: 0.75rem;
+}
+
+.dock-track-index {
+  flex: none;
+  width: 1.1rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.dock-queue {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.dock-add {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dock-add input {
+  flex: 1;
+  min-width: 0;
+  font-size: inherit;
+}
+
+.dock-panel-volume {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.dock-empty {
+  margin: 0;
+  padding: 0 var(--space-2);
+}
+
+.dock-footnote {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin: var(--space-1) 0 0;
+  font-size: 0.75rem;
+}
+
+.dock-footnote .dock-icon {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-top: 0.1rem;
+}
+
+/* Where the viewer's voice comes from and where the call's sound goes. */
+.voice-devices {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.voice-devices select {
+  min-width: 0;
+  font-size: inherit;
+}
+
+.voice-devices .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The header's buttons that bring the bar up. */
+.header-pill {
+  display: inline-flex;
+  gap: 0.35rem;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.85rem;
+  border-radius: var(--radius-pill);
+}
+
+.header-pill .dock-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* On a phone the bar keeps to what matters most; the rest is in the details. */
+@media (max-width: 700px) {
+  .dock-panel.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .dock-row {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  /* With a call on, the music takes a line of its own so its title still has room. */
+  .dock-row:has(.dock-voice) .dock-music {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .dock-divider {
+    display: none;
+  }
+
+  .dock .hide-sm {
+    display: none;
+  }
+
+  .dock-art {
+    width: 48px;
+    height: 27px;
+  }
+
+  .dock-meta .dock-listeners {
+    display: none;
+  }
+
+  .dock-panel {
+    max-height: 65vh;
+    padding: var(--space-3) var(--space-2);
+  }
+}
+
+/* A finger's buttons are taller; keep the round ones round. */
+@media (pointer: coarse) {
+  .dock .dock-button {
+    min-width: 2.75rem;
+  }
+}

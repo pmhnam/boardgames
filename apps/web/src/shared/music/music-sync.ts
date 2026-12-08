@@ -68,3 +68,30 @@ export function formatTime(totalSec: number): string {
     ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
     : `${minutes}:${seconds}`;
 }
+
+/** A player kept from starting this long while the room plays is taken to be held by the browser. */
+export const BLOCKED_AFTER_MS = 2500;
+
+/**
+ * Since when a player has been kept from playing what the room plays, or null while it is not.
+ * After a reload a browser often refuses to start sound until the person touches the page.
+ */
+export function stuckSince(
+  previous: number | null,
+  heard: HeardState,
+  player: PlayerSnapshot,
+  nowMs: number,
+): number | null {
+  const { current, playing } = heard.state;
+  const held =
+    playing &&
+    current !== null &&
+    player.trackId === current.id &&
+    (player.status === 'paused' || player.status === 'idle');
+  if (!held) return null;
+  return previous ?? nowMs;
+}
+
+export function looksBlocked(since: number | null, nowMs: number): boolean {
+  return since !== null && nowMs - since >= BLOCKED_AFTER_MS;
+}

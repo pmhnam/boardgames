@@ -8,9 +8,8 @@ import { isAdmin } from '../features/auth/roles';
 import { ConnectionIndicator } from '../shared/components/ConnectionIndicator';
 import { LanguageSwitcher } from '../shared/i18n/LanguageSwitcher';
 import { useT } from '../shared/i18n/useT';
-import { VoiceBar, VoiceJoinButton } from '../shared/voice/VoiceBar';
+import { MusicOpenButton, RoomDock, VoiceJoinButton } from '../shared/dock/RoomDock';
 import { VoiceProvider } from '../shared/voice/VoiceProvider';
-import { MusicBar, MusicOpenButton } from '../shared/music/MusicBar';
 import { MusicProvider } from '../shared/music/MusicProvider';
 import { useConnectionLost } from '../shared/websocket/SocketProvider';
 
@@ -63,8 +62,7 @@ export function AppLayout() {
             </header>
             {/* No live role: the indicator in the header has already announced it. */}
             {connectionLost && <p className="connection-bar">{t('connection.lost')}</p>}
-            <VoiceBar />
-            <MusicBar />
+            <RoomDock />
             <main>
               <Outlet />
             </main>
