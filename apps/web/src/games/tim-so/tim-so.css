@@ -181,6 +181,22 @@
   }
 }
 
+/* ---------- Lobby ---------- */
+
+.tim-count {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.tim-count input {
+  width: 6rem;
+}
+
+.tim-count .muted,
+.tim-count .error {
+  font-size: var(--text-sm);
+}
+
 .tim-rules {
   max-width: 44rem;
   font-size: var(--text-sm);

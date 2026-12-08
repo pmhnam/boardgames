@@ -11,6 +11,9 @@ describe('createInitialState', () => {
   it.each([
     [100, 10],
     [50, 5],
+    [30, 6],
+    [7, 3],
+    [1, 1],
   ])('writes each number from 1 to %i exactly once', (count, columns) => {
     const state = newState({ config: DEFAULT_TIM_SO_CONFIG, count });
     expect(state.columns).toBe(columns);
@@ -64,9 +67,15 @@ describe('createInitialState', () => {
         players: seats(2),
         seed: 'seed',
         config: DEFAULT_TIM_SO_CONFIG,
-        settings: { count: 30 },
+        settings: { count: 101 },
       }),
     ).toThrowError(expect.objectContaining({ code: 'INVALID_SETTINGS' }));
+  });
+
+  it('lays a typed-in count out as near a square as fits, and a board of that count as drawn', () => {
+    expect(newState({ config: DEFAULT_TIM_SO_CONFIG, count: 99 }).columns).toBe(10);
+    expect(newState({ config: DEFAULT_TIM_SO_CONFIG, count: 26 }).columns).toBe(6);
+    expect(newState({ config: DEFAULT_TIM_SO_CONFIG, count: 50 }).columns).toBe(5);
   });
 
   it('starts with everyone to move', () => {

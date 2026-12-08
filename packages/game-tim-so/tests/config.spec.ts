@@ -26,16 +26,27 @@ describe('parseConfig', () => {
       { boards: [{ count: 50, columns: 5 }, { count: 50, columns: 10 }], defaultCount: 50 },
     ],
     ['a default that is not on offer', { ...DEFAULT_TIM_SO_CONFIG, defaultCount: 30 }],
+    ['no typed-in range', { boards: [{ count: 20, columns: 4 }], defaultCount: 20 }],
+    ['a typed-in minimum of zero', { ...DEFAULT_TIM_SO_CONFIG, minCount: 0 }],
+    ['a typed-in maximum too large', { ...DEFAULT_TIM_SO_CONFIG, maxCount: 401 }],
+    ['a typed-in range upside down', { ...DEFAULT_TIM_SO_CONFIG, minCount: 60, maxCount: 50 }],
+    ['a fractional typed-in limit', { ...DEFAULT_TIM_SO_CONFIG, maxCount: 99.5 }],
   ])('rejects %s', (_label, raw) => {
     expect(engine.parseConfig(raw).ok).toBe(false);
   });
 
   it('copies the boards rather than keeping the input, and drops unknown fields', () => {
     const boards = [{ count: 20, columns: 4, colour: 'red' }];
-    const parsed = engine.parseConfig({ boards, defaultCount: 20, extra: true });
+    const parsed = engine.parseConfig({
+      boards,
+      defaultCount: 20,
+      minCount: 1,
+      maxCount: 30,
+      extra: true,
+    });
     expect(parsed).toEqual({
       ok: true,
-      config: { boards: [{ count: 20, columns: 4 }], defaultCount: 20 },
+      config: { boards: [{ count: 20, columns: 4 }], defaultCount: 20, minCount: 1, maxCount: 30 },
     });
     expect(parsed.ok && parsed.config.boards).not.toBe(boards);
   });
@@ -51,18 +62,31 @@ describe('parseSettings', () => {
     }
   });
 
-  it('accepts a board on offer and nothing else', () => {
-    expect(engine.parseSettings({ count: 50 }, DEFAULT_TIM_SO_CONFIG)).toEqual({
-      ok: true,
-      settings: { count: 50 },
-    });
-    expect(engine.parseSettings({ count: 30 }, DEFAULT_TIM_SO_CONFIG).ok).toBe(false);
-    expect(engine.parseSettings({ count: '50' }, DEFAULT_TIM_SO_CONFIG).ok).toBe(false);
+  it('accepts a board on offer or any whole count from 1 to 100', () => {
+    for (const count of [50, 1, 30, 100]) {
+      expect(engine.parseSettings({ count }, DEFAULT_TIM_SO_CONFIG)).toEqual({
+        ok: true,
+        settings: { count },
+      });
+    }
+  });
+
+  it('refuses a count outside the range, a fraction or a string', () => {
+    for (const count of [0, -5, 101, 30.5, '50', null]) {
+      expect(engine.parseSettings({ count }, DEFAULT_TIM_SO_CONFIG).ok).toBe(false);
+    }
     expect(engine.parseSettings('50', DEFAULT_TIM_SO_CONFIG).ok).toBe(false);
   });
 });
 
 describe('a non-default config', () => {
+  it('offers its boards even outside its typed-in range, and holds hosts to that range', () => {
+    expect(engine.parseSettings({ count: 6 }, SMALL_CONFIG).ok).toBe(true);
+    expect(engine.parseSettings({ count: 3 }, SMALL_CONFIG).ok).toBe(true);
+    expect(engine.parseSettings({ count: 5 }, SMALL_CONFIG).ok).toBe(false);
+    expect(engine.parseSettings({ count: 1 }, SMALL_CONFIG).ok).toBe(false);
+  });
+
   it('sets up the board the host picked', () => {
     const state = newState({ config: SMALL_CONFIG, count: 4 });
     expect(state.columns).toBe(2);

@@ -20,6 +20,7 @@ export { TimSoEngine };
 export { MAX_PLAYERS, MIN_PLAYERS, TIM_SO_GAME_TYPE } from './domain/config.js';
 export {
   DEFAULT_TIM_SO_CONFIG,
+  isCountOnOffer as isTimSoCountOnOffer,
   parseSettings as parseTimSoSettings,
 } from './domain/game-config.js';
 export type { TimSoBoard, TimSoConfig, TimSoSettings } from './domain/game-config.js';

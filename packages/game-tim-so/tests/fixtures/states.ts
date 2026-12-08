@@ -14,6 +14,8 @@ export const SMALL_CONFIG: TimSoConfig = {
     { count: 4, columns: 2 },
   ],
   defaultCount: 6,
+  minCount: 2,
+  maxCount: 3,
 };
 
 export function newState(

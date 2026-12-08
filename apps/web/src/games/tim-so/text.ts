@@ -11,6 +11,8 @@ export interface TimSoText {
   rules: string;
   boardLabel: string;
   boardOption(count: number): string;
+  countLabel: string;
+  countHint(min: number, max: number): string;
   cell(value: number): string;
   cellClaimed(value: number, name: string): string;
 }
@@ -28,6 +30,8 @@ export const TIM_SO_TEXT: Record<Locale, TimSoText> = {
       'Mọi người cùng tìm một số, theo thứ tự 1, 2, 3… Ai bấm trúng trước thì khoanh được số đó. Bấm nhầm không bị phạt. Hết số thì ai khoanh nhiều hơn thắng.',
     boardLabel: 'Bảng số',
     boardOption: (count) => `1 đến ${count}`,
+    countLabel: 'Số lượng số',
+    countHint: (min, max) => `Một số nguyên từ ${min} đến ${max}.`,
     cell: (value) => `Số ${value}`,
     cellClaimed: (value, name) => `Số ${value}, ${name} đã khoanh`,
   },
@@ -43,6 +47,8 @@ export const TIM_SO_TEXT: Record<Locale, TimSoText> = {
       'Everyone looks for the same number, in order: 1, 2, 3… Whoever taps it first circles it. A wrong tap costs nothing. When the sheet is done, most numbers wins.',
     boardLabel: 'Sheet',
     boardOption: (count) => `1 to ${count}`,
+    countLabel: 'How many numbers',
+    countHint: (min, max) => `A whole number from ${min} to ${max}.`,
     cell: (value) => String(value),
     cellClaimed: (value, name) => `${value}, circled by ${name}`,
   },
