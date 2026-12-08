@@ -16,8 +16,8 @@
   --bt-miss: #ffffff;
   --bt-ok: #2f9e44;
   --bt-bad: #e03131;
-  /* The main sea fills a phone's width: a 16px gutter each side and the grid's own padding. */
-  --bt-cell-main: min(2.4rem, (100vw - 3rem) / (var(--bt-size, 10) + 1));
+  /* The main sea fills the width it has (`cqi`: the seas' row), less the grid's own padding. */
+  --bt-cell-main: min(2.4rem, (100cqi - 1rem) / (var(--bt-size, 10) + 1));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -81,6 +81,7 @@
 /* ---------- The two seas ---------- */
 
 .bt-seas {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-4);
@@ -95,8 +96,18 @@
   min-width: 0;
 }
 
+/* Your own sea while shots fly: as big as the enemy's when the two fit side by side, and only
+   shrunk to keep beside it when they do not. */
 .bt-mini {
-  --bt-cell: max(1rem, var(--bt-cell-main) * 0.6);
+  --bt-cell: max(
+    1rem,
+    var(--bt-cell-main) * 0.6,
+    /* What is left of the row beside the enemy's sea and the gap, less both grids' padding. */
+    min(
+        var(--bt-cell-main),
+        (100cqi - var(--space-4) - 2rem) / (var(--bt-size) + 1) - var(--bt-cell-main)
+      )
+  );
 }
 
 .bt-mini .bt-label {
