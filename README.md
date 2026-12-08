@@ -65,6 +65,7 @@ packages/
   game-caro/           Caro: five in a row, with a host-chosen blocked-ends rule
   game-o-an-quan/      Ô Ăn Quan: sowing pebbles round a chalked board, with a host-chosen quan non rule
   game-tim-so/         Tìm Số: a race to find 1, 2, 3… on a sheet of scattered numbers
+  game-ban-tau/        Bắn Tàu: hide a fleet on a grid and sink the other player's first
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -207,6 +208,14 @@ a sheet, and everyone looks for the same one at once, in order. There are no tur
 the next number first circles it in their colour, a wrong tap costs nothing, and when the sheet
 is done the most numbers wins (a tie is shared). The host picks the sheet, 1 to 100 or a quick
 1 to 50; the sheets on offer and their widths are config. It has no bots.
+
+**Bắn Tàu** (2 players) is the pencil-and-paper sea battle: both players hide a fleet on a 10×10
+grid at the same time (ships may touch, never share a square), then take turns firing at a square
+of the other's waters. Each shot is called a miss, a hit or a sinking, and whoever sinks the
+whole enemy fleet first wins. The host picks whether a hit earns another shot. Board size and the
+fleet's ship lengths are config. Bots hide their fleet at random; **Dễ** fires anywhere,
+**Thường** finishes off a ship it has hit and otherwise searches a checkerboard, **Khó** fires
+where the ships still afloat are most likely to be.
 
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.

@@ -1,4 +1,5 @@
 import type { AvalonView } from '@bgp/game-avalon';
+import type { BanTauView } from '@bgp/game-ban-tau';
 import type { BangView } from '@bgp/game-bang';
 import type { CapSoView } from '@bgp/game-cap-so';
 import type { CaroView } from '@bgp/game-caro';
@@ -12,6 +13,7 @@ import type { TimSoView } from '@bgp/game-tim-so';
 import type { WerewolfView } from '@bgp/game-werewolf';
 import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
+import { awaitsBanTauViewer } from './ban-tau/turn';
 import { awaitsBangViewer } from './bang/turn';
 import { awaitsCapSoViewer } from './cap-so/turn';
 import { awaitsCaroViewer } from './caro/turn';
@@ -152,5 +154,31 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsAvalonViewer(avalon({ quest: { quest: 1, canFail: false } }))).toBe(true);
     expect(awaitsAvalonViewer(avalon({ ladyTargets: ['p2'] }))).toBe(true);
     expect(awaitsAvalonViewer(avalon({ assassinTargets: ['p2'] }))).toBe(true);
+  });
+});
+
+describe('awaitsBanTauViewer', () => {
+  const banTau = (fields: object) =>
+    view<BanTauView>({ playerIds: ['p1', 'p2'], turn: { activePlayerId: 'p1' }, ...fields });
+
+  it('waits on each player until their fleet is hidden', () => {
+    const placing = banTau({ phase: 'PLACING', ready: [false, true] });
+    expect(awaitsBanTauViewer(placing, 'p1')).toBe(true);
+    expect(awaitsBanTauViewer(placing, 'p2')).toBe(false);
+  });
+
+  it('then waits on whoever is firing, until it is over', () => {
+    const firing = banTau({ phase: 'FIRING', ready: [true, true] });
+    expect(awaitsBanTauViewer(firing, 'p1')).toBe(true);
+    expect(awaitsBanTauViewer(firing, 'p2')).toBe(false);
+    expect(awaitsBanTauViewer(banTau({ phase: 'FINISHED', ready: [true, true] }), 'p1')).toBe(
+      false,
+    );
+  });
+
+  it('never waits on someone not seated', () => {
+    expect(awaitsBanTauViewer(banTau({ phase: 'PLACING', ready: [false, false] }), 'p9')).toBe(
+      false,
+    );
   });
 });

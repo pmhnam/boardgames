@@ -1,0 +1,244 @@
+/* A chart of open sea: pale blue water squared off in ink, grey hulls, white splashes and red hits. */
+
+.ban-tau {
+  --bt-sea: #dcecf7;
+  --bt-sea-deep: #c4ddef;
+  --bt-line: #9cbcd6;
+  --bt-ink: #24425e;
+  --bt-hull: #6c7a89;
+  --bt-hull-edge: #4b5866;
+  --bt-hit: #e03131;
+  --bt-sunk: #862e2e;
+  --bt-miss: #ffffff;
+  --bt-ok: #2f9e44;
+  --bt-bad: #e03131;
+  --bt-cell: clamp(1.35rem, 3.6vw, 2.1rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  .ban-tau {
+    --bt-sea: #15293b;
+    --bt-sea-deep: #10202f;
+    --bt-line: #2d4a64;
+    --bt-ink: #cfe3f5;
+    --bt-hull: #8796a6;
+    --bt-hull-edge: #aab6c3;
+    --bt-hit: #ff6b6b;
+    --bt-sunk: #c25555;
+    --bt-miss: #d7e7f5;
+    --bt-ok: #51cf66;
+    --bt-bad: #ff6b6b;
+  }
+}
+
+.bt-status {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.bt-outcome {
+  color: var(--accent);
+}
+
+.bt-last {
+  margin: 0;
+}
+
+/* ---------- The two seas ---------- */
+
+.bt-seas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.bt-waters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bt-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--bt-ink);
+}
+
+.bt-grid {
+  display: grid;
+  grid-template-columns: repeat(calc(var(--bt-size) + 1), var(--bt-cell));
+  grid-auto-rows: var(--bt-cell);
+  width: max-content;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bt-sea-deep);
+  box-shadow: var(--shadow-sm);
+}
+
+.bt-row {
+  display: contents;
+}
+
+.bt-corner,
+.bt-label {
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: var(--bt-ink);
+  opacity: 0.75;
+  user-select: none;
+}
+
+.bt-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--bt-line);
+  border-radius: 0;
+  margin: 0 -1px -1px 0;
+  background: var(--bt-sea);
+  box-shadow: none;
+}
+
+.bt-cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.bt-target .bt-cell:not(:disabled) {
+  cursor: crosshair;
+}
+
+.bt-target .bt-cell:not(:disabled):hover {
+  background: var(--bt-sea-deep);
+  outline: 2px solid var(--bt-hit);
+  outline-offset: -3px;
+}
+
+.bt-cell.ship {
+  background: var(--bt-hull);
+  border-color: var(--bt-hull-edge);
+}
+
+.bt-cell.ship.sunk {
+  background: var(--bt-sunk);
+  border-color: var(--bt-sunk);
+}
+
+.bt-cell.preview-ok {
+  background: color-mix(in srgb, var(--bt-ok) 55%, var(--bt-sea));
+}
+
+.bt-cell.preview-bad {
+  background: color-mix(in srgb, var(--bt-bad) 45%, var(--bt-sea));
+}
+
+/* A splash for a miss, a cross for a hit. */
+.bt-cell.miss::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: var(--bt-miss);
+  box-shadow: 0 0 0 1px var(--bt-line);
+}
+
+.bt-cell.hit::before,
+.bt-cell.hit::after {
+  content: '';
+  position: absolute;
+  inset: 45% 14%;
+  border-radius: 2px;
+  background: var(--bt-hit);
+  transform: rotate(45deg);
+}
+
+.bt-cell.hit::after {
+  transform: rotate(-45deg);
+}
+
+.bt-cell.sunk::before,
+.bt-cell.sunk::after {
+  background: #fff;
+}
+
+.bt-cell.last {
+  animation: bt-splash 700ms var(--ease-out);
+  z-index: 1;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+@keyframes bt-splash {
+  from {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-cell.last {
+    animation: none;
+  }
+}
+
+/* ---------- Fleet tallies under each sea ---------- */
+
+.bt-pips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-pip {
+  display: flex;
+  gap: 2px;
+}
+
+.bt-pip span {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--bt-hull);
+}
+
+.bt-pip.sunk span {
+  background: var(--bt-hit);
+  opacity: 0.6;
+}
+
+/* ---------- Placing the fleet ---------- */
+
+.bt-ship-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bt-ship-pick.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.bt-ship-pick.placed {
+  opacity: 0.6;
+}
+
+.bt-ship-bar {
+  display: inline-block;
+  width: calc(var(--bt-length) * 0.55rem);
+  height: 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--bt-hull);
+}
+
+.bt-rules {
+  max-width: 60ch;
+}

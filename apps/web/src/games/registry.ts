@@ -14,6 +14,8 @@ import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { HarmoniesSettingsForm, describeHarmoniesSettings } from './harmonies/SettingsForm';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
+import { BanTauSettingsForm, describeBanTauSettings } from './ban-tau/SettingsForm';
+import { awaitsBanTauViewer } from './ban-tau/turn';
 import { OAnQuanSettingsForm, describeOAnQuanSettings } from './o-an-quan/SettingsForm';
 import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { warmSplendorArt } from './splendor/assets';
@@ -226,6 +228,24 @@ const definitions: GameUiDefinition[] = [
     // Everyone is after the same number: whoever loses the race is refused, not at fault.
     resendOnConflict: true,
     overtakenRules: TIM_SO_OVERTAKEN_RULES,
+  },
+  {
+    gameType: 'ban-tau',
+    card: {
+      icon: '🚢',
+      hue: 205,
+      tagline: {
+        vi: 'Giấu hạm đội trên lưới, bắn qua lại đến khi một bên chìm hết.',
+        en: "Hide a fleet on a grid and fire back and forth until one side's is sunk.",
+      },
+    },
+    ...onDemand(() => import('./ban-tau/GameView').then((module) => module.BanTauGameView)),
+    awaitsViewer: awaitsBanTauViewer,
+    supportsAutoplay: true,
+    SettingsForm: BanTauSettingsForm,
+    describeSettings: describeBanTauSettings,
+    // Both players hide their fleets at once: a fleet sent just after the other is sent again.
+    resendOnConflict: true,
   },
   {
     gameType: 'grid-claim',

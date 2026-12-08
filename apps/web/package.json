@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@bgp/game-avalon": "workspace:*",
+    "@bgp/game-ban-tau": "workspace:*",
     "@bgp/game-bang": "workspace:*",
     "@bgp/game-cap-so": "workspace:*",
     "@bgp/game-caro": "workspace:*",

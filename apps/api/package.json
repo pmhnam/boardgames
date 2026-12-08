@@ -17,6 +17,7 @@
     "@bgp/game-caro": "workspace:*",
     "@bgp/game-catan": "workspace:*",
     "@bgp/game-crew-tricks": "workspace:*",
+    "@bgp/game-ban-tau": "workspace:*",
     "@bgp/game-bang": "workspace:*",
     "@bgp/game-core": "workspace:*",
     "@bgp/game-demo": "workspace:*",
