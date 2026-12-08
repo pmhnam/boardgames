@@ -25,6 +25,13 @@ export const en: Messages = {
   'voice.connecting': 'connecting…',
   'voice.failed': 'could not connect',
   'voice.dismiss': 'Dismiss',
+  'voice.devices': 'Devices',
+  'voice.microphone': 'Microphone',
+  'voice.speaker': 'Speaker',
+  'voice.systemDevice': 'System default',
+  'voice.unnamedMic': 'Microphone {n}',
+  'voice.unnamedSpeaker': 'Speaker {n}',
+  'voice.outputUnsupported': 'This browser cannot choose a speaker: sound plays on the system’s.',
   'voice.removed': 'You left the room, so the call ended with it.',
   'voice.unsupported': 'This browser cannot make voice calls.',
   'voice.micDenied':

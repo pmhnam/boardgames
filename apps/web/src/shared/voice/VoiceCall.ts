@@ -93,6 +93,34 @@ function newPeerId(): string {
   ).join('');
 }
 
+const VOICE_PROCESSING: MediaTrackConstraints = {
+  echoCancellation: true,
+  noiseSuppression: true,
+  autoGainControl: true,
+};
+
+/**
+ * The microphone asked for, or the system's when that one is no longer there: speaking through
+ * another microphone is better than not being heard at all.
+ */
+async function openMicrophone(deviceId: string | null): Promise<MediaStream> {
+  if (deviceId !== null) {
+    try {
+      return await navigator.mediaDevices.getUserMedia({
+        audio: { ...VOICE_PROCESSING, deviceId: { exact: deviceId } },
+        video: false,
+      });
+    } catch (error) {
+      if (micProblem(error) !== 'mic-missing') throw error;
+    }
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: VOICE_PROCESSING, video: false });
+}
+
+function stopAll(stream: MediaStream): void {
+  for (const track of stream.getTracks()) track.stop();
+}
+
 function micProblem(error: unknown): VoiceProblem {
   const name = error instanceof DOMException ? error.name : '';
   if (name === 'NotAllowedError' || name === 'SecurityError') return 'mic-denied';
@@ -127,10 +155,14 @@ export class VoiceCall {
   >();
   private readonly lastHeard = new Map<string, number>();
   private loudnessTimer: number | undefined;
+  /** Counts microphone switches, so that only the last one asked for is kept. */
+  private switches = 0;
 
   constructor(
     private readonly socket: Socket,
     roomId: string,
+    /** The microphone to speak into, or null for the system's. */
+    private readonly inputDeviceId: string | null,
     private readonly onState: (state: CallState) => void,
     private readonly onEnd: (end: CallEnd) => void,
   ) {
@@ -142,10 +174,7 @@ export class VoiceCall {
     this.publish();
     if (!voiceSupported()) return this.end({ reason: 'problem', problem: 'unsupported' });
     try {
-      this.microphone = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-        video: false,
-      });
+      this.useMicrophone(await openMicrophone(this.inputDeviceId));
     } catch (error) {
       return this.end({ reason: 'problem', problem: micProblem(error) });
     }
@@ -167,6 +196,61 @@ export class VoiceCall {
     this.update({ muted, speaking: muted ? false : this.state.speaking });
     if (this.state.status === 'joined') {
       void this.socket.emitWithAck(ClientEvents.VoiceMute, { roomId: this.state.roomId, muted });
+    }
+  }
+
+  /**
+   * Speaks into another microphone without leaving the call: the sound on every connection is
+   * swapped in place, so nobody has to connect again. If the new one cannot be had, the old one
+   * stays, and why is returned.
+   */
+  async setInput(deviceId: string | null): Promise<VoiceProblem | null> {
+    if (this.closed || !this.microphone) return null;
+    const attempt = ++this.switches;
+    let next: MediaStream;
+    try {
+      next = await openMicrophone(deviceId);
+    } catch (error) {
+      return attempt === this.switches ? micProblem(error) : null;
+    }
+    // Left the call, or asked for yet another microphone, while the browser was opening this one.
+    if (this.closed || attempt !== this.switches) {
+      stopAll(next);
+      return null;
+    }
+    const track = next.getAudioTracks()[0];
+    if (!track) {
+      stopAll(next);
+      return 'mic-failed';
+    }
+    track.enabled = !this.state.muted;
+    await Promise.all(
+      [...this.links.values()].flatMap(({ connection }) =>
+        connection
+          .getSenders()
+          .filter((sender) => sender.track?.kind === 'audio')
+          // A connection that cannot take the new sound is one that is being started over.
+          .map((sender) => sender.replaceTrack(track).catch(() => undefined)),
+      ),
+    );
+    if (this.closed) {
+      stopAll(next);
+      return null;
+    }
+    const previous = this.microphone;
+    this.useMicrophone(next);
+    if (previous) stopAll(previous);
+    this.meter('', next);
+    return null;
+  }
+
+  private useMicrophone(stream: MediaStream): void {
+    this.microphone = stream;
+    for (const track of stream.getAudioTracks()) {
+      // Unplugged in the middle of the call: carry on through the system's microphone.
+      track.onended = () => {
+        if (this.microphone === stream && !this.closed) void this.setInput(null);
+      };
     }
   }
 
@@ -485,7 +569,7 @@ export class VoiceCall {
   }
 
   private release(): void {
-    for (const track of this.microphone?.getTracks() ?? []) track.stop();
+    if (this.microphone) stopAll(this.microphone);
     this.microphone = null;
   }
 

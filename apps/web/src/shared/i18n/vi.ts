@@ -24,6 +24,14 @@ export const vi = {
   'voice.connecting': 'đang kết nối…',
   'voice.failed': 'không kết nối được',
   'voice.dismiss': 'Đóng',
+  'voice.devices': 'Thiết bị',
+  'voice.microphone': 'Micro',
+  'voice.speaker': 'Loa',
+  'voice.systemDevice': 'Mặc định của hệ thống',
+  'voice.unnamedMic': 'Micro {n}',
+  'voice.unnamedSpeaker': 'Loa {n}',
+  'voice.outputUnsupported':
+    'Trình duyệt này không cho chọn loa: âm thanh ra loa mặc định của máy.',
   'voice.removed': 'Bạn đã rời phòng nên cuộc gọi cũng kết thúc.',
   'voice.unsupported': 'Trình duyệt này không hỗ trợ gọi thoại.',
   'voice.micDenied':

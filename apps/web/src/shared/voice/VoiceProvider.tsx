@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useSocket } from '../websocket/SocketProvider';
+import { loadChoice, saveChoice, type DeviceChoice } from './devices';
 import { VoiceCall, type CallEnd, type CallState, type VoiceProblem } from './VoiceCall';
 
 /** Why the viewer is not in a call they asked for, or no longer in the one they were in. */
@@ -23,6 +24,10 @@ interface VoiceActions {
   leave(): void;
   toggleMute(): void;
   dismissNotice(): void;
+  /** The microphone to speak into, or null for the system's. Kept for next time. */
+  setInput(deviceId: string | null): void;
+  /** The speakers to hear the call through, or null for the system's. Kept for next time. */
+  setOutput(deviceId: string | null): void;
   /** Says which room's call the page in view could join, or that it has none. */
   offer(roomId: string | null): void;
 }
@@ -31,10 +36,23 @@ interface VoiceView {
   call: CallState | null;
   offeredRoomId: string | null;
   notice: VoiceNotice | null;
+  /** What the viewer chose, whether or not those devices are plugged in right now. */
+  choice: DeviceChoice;
+  /** The sound devices there are, known while in a call: before that they have no names. */
+  devices: MediaDeviceInfo[];
+  /** Why the last microphone chosen could not be switched to. */
+  inputProblem: VoiceProblem | null;
 }
 
 const ActionsContext = createContext<VoiceActions | null>(null);
-const ViewContext = createContext<VoiceView>({ call: null, offeredRoomId: null, notice: null });
+const ViewContext = createContext<VoiceView>({
+  call: null,
+  offeredRoomId: null,
+  notice: null,
+  choice: { input: null, output: null },
+  devices: [],
+  inputProblem: null,
+});
 
 function noticeFor(end: CallEnd): VoiceNotice | null {
   if (end.reason === 'problem') return { kind: 'problem', problem: end.problem };
@@ -55,6 +73,18 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState<VoiceNotice | null>(null);
   const muted = useRef(false);
   muted.current = call?.muted ?? false;
+  const [choice, setChoice] = useState<DeviceChoice>(loadChoice);
+  const chosen = useRef(choice);
+  chosen.current = choice;
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  const [inputProblem, setInputProblem] = useState<VoiceProblem | null>(null);
+
+  const choose = useCallback((patch: Partial<DeviceChoice>) => {
+    const next = { ...chosen.current, ...patch };
+    chosen.current = next;
+    setChoice(next);
+    saveChoice(next);
+  }, []);
 
   const actions = useMemo<VoiceActions>(
     () => ({
@@ -62,9 +92,11 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
         if (!socket) return;
         current.current?.leave();
         setNotice(null);
+        setInputProblem(null);
         const started: VoiceCall = new VoiceCall(
           socket,
           roomId,
+          chosen.current.input,
           (state) => {
             if (current.current === started) setCall(state);
           },
@@ -87,10 +119,44 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
       dismissNotice() {
         setNotice(null);
       },
+      setInput(deviceId) {
+        choose({ input: deviceId });
+        setInputProblem(null);
+        const call = current.current;
+        void call?.setInput(deviceId).then((problem) => {
+          if (current.current === call) setInputProblem(problem);
+        });
+      },
+      setOutput(deviceId) {
+        choose({ output: deviceId });
+      },
       offer: setOfferedRoomId,
     }),
-    [socket],
+    [socket, choose],
   );
+
+  // The devices are listed once the call has the microphone, which is when the browser names
+  // them, and again whenever one is plugged in or out.
+  const inCall = call?.status === 'joined';
+  useEffect(() => {
+    const media = typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
+    if (!inCall || !media?.enumerateDevices) return;
+    let live = true;
+    const refresh = () => {
+      media
+        .enumerateDevices()
+        .then((list) => {
+          if (live) setDevices(list);
+        })
+        .catch(() => undefined);
+    };
+    refresh();
+    media.addEventListener('devicechange', refresh);
+    return () => {
+      live = false;
+      media.removeEventListener('devicechange', refresh);
+    };
+  }, [inCall]);
 
   // Signing out, or the connection being replaced, ends the call with it.
   useEffect(
@@ -101,7 +167,10 @@ export function VoiceProvider({ children }: { children: ReactNode }) {
     [socket],
   );
 
-  const view = useMemo(() => ({ call, offeredRoomId, notice }), [call, offeredRoomId, notice]);
+  const view = useMemo(
+    () => ({ call, offeredRoomId, notice, choice, devices, inputProblem }),
+    [call, offeredRoomId, notice, choice, devices, inputProblem],
+  );
   return (
     <ActionsContext.Provider value={actions}>
       <ViewContext.Provider value={view}>{children}</ViewContext.Provider>

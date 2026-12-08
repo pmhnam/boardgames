@@ -127,3 +127,32 @@
 .voice-mute.on .voice-icon-slash {
   stroke: #fff;
 }
+
+.voice-devices-toggle[aria-expanded='true'] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border-color: var(--accent);
+}
+
+/* Opens as a line of its own under the bar, so the people in the call stay where they were. */
+.voice-devices-panel {
+  flex: 1 0 100%;
+}
+
+.voice-devices {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 22rem);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: start;
+}
+
+.voice-devices select {
+  min-width: 0;
+  font-size: inherit;
+}
+
+.voice-devices .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}

@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useAuthStore } from '../../features/auth/auth.store';
 import { errorText } from '../i18n/errors';
 import { useT, type Translate } from '../i18n/useT';
 import type { MessageKey } from '../i18n/vi';
+import { availableChoice, deviceOptions, outputSelectable } from './devices';
 import { voiceSupported, type CallPeer, type VoiceProblem } from './VoiceCall';
 import { useVoiceActions, useVoiceView, type VoiceNotice } from './VoiceProvider';
 import './voice.css';
@@ -30,8 +31,17 @@ function MicIcon({ off = false }: { off?: boolean }) {
   );
 }
 
+function HeadsetIcon() {
+  return (
+    <svg className="voice-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 15v-3a8 8 0 0 1 16 0v3" />
+      <path d="M4 15a2 2 0 0 1 2-2h1v6H6a2 2 0 0 1-2-2zM20 15a2 2 0 0 0-2-2h-1v6h1a2 2 0 0 0 2-2z" />
+    </svg>
+  );
+}
+
 /** Plays one person's voice. It has to be an element on the page for the browser to play it. */
-function PeerAudio({ stream }: { stream: MediaStream }) {
+function PeerAudio({ stream, sinkId }: { stream: MediaStream; sinkId: string | null }) {
   const ref = useRef<HTMLAudioElement>(null);
   useEffect(() => {
     const element = ref.current;
@@ -42,6 +52,12 @@ function PeerAudio({ stream }: { stream: MediaStream }) {
       element.srcObject = null;
     };
   }, [stream]);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !outputSelectable()) return;
+    // An empty id is the system's speakers. Refused, the sound stays where it was.
+    void element.setSinkId(sinkId ?? '').catch(() => undefined);
+  }, [sinkId]);
   return <audio ref={ref} autoPlay />;
 }
 
@@ -90,6 +106,59 @@ function Person({
   );
 }
 
+/** Where the viewer's voice comes from and where the call's sound goes. */
+function DevicePicker() {
+  const t = useT();
+  const id = useId();
+  const { choice, devices, inputProblem } = useVoiceView();
+  const { setInput, setOutput } = useVoiceActions();
+  const inputs = deviceOptions(devices, 'audioinput', (n) => t('voice.unnamedMic', { n }));
+  const outputs = deviceOptions(devices, 'audiooutput', (n) => t('voice.unnamedSpeaker', { n }));
+  const canChooseOutput = outputSelectable();
+
+  return (
+    <div className="voice-devices">
+      <label htmlFor={`${id}-input`}>{t('voice.microphone')}</label>
+      <select
+        id={`${id}-input`}
+        value={availableChoice(inputs, choice.input) ?? ''}
+        onChange={(event) => setInput(event.target.value || null)}
+      >
+        <option value="">{t('voice.systemDevice')}</option>
+        {inputs.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      <label htmlFor={`${id}-output`}>{t('voice.speaker')}</label>
+      {canChooseOutput ? (
+        <select
+          id={`${id}-output`}
+          value={availableChoice(outputs, choice.output) ?? ''}
+          onChange={(event) => setOutput(event.target.value || null)}
+        >
+          <option value="">{t('voice.systemDevice')}</option>
+          {outputs.map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <span id={`${id}-output`} className="muted">
+          {t('voice.outputUnsupported')}
+        </span>
+      )}
+      {inputProblem && (
+        <p className="error" role="alert">
+          {t(PROBLEM_TEXT[inputProblem])}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** In the header, on a page whose room has a call the viewer is not in. */
 export function VoiceJoinButton() {
   const t = useT();
@@ -110,9 +179,13 @@ export function VoiceJoinButton() {
  */
 export function VoiceBar() {
   const t = useT();
-  const { call, notice } = useVoiceView();
+  const { call, notice, choice, devices } = useVoiceView();
   const { leave, toggleMute, dismissNotice } = useVoiceActions();
   const myName = useAuthStore((state) => state.session?.user.displayName) ?? '';
+  const [picking, setPicking] = useState(false);
+  const pickerId = useId();
+  const outputs = deviceOptions(devices, 'audiooutput', String);
+  const sinkId = availableChoice(outputs, choice.output);
 
   if (!call) {
     if (!notice) return null;
@@ -148,9 +221,21 @@ export function VoiceBar() {
         </ul>
       )}
       {call.peers.map(
-        (peer) => peer.stream && <PeerAudio key={peer.peerId} stream={peer.stream} />,
+        (peer) =>
+          peer.stream && <PeerAudio key={peer.peerId} stream={peer.stream} sinkId={sinkId} />,
       )}
       <div className="voice-controls">
+        <button
+          type="button"
+          className="secondary voice-devices-toggle"
+          aria-expanded={picking}
+          aria-controls={pickerId}
+          disabled={call.status !== 'joined'}
+          onClick={() => setPicking((open) => !open)}
+        >
+          <HeadsetIcon />
+          <span>{t('voice.devices')}</span>
+        </button>
         <button
           type="button"
           className={call.muted ? 'voice-mute on' : 'secondary voice-mute'}
@@ -164,6 +249,11 @@ export function VoiceBar() {
           {t('voice.leave')}
         </button>
       </div>
+      {picking && call.status === 'joined' && (
+        <div id={pickerId} className="voice-devices-panel">
+          <DevicePicker />
+        </div>
+      )}
     </section>
   );
 }
