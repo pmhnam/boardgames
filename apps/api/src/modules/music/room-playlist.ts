@@ -1,0 +1,115 @@
+import type { MusicState, MusicTrack } from '@bgp/shared-types';
+
+/** What `add` refuses: the list already holds as much as anyone will get through. */
+export const QUEUE_FULL = 'queue-full' as const;
+
+/**
+ * What one room is listening to: a current track, what comes after it, and where playback is
+ * up to. Where it is up to is kept as a position at a moment, so it needs no timer: anyone
+ * asking later is told how far it has gone since. Every method takes the time from its caller.
+ */
+export class RoomPlaylist {
+  private current: MusicTrack | null = null;
+  private readonly queue: MusicTrack[] = [];
+  private playing = false;
+  /** Seconds into `current` at `anchorMs`. */
+  private positionSec = 0;
+  private anchorMs = 0;
+  private revision = 0;
+
+  constructor(private readonly maxQueue: number) {}
+
+  /** Plays the track at once when nothing is playing, and otherwise puts it last in line. */
+  add(track: MusicTrack, nowMs: number): typeof QUEUE_FULL | void {
+    if (this.current === null) {
+      this.start(track, nowMs);
+    } else {
+      if (this.queue.length >= this.maxQueue) return QUEUE_FULL;
+      this.queue.push(track);
+    }
+    this.revision++;
+  }
+
+  play(nowMs: number): void {
+    if (this.current === null || this.playing) return;
+    this.anchorMs = nowMs;
+    this.playing = true;
+    this.revision++;
+  }
+
+  pause(nowMs: number): void {
+    if (this.current === null || !this.playing) return;
+    this.positionSec = this.positionAt(nowMs);
+    this.anchorMs = nowMs;
+    this.playing = false;
+    this.revision++;
+  }
+
+  seek(positionSec: number, nowMs: number): void {
+    if (this.current === null) return;
+    this.positionSec = Math.max(0, positionSec);
+    this.anchorMs = nowMs;
+    this.revision++;
+  }
+
+  /** Moves on to the next track, or to silence when there is none. */
+  skip(nowMs: number): void {
+    if (this.current === null) return;
+    const next = this.queue.shift();
+    if (next) this.start(next, nowMs);
+    else this.stop();
+    this.revision++;
+  }
+
+  /**
+   * Every browser playing along says so when its player reaches the end. Only the first, the one
+   * naming the track still current, moves the list on; the rest are late and change nothing.
+   */
+  ended(trackId: string, nowMs: number): boolean {
+    if (this.current?.id !== trackId) return false;
+    this.skip(nowMs);
+    return true;
+  }
+
+  /** Takes a track out of the queue, or skips it when it is the one playing. */
+  remove(trackId: string, nowMs: number): void {
+    if (this.current?.id === trackId) return this.skip(nowMs);
+    const index = this.queue.findIndex((track) => track.id === trackId);
+    if (index === -1) return;
+    this.queue.splice(index, 1);
+    this.revision++;
+  }
+
+  get isEmpty(): boolean {
+    return this.current === null;
+  }
+
+  view(roomId: string, nowMs: number): MusicState {
+    return {
+      roomId,
+      current: this.current,
+      queue: [...this.queue],
+      playing: this.playing,
+      positionSec: this.current === null ? 0 : this.positionAt(nowMs),
+      revision: this.revision,
+    };
+  }
+
+  private positionAt(nowMs: number): number {
+    if (!this.playing) return this.positionSec;
+    return this.positionSec + Math.max(0, nowMs - this.anchorMs) / 1000;
+  }
+
+  private start(track: MusicTrack, nowMs: number): void {
+    this.current = track;
+    this.positionSec = 0;
+    this.anchorMs = nowMs;
+    this.playing = true;
+  }
+
+  private stop(): void {
+    this.current = null;
+    this.positionSec = 0;
+    this.playing = false;
+  }
+}

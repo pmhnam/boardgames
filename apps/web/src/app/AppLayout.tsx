@@ -10,6 +10,8 @@ import { LanguageSwitcher } from '../shared/i18n/LanguageSwitcher';
 import { useT } from '../shared/i18n/useT';
 import { VoiceBar, VoiceJoinButton } from '../shared/voice/VoiceBar';
 import { VoiceProvider } from '../shared/voice/VoiceProvider';
+import { MusicBar, MusicOpenButton } from '../shared/music/MusicBar';
+import { MusicProvider } from '../shared/music/MusicProvider';
 import { useConnectionLost } from '../shared/websocket/SocketProvider';
 
 export function AppLayout() {
@@ -30,40 +32,44 @@ export function AppLayout() {
   return (
     <HeaderControlsTarget.Provider value={controlsTarget}>
       <VoiceProvider>
-        <div className="app">
-          <header className="app-header">
-            <Link to="/" className="brand">
-              <BrandMark />
-              <span className="brand-name">{t('app.name')}</span>
-            </Link>
-            <div className="app-header-tools">
-              <div className="app-game-controls" ref={setControlsTarget} />
-              {session ? (
-                <>
-                  <VoiceJoinButton />
-                  <nav className="app-header-links" aria-label={t('nav.label')}>
-                    {links}
-                  </nav>
-                  <ConnectionIndicator />
-                  <AccountMenu
-                    userId={session.user.id}
-                    name={session.user.displayName}
-                    links={links}
-                    onSignOut={signOut}
-                  />
-                </>
-              ) : (
-                <LanguageSwitcher />
-              )}
-            </div>
-          </header>
-          {/* No live role: the indicator in the header has already announced it. */}
-          {connectionLost && <p className="connection-bar">{t('connection.lost')}</p>}
-          <VoiceBar />
-          <main>
-            <Outlet />
-          </main>
-        </div>
+        <MusicProvider>
+          <div className="app">
+            <header className="app-header">
+              <Link to="/" className="brand">
+                <BrandMark />
+                <span className="brand-name">{t('app.name')}</span>
+              </Link>
+              <div className="app-header-tools">
+                <div className="app-game-controls" ref={setControlsTarget} />
+                {session ? (
+                  <>
+                    <VoiceJoinButton />
+                    <MusicOpenButton />
+                    <nav className="app-header-links" aria-label={t('nav.label')}>
+                      {links}
+                    </nav>
+                    <ConnectionIndicator />
+                    <AccountMenu
+                      userId={session.user.id}
+                      name={session.user.displayName}
+                      links={links}
+                      onSignOut={signOut}
+                    />
+                  </>
+                ) : (
+                  <LanguageSwitcher />
+                )}
+              </div>
+            </header>
+            {/* No live role: the indicator in the header has already announced it. */}
+            {connectionLost && <p className="connection-bar">{t('connection.lost')}</p>}
+            <VoiceBar />
+            <MusicBar />
+            <main>
+              <Outlet />
+            </main>
+          </div>
+        </MusicProvider>
       </VoiceProvider>
     </HeaderControlsTarget.Provider>
   );

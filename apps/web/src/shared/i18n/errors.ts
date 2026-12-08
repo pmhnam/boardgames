@@ -31,6 +31,9 @@ const MESSAGE_FOR_CODE: Partial<Record<ErrorCode, MessageKey>> = {
   [ErrorCodes.ReplayUnavailable]: 'error.replayUnavailable',
   [ErrorCodes.VoiceFull]: 'error.voiceFull',
   [ErrorCodes.NotInVoice]: 'error.notInVoice',
+  [ErrorCodes.MusicInvalidLink]: 'error.musicInvalidLink',
+  [ErrorCodes.MusicVideoUnavailable]: 'error.musicVideoUnavailable',
+  [ErrorCodes.MusicQueueFull]: 'error.musicQueueFull',
   [ErrorCodes.InvalidAction]: 'error.invalidAction',
   [ErrorCodes.NotYourTurn]: 'error.notYourTurn',
   [ErrorCodes.GameVersionConflict]: 'error.gameVersionConflict',
@@ -40,6 +43,7 @@ const MESSAGE_FOR_CODE: Partial<Record<ErrorCode, MessageKey>> = {
   [ErrorCodes.NotEnoughPlayers]: 'error.notEnoughPlayers',
   [ErrorCodes.NotRoomHost]: 'error.notRoomHost',
   [ErrorCodes.BotsNotSupported]: 'error.botsNotSupported',
+  [ErrorCodes.GameHidden]: 'error.gameHidden',
 };
 
 /** Codes whose server message says which thing was wrong: it is shown after ours. */

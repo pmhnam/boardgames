@@ -43,8 +43,10 @@ export function ChangeGameDialog({ room, games, onChanged, onClose }: Props) {
   // Through close(), not by unmounting, so the browser hands focus back to what opened it.
   const close = () => dialogRef.current?.close();
 
+  // A hidden game cannot be switched to, but the room's own game stays listed as the current one.
+  const listed = games.filter((game) => !game.hidden || game.gameType === room.gameType);
   const blockers = new Map<string, GameSwitchBlocker | null>(
-    games.map((game) => [game.gameType, gameSwitchBlocker(room, game)]),
+    listed.map((game) => [game.gameType, gameSwitchBlocker(room, game)]),
   );
   const pickedGame = games.find((game) => game.gameType === picked);
   const pickedBlocker = blockers.get(picked) ?? null;
@@ -87,7 +89,7 @@ export function ChangeGameDialog({ room, games, onChanged, onClose }: Props) {
 
         <fieldset className="change-game-list">
           <legend className="sr-only">{t('roomPage.changeGame')}</legend>
-          {games.map((game) => {
+          {listed.map((game) => {
             const blocker = blockers.get(game.gameType) ?? null;
             const current = game.gameType === room.gameType;
             return (

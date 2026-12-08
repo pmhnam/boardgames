@@ -15,6 +15,7 @@ export const ErrorCodes = {
   UnknownGameType: 'UNKNOWN_GAME_TYPE',
   InvalidGameConfig: 'INVALID_GAME_CONFIG',
   GameConfigConflict: 'GAME_CONFIG_CONFLICT',
+  GameHidden: 'GAME_HIDDEN',
 
   RoomNotFound: 'ROOM_NOT_FOUND',
   RoomFull: 'ROOM_FULL',
@@ -40,6 +41,10 @@ export const ErrorCodes = {
 
   VoiceFull: 'VOICE_FULL',
   NotInVoice: 'NOT_IN_VOICE',
+
+  MusicInvalidLink: 'MUSIC_INVALID_LINK',
+  MusicVideoUnavailable: 'MUSIC_VIDEO_UNAVAILABLE',
+  MusicQueueFull: 'MUSIC_QUEUE_FULL',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

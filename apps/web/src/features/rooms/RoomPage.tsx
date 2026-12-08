@@ -32,6 +32,7 @@ import {
 import { errorText } from '../../shared/i18n/errors';
 import { useLocale, useT } from '../../shared/i18n/useT';
 import { useDocumentTitle } from '../../shared/useDocumentTitle';
+import { useMusicRoom } from '../../shared/music/MusicProvider';
 import { useVoiceRoom } from '../../shared/voice/VoiceProvider';
 import { useSocket } from '../../shared/websocket/SocketProvider';
 import { useAuthStore } from '../auth/auth.store';
@@ -195,6 +196,7 @@ export function RoomPage() {
 
   // The room's call can be joined from here by anyone seated in it.
   useVoiceRoom(room.data?.members.some((member) => member.userId === userId) ? roomId : null);
+  useMusicRoom(room.data?.members.some((member) => member.userId === userId) ? roomId : null);
 
   const gameUi = room.data ? getGameUi(room.data.gameType) : undefined;
   // The table is fetched while everyone is still sitting down, so the match opens at once.

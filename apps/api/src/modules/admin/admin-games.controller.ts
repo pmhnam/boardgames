@@ -6,6 +6,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -26,11 +27,13 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { AdminRoleGuard } from '../auth/admin-role.guard.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { GameConfigService } from '../games/game-config.service.js';
+import { GameVisibilityService } from '../games/game-visibility.service.js';
 import { MatchesService } from '../matches/matches.service.js';
 import {
   pageQuerySchema,
   publishConfigSchema,
   restoreConfigSchema,
+  setGameHiddenSchema,
   validateConfigSchema,
   type PageQuery,
 } from './admin.schemas.js';
@@ -41,11 +44,26 @@ export class AdminGamesController {
   constructor(
     private readonly configs: GameConfigService,
     private readonly matches: MatchesService,
+    private readonly visibility: GameVisibilityService,
   ) {}
 
   @Get()
-  list(): Promise<AdminGameDto[]> {
-    return this.configs.listForAdmin();
+  async list(): Promise<AdminGameDto[]> {
+    return this.configs.listForAdmin(await this.visibility.listHidden());
+  }
+
+  /** Shows or hides a game for players. What is already being played is left alone. */
+  @Put(':gameType/hidden')
+  async setHidden(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('gameType') gameType: string,
+    @Body(new ZodValidationPipe(setGameHiddenSchema)) body: z.infer<typeof setGameHiddenSchema>,
+  ): Promise<AdminGameDto> {
+    await this.visibility.setHidden(gameType, body.hidden, user.userId);
+    const games = await this.list();
+    const game = games.find((entry) => entry.gameType === gameType);
+    if (!game) throw new Error(`${gameType} has no config`);
+    return game;
   }
 
   @Get(':gameType/configs')

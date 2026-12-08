@@ -20,6 +20,11 @@ export interface GameDefinitionDto {
   supportsBots: boolean;
   supportsSpectators: boolean;
   engineVersion: number;
+  /**
+   * An administrator has taken the game off the list: no new room can be opened for it or
+   * switched to it. Rooms and matches that already exist carry on.
+   */
+  hidden: boolean;
 }
 
 /** One immutable version of a game's configuration. The newest version is the one in force. */
@@ -36,6 +41,10 @@ export interface GameConfigDto<TConfig = unknown> {
 export interface AdminGameDto extends GameDefinitionDto {
   currentVersion: number;
   currentPublishedAt: string;
+}
+
+export interface SetGameHiddenRequest {
+  hidden: boolean;
 }
 
 export interface ConfigAuthorDto {

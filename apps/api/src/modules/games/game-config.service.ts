@@ -59,7 +59,10 @@ function toAdminDto(record: GameConfigWithAuthor, engine: AnyGameEngine): AdminG
   };
 }
 
-export function toGameDefinitionDto({ definition, engine }: GameModule): GameDefinitionDto {
+export function toGameDefinitionDto(
+  { definition, engine }: GameModule,
+  hidden: boolean,
+): GameDefinitionDto {
   return {
     gameType: definition.gameType,
     displayName: definition.displayName,
@@ -68,6 +71,7 @@ export function toGameDefinitionDto({ definition, engine }: GameModule): GameDef
     supportsBots: definition.supportsBots,
     supportsSpectators: definition.supportsSpectators,
     engineVersion: engine.engineVersion,
+    hidden,
   };
 }
 
@@ -156,13 +160,13 @@ export class GameConfigService implements OnApplicationBootstrap {
   }
 
   /** Every registered game with the config version new matches are set up from. */
-  async listForAdmin(): Promise<AdminGameDto[]> {
+  async listForAdmin(hidden: ReadonlySet<string>): Promise<AdminGameDto[]> {
     const latest = new Map((await this.configs.listLatest()).map((row) => [row.gameType, row]));
     return this.registry.list().flatMap((game) => {
       const current = latest.get(game.definition.gameType);
       if (!current) return [];
       return {
-        ...toGameDefinitionDto(game),
+        ...toGameDefinitionDto(game, hidden.has(game.definition.gameType)),
         currentVersion: current.version,
         currentPublishedAt: current.createdAt.toISOString(),
       };

@@ -16,6 +16,7 @@ import {
   type GameConfigDto,
   type GameActionAccepted,
   type GameConfigSummaryDto,
+  type GameDefinitionDto,
   type GameFinishedMessage,
   type GameStateMessage,
   type MatchHistoryDto,
@@ -331,6 +332,92 @@ describe('admin area', () => {
       expect((await asAdmin('GET', '/games/chess/configs')).code).toBe(ErrorCodes.UnknownGameType);
     });
   });
+  describe('game visibility', () => {
+    const HIDDEN = 'caro';
+
+    const listed = async () =>
+      (await harness.request<GameDefinitionDto[]>('GET', '/games')).body.find(
+        (game) => game.gameType === HIDDEN,
+      );
+    const createRoom = (gameType: string) =>
+      harness.request<RoomDto>('POST', '/rooms', player.accessToken, {
+        gameType,
+        visibility: 'private',
+      });
+
+    it('is closed to players and to anonymous callers', async () => {
+      const path = `/admin/games/${HIDDEN}/hidden`;
+      const body = { hidden: true };
+      expect((await harness.request('PUT', path, player.accessToken, body)).code).toBe(
+        ErrorCodes.Forbidden,
+      );
+      expect((await harness.request('PUT', path, undefined, body)).code).toBe(
+        ErrorCodes.Unauthorized,
+      );
+      expect((await listed())?.hidden).toBe(false);
+    });
+
+    it('stops new rooms for a hidden game and leaves existing ones alone, until it is shown again', async () => {
+      const before = await createRoom(HIDDEN);
+      expect(before.status).toBe(201);
+      const other = await createRoom(GAME);
+
+      const hidden = await asAdmin<AdminGameDto>('PUT', `/games/${HIDDEN}/hidden`, {
+        hidden: true,
+      });
+      expect(hidden.status).toBe(200);
+      expect(hidden.body).toMatchObject({ gameType: HIDDEN, hidden: true, currentVersion: 1 });
+      // Still listed, so rooms and history made with it keep its name, but flagged.
+      expect((await listed())?.hidden).toBe(true);
+      expect(
+        (await asAdmin<AdminGameDto[]>('GET', '/games')).body.find((g) => g.gameType === HIDDEN)
+          ?.hidden,
+      ).toBe(true);
+
+      const refused = await createRoom(HIDDEN);
+      expect(refused.status).toBe(409);
+      expect(refused.code).toBe(ErrorCodes.GameHidden);
+      const switched = await harness.request<RoomDto>(
+        'PUT',
+        `/rooms/${other.body.id}/game`,
+        player.accessToken,
+        { gameType: HIDDEN },
+      );
+      expect(switched.code).toBe(ErrorCodes.GameHidden);
+
+      // The room opened before it was hidden is still there, and can move to another game.
+      const existing = await harness.request<RoomDto>(
+        'GET',
+        `/rooms/${before.body.id}`,
+        player.accessToken,
+      );
+      expect(existing.body).toMatchObject({ gameType: HIDDEN, status: 'open' });
+      const moved = await harness.request<RoomDto>(
+        'PUT',
+        `/rooms/${before.body.id}/game`,
+        player.accessToken,
+        { gameType: GAME },
+      );
+      expect(moved.body.gameType).toBe(GAME);
+
+      const shown = await asAdmin<AdminGameDto>('PUT', `/games/${HIDDEN}/hidden`, {
+        hidden: false,
+      });
+      expect(shown.body.hidden).toBe(false);
+      expect((await listed())?.hidden).toBe(false);
+      expect((await createRoom(HIDDEN)).status).toBe(201);
+    });
+
+    it('refuses a game that does not exist and a body that is not a yes or no', async () => {
+      expect((await asAdmin('PUT', '/games/chess/hidden', { hidden: true })).code).toBe(
+        ErrorCodes.UnknownGameType,
+      );
+      expect((await asAdmin('PUT', `/games/${HIDDEN}/hidden`, { hidden: 'yes' })).code).toBe(
+        ErrorCodes.ValidationFailed,
+      );
+    });
+  });
+
   describe('matches', () => {
     let host: Seat;
     let guest: Seat;
