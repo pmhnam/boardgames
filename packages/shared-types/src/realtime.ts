@@ -12,6 +12,9 @@ export const ClientEvents = {
   VoiceLeave: 'voice.leave',
   VoiceSignal: 'voice.signal',
   VoiceMute: 'voice.mute',
+  MusicSync: 'music.sync',
+  MusicLeave: 'music.leave',
+  MusicControl: 'music.control',
 } as const;
 
 export const ServerEvents = {
@@ -26,6 +29,9 @@ export const ServerEvents = {
   VoicePeerLeft: 'voice.peer-left',
   VoicePeerMuted: 'voice.peer-muted',
   VoiceSignal: 'voice.signal',
+  MusicState: 'music.state',
+  /** This connection no longer hears the room's music: its owner left the room or was removed. */
+  MusicClosed: 'music.closed',
 } as const;
 
 /** Every client->server event is acknowledged with this envelope. */
@@ -168,4 +174,51 @@ export interface VoicePeerMessage {
 export interface VoicePeerLeftMessage {
   roomId: string;
   peerId: string;
+}
+
+// Music. A room's members listen to YouTube together: the server keeps what is playing and
+// where it is up to; each browser plays it through YouTube's own player and keeps up.
+
+export interface MusicTrack {
+  /** Names this place in the list, so the same video can be in it twice. */
+  id: string;
+  videoId: string;
+  /** From YouTube when it could be asked; null when it could not. */
+  title: string | null;
+  addedBy: string;
+}
+
+export interface MusicState {
+  roomId: string;
+  current: MusicTrack | null;
+  /** What plays after the current track, in order. */
+  queue: MusicTrack[];
+  playing: boolean;
+  /** Seconds into the current track at the moment this was sent. */
+  positionSec: number;
+  /** Goes up by one with every change, so a client can drop an older state that arrives late. */
+  revision: number;
+}
+
+export type MusicCommand =
+  | { type: 'add'; url: string }
+  | { type: 'play' }
+  | { type: 'pause' }
+  | { type: 'seek'; positionSec: number }
+  | { type: 'skip' }
+  | { type: 'remove'; trackId: string }
+  /** A browser's player came to the end of this track. Only the first to say so counts. */
+  | { type: 'ended'; trackId: string };
+
+export interface MusicSyncRequest {
+  roomId: string;
+}
+
+export interface MusicControlRequest {
+  roomId: string;
+  command: MusicCommand;
+}
+
+export interface MusicClosedMessage {
+  roomId: string;
 }

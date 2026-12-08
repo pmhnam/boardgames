@@ -41,6 +41,10 @@ export const ErrorCodes = {
 
   VoiceFull: 'VOICE_FULL',
   NotInVoice: 'NOT_IN_VOICE',
+
+  MusicInvalidLink: 'MUSIC_INVALID_LINK',
+  MusicVideoUnavailable: 'MUSIC_VIDEO_UNAVAILABLE',
+  MusicQueueFull: 'MUSIC_QUEUE_FULL',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

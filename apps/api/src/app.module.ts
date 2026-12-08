@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { BotsModule } from './modules/bots/bots.module.js';
 import { GamesModule } from './modules/games/games.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { MusicModule } from './modules/music/music.module.js';
 import { MatchesModule } from './modules/matches/matches.module.js';
 import { RealtimeModule } from './modules/realtime/realtime.module.js';
 import { RoomsModule } from './modules/rooms/rooms.module.js';
@@ -26,6 +27,7 @@ import { VoiceModule } from './modules/voice/voice.module.js';
     MatchesModule,
     RealtimeModule,
     VoiceModule,
+    MusicModule,
     BotsModule,
     AdminModule,
   ],

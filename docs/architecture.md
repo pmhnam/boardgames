@@ -164,6 +164,9 @@ One Socket.IO connection per signed-in user, authenticated in the handshake.
 | `voice.leave`   | `voice.peer-left`              |
 | `voice.mute`    | `voice.peer-muted`             |
 | `voice.signal`  | `voice.signal`                 |
+| `music.sync`    | `music.state`, `music.closed`  |
+| `music.leave`   |                                |
+| `music.control` | `music.state`                  |
 
 `lobby.changed` carries nothing: it tells a lobby to fetch its own room list again, at most once
 every two seconds. A `game.state` is built only for seats and galleries someone has open. Frames
@@ -201,6 +204,27 @@ have. Browsers find a way to each other through the servers in `VOICE_ICE_SERVER
 list in the shape of WebRTC's `iceServers`. Left out, calls use public STUN servers, which is
 enough between most home networks and not enough behind a strict one: for that, list a TURN
 server there.
+
+### Music
+
+A room's members can listen to YouTube together, from the room or from its match, like its
+call. `modules/music` keeps, in memory, each room's current track, its queue (50 at most) and
+where playback is up to, as a position at a moment, so it needs no timer. Every `music.state`
+says how far in the track is at the moment it is sent, and each browser counts on from when it
+arrived. Clock differences between machines never come into it.
+
+Any member may add, play, pause, seek, skip or remove. A link is read by `parseYoutubeVideoId`
+(`@bgp/shared-types`) and checked against YouTube's oEmbed endpoint, which also gives the title.
+A video that is not there or may not be embedded is refused (`MUSIC_VIDEO_UNAVAILABLE`). If
+YouTube cannot be reached, the video is let in without a title.
+
+The sound never reaches the server. A browser that chooses to listen plays the track in
+YouTube's own player, small and without its controls. Once a second it compares that player with
+the room (`shared/music/music-sync.ts`) and moves it back when it is more than two seconds out.
+A live stream is never moved, because everyone watching it is at its live edge. When a player
+reaches the end of a track it says so (`ended`, naming the track). The first to say so moves the
+room on, and the rest change nothing. A video that turns out to be unplayable is reported the
+same way, so the room skips it.
 
 ## Admin area
 
