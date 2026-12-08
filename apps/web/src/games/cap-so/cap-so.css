@@ -145,9 +145,7 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition:
-    background 120ms var(--ease-out),
-    transform 120ms var(--ease-out);
+  transition: background 120ms var(--ease-out);
 }
 
 .cap-cell:disabled {
@@ -163,7 +161,7 @@
   z-index: 1;
   background: var(--accent);
   color: var(--accent-text);
-  transform: scale(1.08);
+  /* No scale-up: the board's frame scrolls, so a cell growing past its edge brings up scrollbars. */
   box-shadow: var(--shadow-md);
 }
 
