@@ -189,8 +189,8 @@ table shares (the host sets it). Most pairs wins. Bots: **Dễ** notices about h
 
 **Caro** (2 players) is five in a row on a 15×15 board, the way it is played on squared paper
 in Vietnam. Rows longer than five win too. The host picks whether a row whose two ends are both
-held by the opponent wins; the board's edge never counts as a block. Board size and row length
-are config. Bots: **Dễ** plays next to any stone, **Thường** takes or blocks a win and otherwise
+held by the opponent wins; the board's edge never counts as a block. Either player may resign at
+any point, on either turn, and the other wins. Board size and row length are config. Bots: **Dễ** plays next to any stone, **Thường** takes or blocks a win and otherwise
 lengthens its line, **Khó** weighs open and half-open threats on both sides.
 
 **Ô Ăn Quan** (2 players) is the Vietnamese sowing game: ten squares of five dân each, and a quan

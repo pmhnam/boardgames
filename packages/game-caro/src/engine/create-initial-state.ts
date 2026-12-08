@@ -36,5 +36,6 @@ export function createInitialState(
     lastMove: null,
     winnerPlayerIds: [],
     winningLine: null,
+    resignedPlayerId: null,
   };
 }

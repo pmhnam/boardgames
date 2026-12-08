@@ -188,7 +188,61 @@ describe('draw', () => {
   });
 });
 
+describe('resigning', () => {
+  const resign: CaroAction = { type: 'RESIGN' };
+  const midGame = stateFromBoard(boardWithRow('12'), { turn: { number: 3, activePlayerId: P1 } });
+
+  it('ends the match with the other player as winner', () => {
+    const next = engine.applyAction(midGame, resign, context(P1));
+    expect(next.phase).toBe('FINISHED');
+    expect(next.winnerPlayerIds).toEqual([P2]);
+    expect(next.resignedPlayerId).toBe(P1);
+    expect(next.winningLine).toBeNull();
+    expect(next.cells).toEqual(midGame.cells);
+    expect(engine.getGameStatus(next)).toBe('finished');
+    expect(engine.getCurrentPlayerIds(next)).toEqual([]);
+    expect(engine.getResult(next)?.winnerPlayerIds).toEqual([P2]);
+  });
+
+  it('is allowed out of turn', () => {
+    const next = engine.applyAction(midGame, resign, context(P2));
+    expect(next.winnerPlayerIds).toEqual([P1]);
+    expect(next.resignedPlayerId).toBe(P2);
+  });
+
+  it('is refused once the match is over', () => {
+    const over = engine.applyAction(midGame, resign, context(P1));
+    const result = engine.validateAction(over, resign, context(P2));
+    expect(result).toMatchObject({ valid: false, code: CaroRuleCodes.GameNotPlaying });
+  });
+
+  it('is refused to someone not seated', () => {
+    const result = engine.validateAction(midGame, resign, context('p9'));
+    expect(result).toMatchObject({ valid: false, code: CaroRuleCodes.NotYourTurn });
+  });
+
+  it('is offered in the view to both players while the match is on, never to a spectator', () => {
+    const asPlayer = (playerId: string) =>
+      engine.getPublicView(midGame, { type: 'player', playerId }).canResign;
+    expect(asPlayer(P1)).toBe(true);
+    expect(asPlayer(P2)).toBe(true);
+    expect(engine.getPublicView(midGame, { type: 'spectator' }).canResign).toBe(false);
+
+    const over = engine.applyAction(midGame, resign, context(P1));
+    const view = engine.getPublicView(over, { type: 'player', playerId: P2 });
+    expect(view.canResign).toBe(false);
+    expect(view.resignedPlayerId).toBe(P1);
+  });
+});
+
 describe('parseAction', () => {
+  it('reads a resignation and nothing else on it', () => {
+    expect(engine.parseAction({ type: 'RESIGN', winner: 'p1' })).toEqual({
+      ok: true,
+      action: { type: 'RESIGN' },
+    });
+  });
+
   it('copies only known fields', () => {
     expect(
       engine.parseAction({ type: 'PLACE_STONE', position: { row: 1, col: 2, x: 3 }, win: true }),

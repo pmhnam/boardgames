@@ -35,4 +35,6 @@ export interface CaroState {
   winnerPlayerIds: string[];
   /** The stones of the row that won, in order along the line. */
   winningLine: Position[] | null;
+  /** Set when the match ended because this player gave up. */
+  resignedPlayerId: string | null;
 }

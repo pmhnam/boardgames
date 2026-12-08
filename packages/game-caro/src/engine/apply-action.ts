@@ -15,6 +15,14 @@ export function applyAction(
   if (!validation.valid) throw new GameRuleError(validation.code, validation.message);
 
   const playerId = context.actorPlayerId;
+  if (action.type === 'RESIGN') {
+    return {
+      ...state,
+      phase: 'FINISHED',
+      winnerPlayerIds: [getOpponentId(state, playerId)],
+      resignedPlayerId: playerId,
+    };
+  }
   const position = { row: action.position.row, col: action.position.col };
   const cells = [...state.cells];
   cells[toIndex(state.size, position)] = playerId;

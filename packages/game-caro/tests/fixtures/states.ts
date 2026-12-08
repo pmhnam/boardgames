@@ -31,6 +31,7 @@ export function stateFromBoard(
     lastMove: null,
     winnerPlayerIds: [],
     winningLine: null,
+    resignedPlayerId: null,
     ...overrides,
   });
 }

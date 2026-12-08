@@ -1,7 +1,7 @@
 import type { ParseConfigResult, ParseSettingsResult } from '@bgp/game-core';
 
 export const CARO_GAME_TYPE = 'caro';
-export const CARO_ENGINE_VERSION = 1;
+export const CARO_ENGINE_VERSION = 2;
 
 export const PLAYER_COUNT = 2;
 

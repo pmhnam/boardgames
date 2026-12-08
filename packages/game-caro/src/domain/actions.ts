@@ -5,4 +5,9 @@ export interface PlaceStoneAction {
   position: Position;
 }
 
-export type CaroAction = PlaceStoneAction;
+/** Give up the match: the other player wins. Allowed at any point, on either player's turn. */
+export interface ResignAction {
+  type: 'RESIGN';
+}
+
+export type CaroAction = PlaceStoneAction | ResignAction;

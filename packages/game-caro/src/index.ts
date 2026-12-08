@@ -28,6 +28,6 @@ export {
 export type { CaroConfig, CaroSettings } from './domain/config.js';
 export { CaroRuleCodes } from './domain/errors.js';
 export type { Cell, Position } from './domain/board.js';
-export type { CaroAction, PlaceStoneAction } from './domain/actions.js';
+export type { CaroAction, PlaceStoneAction, ResignAction } from './domain/actions.js';
 export type { CaroMove, CaroPhase, CaroState } from './domain/state.js';
 export type { CaroView } from './visibility/public-view.js';

@@ -10,6 +10,7 @@ export function parseAction(raw: unknown): ParseActionResult<CaroAction> {
   if (!isRecord(raw) || typeof raw.type !== 'string') {
     return { ok: false, message: 'Action must be an object with a type.' };
   }
+  if (raw.type === 'RESIGN') return { ok: true, action: { type: 'RESIGN' } };
   if (raw.type !== 'PLACE_STONE') {
     return { ok: false, message: `Unknown action type: ${raw.type}` };
   }

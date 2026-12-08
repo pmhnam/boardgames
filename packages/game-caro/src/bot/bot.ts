@@ -1,5 +1,5 @@
 import type { BotDecisionInput, BotStrategy, SeededRandom } from '@bgp/game-core';
-import type { CaroAction } from '../domain/actions.js';
+import type { PlaceStoneAction } from '../domain/actions.js';
 import { DIRECTIONS, toPosition, type Position } from '../domain/board.js';
 import { getOpponentId } from '../rules/turn.rules.js';
 import { isWinningRun, runThrough } from '../rules/win.rules.js';
@@ -86,7 +86,8 @@ function threatValue(view: CaroView, position: Position, playerId: string): numb
  * - hard: weighs the threats it makes against the ones it takes from the opponent, counting
  *   open ends and the blocked-ends rule.
  */
-export const CaroBot: BotStrategy<CaroView, CaroAction> = {
+/** Places a stone every turn; it never resigns. */
+export const CaroBot: BotStrategy<CaroView, PlaceStoneAction> = {
   chooseAction({ view, playerId, level, random }: BotDecisionInput<CaroView>) {
     if (view.legalPositions.length === 0) throw new Error('Caro bot asked to move with no move');
     const opponentId = getOpponentId(view, playerId);

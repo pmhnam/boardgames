@@ -17,8 +17,12 @@ export interface CaroView {
   lastMove: CaroMove | null;
   winnerPlayerIds: string[];
   winningLine: Position[] | null;
+  /** Set when the match ended because this player gave up. */
+  resignedPlayerId: string | null;
   /** Where the viewer may play right now. Empty unless it is the viewer's turn. */
   legalPositions: Position[];
+  /** Whether the viewer may give up the match now. */
+  canResign: boolean;
 }
 
 /** Caro hides nothing, but the view is still built field by field. */
@@ -43,6 +47,11 @@ export function getPublicView(state: CaroState, viewer: GameViewer): CaroView {
       : null,
     winnerPlayerIds: [...state.winnerPlayerIds],
     winningLine: state.winningLine ? state.winningLine.map((position) => ({ ...position })) : null,
+    resignedPlayerId: state.resignedPlayerId,
     legalPositions: isActiveViewer ? getLegalPositions(state) : [],
+    canResign:
+      viewer.type === 'player' &&
+      state.phase === 'PLAYING' &&
+      state.playerIds.includes(viewer.playerId),
   };
 }

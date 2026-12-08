@@ -1,5 +1,5 @@
 import type { CaroAction, CaroView } from '@bgp/game-caro';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useLocale } from '../../shared/i18n/useT';
 import { PlayerList } from '../../shared/components/PlayerList';
 import { playerName, type GameViewProps } from '../types';
@@ -30,14 +30,25 @@ export function CaroGameView({
   const counts = new Map<string, number>();
   for (const cell of view.cells) if (cell !== null) counts.set(cell, (counts.get(cell) ?? 0) + 1);
 
+  // Resigning takes a second click, so a stray tap does not throw the match away.
+  const [confirming, setConfirming] = useState(false);
+  const canResign = view.canResign && !disabled;
+
   const winner = view.winnerPlayerIds[0];
+  const resigned = view.resignedPlayerId;
   const status =
     view.phase === 'FINISHED'
-      ? winner === undefined
-        ? text.draw
-        : winner === me
-          ? text.youWon
-          : text.won(playerName(players, winner))
+      ? resigned !== null && winner !== undefined
+        ? resigned === me
+          ? text.youResigned(playerName(players, winner))
+          : me === winner
+            ? text.resigned(playerName(players, resigned))
+            : text.resignedWatching(playerName(players, resigned), playerName(players, winner))
+        : winner === undefined
+          ? text.draw
+          : winner === me
+            ? text.youWon
+            : text.won(playerName(players, winner))
       : view.turn.activePlayerId === me
         ? text.yourTurn
         : text.waiting(playerName(players, view.turn.activePlayerId));
@@ -86,6 +97,32 @@ export function CaroGameView({
           })}
         </div>
       </div>
+      {canResign && (
+        <div className="row wrap caro-resign">
+          {confirming ? (
+            <>
+              <span className="muted">{text.resignAsk}</span>
+              <button
+                type="button"
+                className="danger"
+                onClick={() => {
+                  setConfirming(false);
+                  sendAction({ type: 'RESIGN' });
+                }}
+              >
+                {text.resignConfirm}
+              </button>
+              <button type="button" className="secondary" onClick={() => setConfirming(false)}>
+                {text.resignCancel}
+              </button>
+            </>
+          ) : (
+            <button type="button" className="secondary" onClick={() => setConfirming(true)}>
+              {text.resign}
+            </button>
+          )}
+        </div>
+      )}
       <p className="muted hint">{text.rule(view.winLength, view.blockedEndsRule)}</p>
     </div>
   );
