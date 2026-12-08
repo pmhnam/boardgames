@@ -1,9 +1,10 @@
-import type { MatchDto, PlayerAutoplayDto } from '@bgp/shared-types';
+import type { MatchDto, PlayerAutoplayDto, RoomDto, SetReadyRequest } from '@bgp/shared-types';
 import { Suspense, useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { gamesQuery } from '../../games/gamesQuery';
 import { getGameUi } from '../../games/registry';
+import type { RoomLocationState } from '../rooms/room-actions';
 import { playerName } from '../../games/types';
 import { UnsupportedGame } from '../../games/UnsupportedGame';
 import { api } from '../../shared/api/http';
@@ -39,6 +40,23 @@ export function MatchPage() {
     queryFn: () => api<MatchDto>('GET', `/matches/${matchId}`),
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[1] === matchId ? previous : undefined,
+  });
+
+  // Play again: say you are in for the next match, then wait for the others in the room.
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const playAgain = useMutation({
+    mutationFn: (roomId: string) =>
+      api<RoomDto>('POST', `/rooms/${roomId}/ready`, { ready: true } satisfies SetReadyRequest),
+    onSuccess: (room) => {
+      queryClient.setQueryData(['room', room.id], room);
+      navigate(`/rooms/${room.id}`);
+    },
+    // Most likely the room has not reopened yet: go there anyway, and be asked there.
+    onError: (_error, roomId) => {
+      const state: RoomLocationState = { fromMatch: matchId };
+      navigate(`/rooms/${roomId}`, { state });
+    },
   });
 
   // For the game's name. Shared with the lobby, so usually already loaded.
@@ -129,7 +147,25 @@ export function MatchPage() {
                   : t('match.over')}
             </strong>
             <span className="row">
-              <Link to={`/rooms/${match.data.roomId}`}>{t('match.backToRoom')}</Link>
+              {message.viewerPlayerId !== null && (
+                <button
+                  type="button"
+                  disabled={playAgain.isPending}
+                  onClick={() => playAgain.mutate(match.data.roomId)}
+                >
+                  {t('match.playAgain')}
+                </button>
+              )}
+              <Link
+                to={`/rooms/${match.data.roomId}`}
+                state={
+                  message.viewerPlayerId !== null
+                    ? ({ fromMatch: matchId } satisfies RoomLocationState)
+                    : undefined
+                }
+              >
+                {t('match.backToRoom')}
+              </Link>
               <Link to={`/matches/${matchId}/replay`}>{t('history.replay')}</Link>
             </span>
           </div>

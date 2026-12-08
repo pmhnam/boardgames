@@ -1,6 +1,12 @@
 import type { RoomDto, RoomMemberDto } from '@bgp/shared-types';
 import { describe, expect, it } from 'vitest';
-import { emptySeats, gameSwitchBlocker, primaryAction, startBlocker } from './room-actions';
+import {
+  askRematch,
+  emptySeats,
+  gameSwitchBlocker,
+  primaryAction,
+  startBlocker,
+} from './room-actions';
 
 const member = (userId: string, status: RoomMemberDto['status'] = 'ready'): RoomMemberDto => ({
   userId,
@@ -74,6 +80,30 @@ describe('primaryAction', () => {
   it('offers nothing once the room is no longer open', () => {
     expect(primaryAction(room(full, 'in_match'), 'host', null)).toBeNull();
     expect(primaryAction(room(full, 'in_match'), 'chi', null)).toBeNull();
+  });
+});
+
+describe('askRematch', () => {
+  it('asks a seated player who has not said they are in yet', () => {
+    expect(askRematch(room([member('host'), member('an', 'joined')]), 'an')).toBe(true);
+  });
+
+  it('does not ask someone who is already ready', () => {
+    expect(askRematch(room([member('host'), member('an')]), 'an')).toBe(false);
+  });
+
+  it('does not ask someone without a seat', () => {
+    expect(askRematch(room([member('host', 'joined')]), 'chi')).toBe(false);
+    expect(askRematch(room([member('host', 'joined')]), undefined)).toBe(false);
+  });
+
+  it('does not ask while the room is not open', () => {
+    expect(askRematch(room([member('an', 'joined')], 'in_match'), 'an')).toBe(false);
+  });
+
+  it('never asks a computer player', () => {
+    const bot = { ...member('bot', 'joined'), botLevel: 'easy' as const };
+    expect(askRematch(room([bot]), 'bot')).toBe(false);
   });
 });
 

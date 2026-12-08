@@ -309,6 +309,10 @@ export const vi = {
   'roomPage.imReady': 'Tôi sẵn sàng',
   'roomPage.cancelReady': 'Huỷ sẵn sàng',
   'roomPage.start': 'Bắt đầu trận',
+  'roomPage.rematchTitle': 'Chơi thêm ván nữa?',
+  'roomPage.rematchBody': 'Chủ phòng sẽ bắt đầu ván mới khi mọi người đã sẵn sàng.',
+  'roomPage.rematchLater': 'Để sau',
+  'roomPage.readying': 'Đang báo sẵn sàng…',
   'roomPage.needPlayers': 'Cần thêm {count} người để bắt đầu.',
   'roomPage.waitingReady': 'Đang chờ {count} người sẵn sàng.',
   'roomPage.waitingHost': 'Mọi người đã sẵn sàng. Đang chờ chủ phòng bắt đầu.',
@@ -354,6 +358,7 @@ export const vi = {
   'match.loading': 'Đang tải trận…',
   'match.over': 'Trận đã kết thúc',
   'match.backToRoom': 'Về phòng',
+  'match.playAgain': 'Chơi lại',
   'match.watching': 'Bạn đang xem trận này.',
   'match.yourTurn': 'Tới lượt bạn',
 

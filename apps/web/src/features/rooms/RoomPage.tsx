@@ -12,7 +12,7 @@ import {
 } from '@bgp/shared-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { gamesQuery } from '../../games/gamesQuery';
 import { getGameUi } from '../../games/registry';
 import { useGameConfig } from '../../games/useGameConfig';
@@ -38,7 +38,7 @@ import { useAuthStore } from '../auth/auth.store';
 import { gameHueStyle, gameInitial } from '../lobby/GameIcon';
 import '../lobby/lobby.css';
 import { ChangeGameDialog } from './ChangeGameDialog';
-import { primaryAction, startBlocker } from './room-actions';
+import { askRematch, hasFromMatch, primaryAction, startBlocker } from './room-actions';
 import { BOT_LEVEL_KEYS, RoomTable } from './RoomTable';
 import './room.css';
 
@@ -72,6 +72,7 @@ function RoomSkeleton({ label }: { label: string }) {
 export function RoomPage() {
   const { roomId = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const socket = useSocket();
   const locale = useLocale();
@@ -114,7 +115,10 @@ export function RoomPage() {
   const update = (data: RoomDto) => queryClient.setQueryData(queryKey, data);
   const setReady = useMutation({
     mutationFn: (body: SetReadyRequest) => api<RoomDto>('POST', `/rooms/${roomId}/ready`, body),
-    onSuccess: update,
+    onSuccess: (data) => {
+      update(data);
+      setAfterMatch(false);
+    },
   });
   const start = useMutation({
     mutationFn: () => api<StartRoomResponse>('POST', `/rooms/${roomId}/start`),
@@ -150,6 +154,14 @@ export function RoomPage() {
     onSuccess: update,
   });
   const [botLevel, setBotLevel] = useState<BotLevel>('normal');
+  /** Just back from a match and not yet asked whether they are in for another. */
+  const [afterMatch, setAfterMatch] = useState(() => hasFromMatch(location.state));
+  // Asked once: a reload or a step back to this page does not ask again.
+  useEffect(() => {
+    if (hasFromMatch(location.state)) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
   /** Who the host is being asked about, while the question is open. */
   const [kicking, setKicking] = useState<RoomMemberDto | null>(null);
   const [choosingGame, setChoosingGame] = useState(false);
@@ -496,6 +508,21 @@ export function RoomPage() {
           onChanged={update}
           onClose={() => setChoosingGame(false)}
         />
+      )}
+
+      {afterMatch && askRematch(data, userId) && (
+        <ConfirmDialog
+          title={t('roomPage.rematchTitle')}
+          confirmLabel={t('roomPage.imReady')}
+          pendingLabel={t('roomPage.readying')}
+          cancelLabel={t('roomPage.rematchLater')}
+          pending={setReady.isPending}
+          error={setReady.error}
+          onConfirm={() => setReady.mutate({ ready: true })}
+          onClose={() => setAfterMatch(false)}
+        >
+          <p>{t('roomPage.rematchBody')}</p>
+        </ConfirmDialog>
       )}
 
       {kicking && (

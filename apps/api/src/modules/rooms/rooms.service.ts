@@ -434,7 +434,9 @@ export class RoomsService {
     const room = await this.rooms.findById(event.roomId);
     // Only a room that was waiting on this match is reopened; a closed one stays closed.
     if (room?.status !== 'in_match') return;
-    await this.rooms.resetMemberStatuses(event.roomId);
+    // Playing once is not saying yes to the next one: everyone says again whether they are in,
+    // so the host can see who wants a rematch.
+    await this.rooms.resetMemberStatuses(event.roomId, 'joined');
     await this.rooms.update(event.roomId, { status: 'open' });
     await this.changed(event.roomId);
   }

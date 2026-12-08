@@ -423,19 +423,26 @@ describe('platform MVP flow', () => {
 
     finishedGridClaim = { gameId, player: alice };
 
-    // The room reopens for a rematch.
+    // The room reopens for a rematch, and everyone has to say again that they are in.
     const reopened = await waitFor(
       () =>
         roomUpdates.find(
           (dto) =>
-            dto.status === 'open' &&
-            dto.currentMatchId === null &&
-            dto.members.every((member) => member.status === 'ready') &&
-            roomUpdates.indexOf(dto) > 2,
+            dto.status === 'open' && dto.currentMatchId === null && roomUpdates.indexOf(dto) > 2,
         ),
       'room reopened',
     );
     expect(reopened.members).toHaveLength(2);
+    expect(reopened.members.map((member) => member.status)).toEqual(['joined', 'joined']);
+    const tooSoon = await alice.api<{ error: { code: string } }>('POST', `/rooms/${room.id}/start`);
+    expect(tooSoon.status).toBe(409);
+    expect(tooSoon.body.error.code).toBe(ErrorCodes.PlayersNotReady);
+
+    await alice.api('POST', `/rooms/${room.id}/ready`, { ready: true });
+    const { body: rematch } = await bob.api<RoomDto>('POST', `/rooms/${room.id}/ready`, {
+      ready: true,
+    });
+    expect(rematch.members.every((member) => member.status === 'ready')).toBe(true);
   });
   it('serves a second game through the same pipeline without leaking hidden state', async () => {
     const host = await createClient('Host');

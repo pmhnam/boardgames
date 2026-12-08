@@ -419,6 +419,7 @@ describe('admin area', () => {
       }
       const reopened = await getRoom(host, room.id);
       expect(reopened.body).toMatchObject({ status: 'open', currentMatchId: null });
+      expect(reopened.body.members.every((member) => member.status === 'joined')).toBe(true);
 
       // Nothing more can be played, and ending it twice is refused rather than repeated.
       const late = await move(
@@ -445,7 +446,12 @@ describe('admin area', () => {
           .status,
       ).toBe(200);
 
-      // The same people can play again in the same room.
+      // The same people can play again in the same room, once they say they are in.
+      for (const who of [host, guest]) {
+        await harness.request('POST', `/rooms/${room.id}/ready`, who.session.accessToken, {
+          ready: true,
+        });
+      }
       const next = await harness.request<StartRoomResponse>(
         'POST',
         `/rooms/${room.id}/start`,

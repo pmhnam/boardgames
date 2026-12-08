@@ -311,6 +311,10 @@ export const en: Messages = {
   'roomPage.takeSeat': 'Take a seat',
   'roomPage.imReady': 'I’m ready',
   'roomPage.cancelReady': 'Not ready after all',
+  'roomPage.rematchTitle': 'Play another round?',
+  'roomPage.rematchBody': 'The host starts the next match once everyone is ready.',
+  'roomPage.rematchLater': 'Not now',
+  'roomPage.readying': 'Getting ready…',
   'roomPage.start': 'Start match',
   'roomPage.needPlayers': '{count} more needed to start.',
   'roomPage.waitingReady': 'Waiting for {count} to be ready.',
@@ -357,6 +361,7 @@ export const en: Messages = {
   'match.loading': 'Loading match…',
   'match.over': 'Match over',
   'match.backToRoom': 'Back to room',
+  'match.playAgain': 'Play again',
   'match.watching': 'You are watching this match.',
   'match.yourTurn': 'Your turn',
 

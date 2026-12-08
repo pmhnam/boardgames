@@ -223,7 +223,7 @@ export class RoomsRepository {
       .where(and(eq(roomMembers.roomId, roomId), eq(roomMembers.userId, userId)));
   }
 
-  async resetMemberStatuses(roomId: string, status: RoomMemberStatus = 'ready'): Promise<void> {
+  async resetMemberStatuses(roomId: string, status: RoomMemberStatus): Promise<void> {
     await this.connection.db
       .update(roomMembers)
       .set({ status })

@@ -35,6 +35,28 @@ export function primaryAction(
   return room.hostUserId === userId && blocker === null ? 'start' : null;
 }
 
+/** What the match page passes along to the room page when someone goes back after a match. */
+export interface RoomLocationState {
+  fromMatch: string;
+}
+
+export function hasFromMatch(state: unknown): state is RoomLocationState {
+  return typeof state === 'object' && state !== null && 'fromMatch' in state;
+}
+
+/**
+ * Whether to ask the viewer, just back from a match, if they are in for another one. Only a
+ * seated person who has not said so yet is asked, and only while the room can start a match.
+ */
+export function askRematch(
+  room: Pick<RoomDto, 'members' | 'status'>,
+  userId: string | undefined,
+): boolean {
+  if (room.status !== 'open') return false;
+  const me = room.members.find((member) => member.userId === userId);
+  return me !== undefined && me.botLevel === null && me.status !== 'ready';
+}
+
 /** The seats nobody has taken, as the room page draws them. */
 export interface EmptySeats {
   /** Seats that have to be filled before the match can start. */

@@ -7,6 +7,8 @@ interface Props {
   children: ReactNode;
   confirmLabel: string;
   pendingLabel: string;
+  /** What the way out says, when "Cancel" is not the right word. */
+  cancelLabel?: string;
   pending: boolean;
   error: unknown;
   /** Marks the confirm button as something that cannot be taken back. */
@@ -61,7 +63,7 @@ export function ConfirmDialog(props: Props) {
             autoFocus
             onClick={close}
           >
-            {t('common.cancel')}
+            {props.cancelLabel ?? t('common.cancel')}
           </button>
           <button
             type="button"
