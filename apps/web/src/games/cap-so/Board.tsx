@@ -1,6 +1,7 @@
 import type { CapSoView } from '@bgp/game-cap-so';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { addedRowIndex, isBoardKey, moveFocus, onStraightLine, rowCol } from './board-geometry';
+import { isBoardKey, moveFocus } from '../shared/gridFocus';
+import { addedRowIndex, onStraightLine, rowCol } from './board-geometry';
 import { seatClass } from './Scoreboard';
 import type { CapSoText } from './text';
 

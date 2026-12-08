@@ -35,13 +35,24 @@ export interface BanTauText {
   hitAgainHint: string;
   hitAgainOn: string;
   hitAgainOff: string;
+  placedCount(placed: number, total: number): string;
+  sunkBanner(length: number): string;
+  youLost: string;
+  you: string;
+  finalTitle: string;
+  statShots: string;
+  statHits: string;
+  statAccuracy: string;
+  statSunk: string;
+  revealNote: string;
+  howToPlay: string;
 }
 
 export const BAN_TAU_TEXT: Record<Locale, BanTauText> = {
   vi: {
     placeTitle: 'Xếp hạm đội của bạn',
     placeHint:
-      'Chọn một tàu rồi bấm vào ô đầu tàu. Bấm vào tàu đã đặt để nhấc lên. Phím R để xoay.',
+      'Kéo tàu vào lưới, hoặc chọn tàu rồi chạm vào ô mũi tàu. Chạm vào tàu đã đặt để xoay, kéo để dời chỗ. Phím R để xoay.',
     rotate: 'Xoay',
     horizontal: 'Nằm ngang',
     vertical: 'Nằm dọc',
@@ -80,11 +91,22 @@ export const BAN_TAU_TEXT: Record<Locale, BanTauText> = {
     hitAgainHint: 'Tắt đi thì mỗi lượt chỉ được đúng một phát, trúng hay trượt.',
     hitAgainOn: 'Trúng được bắn tiếp',
     hitAgainOff: 'Mỗi lượt một phát',
+    placedCount: (placed, total) => `Đã đặt ${placed}/${total}`,
+    sunkBanner: (length) => `Chìm tàu ${length} ô!`,
+    youLost: 'Hạm đội của bạn đã chìm hết. Thua rồi!',
+    you: 'bạn',
+    finalTitle: 'Kết quả trận',
+    statShots: 'Phát bắn',
+    statHits: 'Trúng',
+    statAccuracy: 'Tỉ lệ trúng',
+    statSunk: 'Đánh chìm',
+    revealNote: 'Hạm đội hai bên đã lộ diện bên dưới.',
+    howToPlay: 'Cách chơi',
   },
   en: {
     placeTitle: 'Hide your fleet',
     placeHint:
-      'Pick a ship, then click the square for its bow. Click a placed ship to pick it up. R rotates.',
+      'Drag a ship onto the grid, or pick one and tap the square for its bow. Tap a placed ship to turn it, drag it to move it. R rotates.',
     rotate: 'Rotate',
     horizontal: 'Across',
     vertical: 'Down',
@@ -123,6 +145,17 @@ export const BAN_TAU_TEXT: Record<Locale, BanTauText> = {
     hitAgainHint: 'Off, every turn is exactly one shot, hit or miss.',
     hitAgainOn: 'Hits shoot again',
     hitAgainOff: 'One shot a turn',
+    placedCount: (placed, total) => `${placed}/${total} placed`,
+    sunkBanner: (length) => `${length}-square ship sunk!`,
+    youLost: 'Your whole fleet is sunk. You lose!',
+    you: 'you',
+    finalTitle: 'Final result',
+    statShots: 'Shots',
+    statHits: 'Hits',
+    statAccuracy: 'Accuracy',
+    statSunk: 'Sunk',
+    revealNote: 'Both fleets are shown below.',
+    howToPlay: 'How to play',
   },
 };
 

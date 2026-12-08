@@ -1,34 +1,59 @@
-/* A chart of open sea: pale blue water squared off in ink, grey hulls, white splashes and red hits. */
+/* A chart of open sea: blue water squared off in ink, grey hulls with a pointed bow, white splashes
+   and red hits. */
 
 .ban-tau {
   --bt-sea: #dcecf7;
-  --bt-sea-deep: #c4ddef;
-  --bt-line: #9cbcd6;
+  --bt-sea-2: #cfe4f3;
+  --bt-sea-deep: #b9d5ea;
+  --bt-line: rgb(36 66 94 / 18%);
   --bt-ink: #24425e;
-  --bt-hull: #6c7a89;
-  --bt-hull-edge: #4b5866;
+  --bt-hull: #6f7f90;
+  --bt-hull-light: #95a4b3;
+  --bt-hull-deck: #4b5866;
   --bt-hit: #e03131;
-  --bt-sunk: #862e2e;
+  --bt-fire: #ff922b;
+  --bt-sunk: #7a2b2b;
   --bt-miss: #ffffff;
   --bt-ok: #2f9e44;
   --bt-bad: #e03131;
-  --bt-cell: clamp(1.35rem, 3.6vw, 2.1rem);
+  /* The main sea fills a phone's width: a 16px gutter each side and the grid's own padding. */
+  --bt-cell-main: min(2.4rem, (100vw - 3rem) / (var(--bt-size, 10) + 1));
 }
 
 @media (prefers-color-scheme: dark) {
   .ban-tau {
     --bt-sea: #15293b;
-    --bt-sea-deep: #10202f;
-    --bt-line: #2d4a64;
+    --bt-sea-2: #183049;
+    --bt-sea-deep: #0e1d2b;
+    --bt-line: rgb(207 227 245 / 14%);
     --bt-ink: #cfe3f5;
     --bt-hull: #8796a6;
-    --bt-hull-edge: #aab6c3;
+    --bt-hull-light: #a9b6c3;
+    --bt-hull-deck: #5d6b7a;
     --bt-hit: #ff6b6b;
-    --bt-sunk: #c25555;
+    --bt-fire: #ffa94d;
+    --bt-sunk: #a54848;
     --bt-miss: #d7e7f5;
     --bt-ok: #51cf66;
     --bt-bad: #ff6b6b;
   }
+}
+
+/* ---------- Status ---------- */
+
+.bt-status-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.bt-status-bar.mine {
+  border-left-color: var(--bt-hit);
 }
 
 .bt-status {
@@ -37,12 +62,20 @@
   font-weight: 600;
 }
 
-.bt-outcome {
-  color: var(--accent);
+.bt-status-bar.mine .bt-status {
+  color: var(--bt-hit);
 }
 
 .bt-last {
   margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.bt-last.hit,
+.bt-last.sunk {
+  color: var(--bt-hit);
+  font-weight: 600;
 }
 
 /* ---------- The two seas ---------- */
@@ -50,14 +83,24 @@
 .bt-seas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-4);
   align-items: flex-start;
 }
 
 .bt-waters {
+  --bt-cell: var(--bt-cell-main);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+.bt-mini {
+  --bt-cell: max(1rem, var(--bt-cell-main) * 0.6);
+}
+
+.bt-mini .bt-label {
+  font-size: 0.55rem;
 }
 
 .bt-title {
@@ -68,18 +111,36 @@
   color: var(--bt-ink);
 }
 
-.bt-grid {
-  display: grid;
-  grid-template-columns: repeat(calc(var(--bt-size) + 1), var(--bt-cell));
-  grid-auto-rows: var(--bt-cell);
-  width: max-content;
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--bt-sea-deep);
-  box-shadow: var(--shadow-sm);
+.bt-target .bt-title {
+  color: var(--bt-hit);
 }
 
-.bt-row {
+.bt-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(calc(var(--bt-size) + 1), var(--bt-cell));
+  grid-template-rows: repeat(calc(var(--bt-size) + 1), var(--bt-cell));
+  width: max-content;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--bt-sea-deep);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 200ms var(--ease-out);
+}
+
+.bt-target .bt-grid {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--bt-hit) 40%, transparent),
+    var(--shadow-md);
+}
+
+.bt-placing .bt-grid {
+  /* A finger on the sea drags ships, not the page. */
+  touch-action: none;
+}
+
+.bt-row,
+.bt-gridcell {
   display: contents;
 }
 
@@ -88,71 +149,247 @@
   display: grid;
   place-items: center;
   font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
   color: var(--bt-ink);
-  opacity: 0.75;
+  opacity: 0.7;
   user-select: none;
 }
 
-.bt-cell {
+/* The water under the squares, with a slow swell. */
+.bt-sea {
+  grid-area: 2 / 2 / span var(--bt-size) / span var(--bt-size);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 calc(var(--bt-cell) * 0.9),
+      color-mix(in srgb, var(--bt-sea-2) 45%, transparent) calc(var(--bt-cell) * 0.9)
+        calc(var(--bt-cell) * 1.8)
+    ),
+    var(--bt-sea);
+  background-size: 200% 200%;
+  animation: bt-swell 18s linear infinite;
+}
+
+@keyframes bt-swell {
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+/* ---------- Hulls ---------- */
+
+.bt-hull {
   position: relative;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  border: 1px solid var(--bt-line);
-  border-radius: 0;
-  margin: 0 -1px -1px 0;
-  background: var(--bt-sea);
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--bt-hull-light), var(--bt-hull));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  transition:
+    background 400ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+
+/* Across: bow pointing left, round stern on the right. */
+.bt-hull.h {
+  margin: calc(var(--bt-cell) * 0.17) 2px;
+  border-radius: 0 calc(var(--bt-cell) * 0.4) calc(var(--bt-cell) * 0.4) 0;
+  clip-path: polygon(
+    0 50%,
+    calc(var(--bt-cell) * 0.45) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--bt-cell) * 0.45) 100%
+  );
+}
+
+/* Down: bow pointing up, round stern below. */
+.bt-hull.v {
+  margin: 2px calc(var(--bt-cell) * 0.17);
+  border-radius: 0 0 calc(var(--bt-cell) * 0.4) calc(var(--bt-cell) * 0.4);
+  background: linear-gradient(90deg, var(--bt-hull-light), var(--bt-hull));
+  clip-path: polygon(
+    50% 0,
+    100% calc(var(--bt-cell) * 0.45),
+    100% 100%,
+    0 100%,
+    0 calc(var(--bt-cell) * 0.45)
+  );
+}
+
+/* The deck: a stripe down the middle and a bridge towards the stern. */
+.bt-hull::before,
+.bt-hull::after {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: var(--bt-hull-deck);
+  opacity: 0.55;
+}
+
+.bt-hull.h::before {
+  inset: 44% calc(var(--bt-cell) * 0.35) 44% calc(var(--bt-cell) * 0.5);
+}
+
+.bt-hull.h::after {
+  top: 26%;
+  bottom: 26%;
+  right: calc(var(--bt-cell) * 0.35);
+  width: calc(var(--bt-cell) * 0.4);
+}
+
+.bt-hull.v::before {
+  inset: calc(var(--bt-cell) * 0.5) 44% calc(var(--bt-cell) * 0.35);
+}
+
+.bt-hull.v::after {
+  left: 26%;
+  right: 26%;
+  bottom: calc(var(--bt-cell) * 0.35);
+  height: calc(var(--bt-cell) * 0.4);
+}
+
+.bt-hull.sunk {
+  background: linear-gradient(color-mix(in srgb, var(--bt-sunk) 70%, #000), var(--bt-sunk));
+  opacity: 0.85;
+}
+
+.bt-hull.h.sunk {
+  transform: rotate(-1.5deg);
+}
+
+.bt-hull.v.sunk {
+  transform: rotate(1.5deg);
+}
+
+/* The other side's ships nobody found, shown when the battle is over. */
+.bt-hull.revealed {
+  background: color-mix(in srgb, var(--bt-hull) 35%, transparent);
   box-shadow: none;
-}
-
-.bt-cell:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.bt-target .bt-cell:not(:disabled) {
-  cursor: crosshair;
-}
-
-.bt-target .bt-cell:not(:disabled):hover {
-  background: var(--bt-sea-deep);
-  outline: 2px solid var(--bt-hit);
+  outline: 2px dashed var(--bt-hull);
   outline-offset: -3px;
 }
 
-.bt-cell.ship {
-  background: var(--bt-hull);
-  border-color: var(--bt-hull-edge);
+.bt-hull.preview-ok,
+.bt-hull.preview-bad {
+  z-index: 0;
+  box-shadow: none;
+  opacity: 0.7;
 }
 
-.bt-cell.ship.sunk {
-  background: var(--bt-sunk);
-  border-color: var(--bt-sunk);
+.bt-hull.preview-ok {
+  background: var(--bt-ok);
 }
 
-.bt-cell.preview-ok {
-  background: color-mix(in srgb, var(--bt-ok) 55%, var(--bt-sea));
+.bt-hull.preview-bad {
+  background: var(--bt-bad);
 }
 
-.bt-cell.preview-bad {
-  background: color-mix(in srgb, var(--bt-bad) 45%, var(--bt-sea));
+.bt-hull.lifted {
+  opacity: 0.3;
 }
 
-/* A splash for a miss, a cross for a hit. */
+.bt-hull.just-sunk {
+  animation: bt-founder 900ms var(--ease-out);
+}
+
+.bt-hull.shake {
+  animation: bt-shake 380ms ease-in-out;
+}
+
+@keyframes bt-founder {
+  0% {
+    background: var(--bt-fire);
+    transform: none;
+  }
+
+  20%,
+  60% {
+    translate: -2px 1px;
+  }
+
+  40%,
+  80% {
+    translate: 2px -1px;
+  }
+}
+
+@keyframes bt-shake {
+  25%,
+  75% {
+    translate: -3px 0;
+  }
+
+  50% {
+    translate: 3px 0;
+  }
+}
+
+/* ---------- Squares and shots ---------- */
+
+.bt-cell {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow:
+    inset -1px 0 0 var(--bt-line),
+    inset 0 -1px 0 var(--bt-line);
+  cursor: default;
+}
+
+.bt-cell:focus-visible {
+  z-index: 3;
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.bt-placing .bt-cell {
+  cursor: pointer;
+}
+
+.bt-target .bt-cell:not([aria-disabled='true']) {
+  cursor: crosshair;
+}
+
+/* A gun sight on the square under the pointer. */
+.bt-target .bt-cell:not([aria-disabled='true']):hover,
+.bt-target .bt-cell:not([aria-disabled='true']):focus-visible {
+  background:
+    radial-gradient(circle, var(--bt-hit) 0 12%, transparent 13%),
+    linear-gradient(var(--bt-hit), var(--bt-hit)) center / 2px 70% no-repeat,
+    linear-gradient(var(--bt-hit), var(--bt-hit)) center / 70% 2px no-repeat,
+    color-mix(in srgb, var(--bt-hit) 12%, transparent);
+}
+
+/* A splash for a miss. */
 .bt-cell.miss::after {
   content: '';
   position: absolute;
-  inset: 34%;
+  inset: 36%;
   border-radius: 50%;
   background: var(--bt-miss);
-  box-shadow: 0 0 0 1px var(--bt-line);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bt-ink) 25%, transparent);
+}
+
+/* A burning cross for a hit. */
+.bt-cell.hit {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--bt-fire) 45%, transparent) 0 35%,
+    transparent 60%
+  );
 }
 
 .bt-cell.hit::before,
 .bt-cell.hit::after {
   content: '';
   position: absolute;
-  inset: 45% 14%;
+  inset: 44% 16%;
   border-radius: 2px;
   background: var(--bt-hit);
   transform: rotate(45deg);
@@ -162,27 +399,115 @@
   transform: rotate(-45deg);
 }
 
-.bt-cell.sunk::before,
-.bt-cell.sunk::after {
+.bt-cell.hit.on-sunk {
+  background: none;
+}
+
+.bt-cell.hit.on-sunk::before,
+.bt-cell.hit.on-sunk::after {
   background: #fff;
+  opacity: 0.85;
 }
 
 .bt-cell.last {
-  animation: bt-splash 700ms var(--ease-out);
-  z-index: 1;
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    inset -1px 0 0 var(--bt-line),
+    inset 0 -1px 0 var(--bt-line);
 }
 
-@keyframes bt-splash {
+/* The shot just fired: a ring of water for a miss, a burst of fire for a hit. */
+.bt-fx {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bt-fx.miss {
+  border: 2px solid var(--bt-miss);
+  animation: bt-ripple 900ms var(--ease-out) forwards;
+}
+
+.bt-fx.hit {
+  background: radial-gradient(
+    circle,
+    #fff 0 15%,
+    var(--bt-fire) 30%,
+    var(--bt-hit) 50%,
+    transparent 70%
+  );
+  animation: bt-burst 700ms var(--ease-out) forwards;
+}
+
+@keyframes bt-ripple {
   from {
-    transform: scale(1.35);
+    opacity: 1;
+    transform: scale(0.3);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.2);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .bt-cell.last {
-    animation: none;
+@keyframes bt-burst {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1.8);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+/* Said large over the sea when a ship goes down. */
+.bt-banner {
+  z-index: 4;
+  grid-area: 2 / 2 / span var(--bt-size) / span var(--bt-size);
+  place-self: center;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--bt-hit);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, var(--bt-cell) * 0.8, 1.6rem);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  animation: bt-banner 1800ms var(--ease-out) forwards;
+}
+
+@keyframes bt-banner {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-4deg);
+  }
+
+  15% {
+    opacity: 1;
+    transform: scale(1.08) rotate(-2deg);
+  }
+
+  25%,
+  75% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1) rotate(-2deg);
   }
 }
 
@@ -192,12 +517,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  max-width: calc((var(--bt-size) + 1) * var(--bt-cell) + 1rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .bt-pip {
+  position: relative;
   display: flex;
   gap: 2px;
 }
@@ -211,15 +538,60 @@
 
 .bt-pip.sunk span {
   background: var(--bt-hit);
-  opacity: 0.6;
+  opacity: 0.45;
 }
 
-/* ---------- Placing the fleet ---------- */
+.bt-pip.sunk::after {
+  content: '';
+  position: absolute;
+  inset: 50% -2px auto;
+  height: 2px;
+  background: var(--bt-hit);
+}
+
+/* ---------- Hiding the fleet ---------- */
+
+.bt-tray {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.bt-tray-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.bt-tray-head .muted {
+  font-size: var(--text-sm);
+}
+
+.bt-hint {
+  margin: 0;
+}
+
+.bt-dock-ships {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
 .bt-ship-pick {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  touch-action: none;
+  cursor: grab;
 }
 
 .bt-ship-pick.selected {
@@ -231,14 +603,175 @@
   opacity: 0.6;
 }
 
+.bt-ship-pick.dragging {
+  cursor: grabbing;
+  opacity: 0.4;
+}
+
+.bt-check {
+  color: var(--bt-ok);
+  font-weight: 700;
+}
+
 .bt-ship-bar {
   display: inline-block;
-  width: calc(var(--bt-length) * 0.55rem);
-  height: 0.55rem;
-  border-radius: var(--radius-pill);
-  background: var(--bt-hull);
+  width: calc(var(--bt-length) * 0.6rem);
+  height: 0.6rem;
+  border-radius: 0 var(--radius-pill) var(--radius-pill) 0;
+  background: linear-gradient(var(--bt-hull-light), var(--bt-hull));
+  clip-path: polygon(0 50%, 0.35rem 0, 100% 0, 100% 100%, 0.35rem 100%);
 }
+
+.bt-rotate-icon {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.35rem;
+  margin-right: var(--space-1);
+  border-radius: 2px;
+  background: currentcolor;
+  vertical-align: middle;
+  transition: transform 200ms var(--ease-out);
+}
+
+.bt-rotate-icon.v {
+  transform: rotate(90deg);
+}
+
+.bt-ready.pulse {
+  animation: bt-pulse 1.4s var(--ease-out) infinite;
+}
+
+@keyframes bt-pulse {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+/* ---------- The end ---------- */
+
+.bt-outcome {
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--night);
+  color: #fff;
+  text-align: center;
+  animation: bt-rise 500ms var(--ease-out);
+}
+
+.bt-outcome-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+}
+
+.bt-outcome-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-3);
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-card {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 8%);
+}
+
+.bt-card.winner {
+  background: rgb(255 255 255 / 16%);
+  box-shadow: inset 0 0 0 2px var(--spark);
+}
+
+.bt-card-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.bt-you {
+  opacity: 0.75;
+}
+
+.bt-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.bt-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.bt-stats dt {
+  font-size: 0.7rem;
+  opacity: 0.75;
+}
+
+.bt-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-outcome-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  opacity: 0.75;
+}
+
+@keyframes bt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* ---------- Rules ---------- */
 
 .bt-rules {
   max-width: 60ch;
+  font-size: var(--text-sm);
+}
+
+.bt-rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.bt-rules p {
+  margin: var(--space-2) 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-sea,
+  .bt-hull.just-sunk,
+  .bt-hull.shake,
+  .bt-fx,
+  .bt-outcome,
+  .bt-ready.pulse {
+    animation: none;
+  }
+
+  .bt-fx {
+    display: none;
+  }
+
+  /* Still said, without the movement. */
+  .bt-banner {
+    animation: bt-banner-still 1800ms step-end forwards;
+  }
+
+  @keyframes bt-banner-still {
+    to {
+      opacity: 0;
+    }
+  }
 }

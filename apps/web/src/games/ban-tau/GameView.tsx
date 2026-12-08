@@ -9,12 +9,30 @@ import {
   type ShipPlacement,
   type WatersView,
 } from '@bgp/game-ban-tau';
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import { PlayerList } from '../../shared/components/PlayerList';
 import { useLocale } from '../../shared/i18n/useT';
 import { useSharedView } from '../shared/useSharedView';
 import { playerName, type GameViewProps } from '../types';
-import { BAN_TAU_TEXT, columnLabel, coordOf, type BanTauText } from './text';
+import {
+  bowFromGrab,
+  grabOffset,
+  justSunkShip,
+  shotsFired,
+  squareOf,
+  turned,
+  type Square,
+} from './board-geometry';
+import { FleetTray } from './FleetTray';
+import { Grid, squareKey, type CellMarks, type DrawnShip, type ShipLook } from './Grid';
+import { Outcome } from './Outcome';
+import { BAN_TAU_TEXT, coordOf } from './text';
 import './ban-tau.css';
 
 type Draft = (ShipPlacement | null)[];
@@ -22,112 +40,26 @@ type Draft = (ShipPlacement | null)[];
 /** The shuffle button's randomness: only the table uses it, and the server checks the result. */
 const tableRandom = { int: (max: number) => Math.floor(Math.random() * max) };
 
-const key = (row: number, col: number) => `${row},${col}`;
+/** How far a press has to travel before it is a drag rather than a tap. */
+const DRAG_THRESHOLD_PX = 6;
+/** How long a ship that cannot turn shakes. */
+const SHAKE_MS = 420;
 
-interface CellMarks {
-  ship?: { ship: number; sunk: boolean };
-  shot?: 'hit' | 'miss';
-  preview?: 'ok' | 'bad';
-  last?: boolean;
+interface Drag {
+  ship: number;
+  /** How many squares from the bow the ship was taken hold of. */
+  grab: number;
+  pointerId: number;
+  startX: number;
+  startY: number;
+  moved: boolean;
+  /** The square of the sea under the pointer, if any. */
+  over: Square | null;
 }
 
-/** What to draw on each square of one seat's waters. */
-function marksOf(
-  view: BanTauView,
-  waters: WatersView,
-  ships: readonly (ShipPlacement | null)[] | null,
-) {
-  const marks = new Map<string, CellMarks>();
-  const at = (row: number, col: number) => {
-    const found = marks.get(key(row, col)) ?? {};
-    marks.set(key(row, col), found);
-    return found;
-  };
-  if (ships) {
-    ships.forEach((placement, ship) => {
-      if (!placement) return;
-      for (const cell of shipCells(placement, view.fleet[ship] ?? 0)) {
-        at(cell.row, cell.col).ship = { ship, sunk: false };
-      }
-    });
-  } else {
-    for (const ship of waters.ships) {
-      for (const cell of shipCells(ship, ship.length)) {
-        at(cell.row, cell.col).ship = { ship: ship.ship, sunk: ship.sunk };
-      }
-    }
-  }
-  for (const shot of waters.shots) at(shot.row, shot.col).shot = shot.hit ? 'hit' : 'miss';
-  return { marks, at };
-}
-
-interface GridProps {
-  view: BanTauView;
-  text: BanTauText;
-  title: string;
-  marks: Map<string, CellMarks>;
-  /** Squares that can be clicked, and what clicking does. */
-  onCell?: (row: number, col: number) => void;
-  canClick?: (row: number, col: number) => boolean;
-  onHover?: (cell: { row: number; col: number } | null) => void;
-  target?: boolean;
-  footer?: ReactNode;
-}
-
-function Grid({ view, text, title, marks, onCell, canClick, onHover, target, footer }: GridProps) {
-  const size = view.boardSize;
-  const labels = Array.from({ length: size }, (_, index) => index);
-  return (
-    <section className={target ? 'bt-waters bt-target' : 'bt-waters'}>
-      <h3 className="bt-title">{title}</h3>
-      <div
-        className="bt-grid"
-        style={{ '--bt-size': size } as CSSProperties}
-        onMouseLeave={() => onHover?.(null)}
-      >
-        <span className="bt-corner" aria-hidden="true" />
-        {labels.map((col) => (
-          <span key={`c${col}`} className="bt-label" aria-hidden="true">
-            {columnLabel(col)}
-          </span>
-        ))}
-        {labels.map((row) => (
-          <div key={`r${row}`} className="bt-row">
-            <span className="bt-label" aria-hidden="true">
-              {row + 1}
-            </span>
-            {labels.map((col) => {
-              const mark = marks.get(key(row, col)) ?? {};
-              const classes = ['bt-cell'];
-              if (mark.ship) classes.push('ship');
-              if (mark.ship?.sunk) classes.push('sunk');
-              if (mark.shot) classes.push(mark.shot);
-              if (mark.preview) classes.push(`preview-${mark.preview}`);
-              if (mark.last) classes.push('last');
-              const clickable = onCell !== undefined && (canClick?.(row, col) ?? true);
-              const said = [
-                mark.ship?.sunk ? text.cellSunk : mark.ship ? text.cellShip : null,
-                mark.shot === 'hit' ? text.cellHit : mark.shot === 'miss' ? text.cellMiss : null,
-              ].filter(Boolean);
-              return (
-                <button
-                  key={col}
-                  type="button"
-                  className={classes.join(' ')}
-                  disabled={!clickable}
-                  aria-label={`${text.cell(coordOf(row, col))}${said.length ? `: ${said.join(', ')}` : ''}`}
-                  onClick={() => onCell?.(row, col)}
-                  onMouseEnter={() => onHover?.({ row, col })}
-                  onFocus={() => onHover?.({ row, col })}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      {footer}
-    </section>
-  );
+function isTyping(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
 }
 
 function FleetPips({ view, sunk }: { view: BanTauView; sunk: boolean[] }) {
@@ -156,58 +88,169 @@ export function BanTauGameView({
   const mySeat = me === null ? -1 : view.playerIds.indexOf(me);
   const seated = mySeat !== -1;
   const nameOf = (playerId: string) => playerName(players, playerId);
+  const size = view.boardSize;
 
-  // The fleet being arranged, before it is sent.
+  // ---------- Hiding the fleet ----------
+
   const [draft, setDraft] = useState<Draft>(() => view.fleet.map(() => null));
   const [selected, setSelected] = useState<number | null>(0);
   const [orientation, setOrientation] = useState<Orientation>('H');
-  const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
+  const [hover, setHover] = useState<Square | null>(null);
+  const [shake, setShake] = useState<{ ship: number; key: number } | null>(null);
   const placing = view.legal.canPlace;
+  const [rulesOpen, setRulesOpen] = useState(view.phase === 'PLACING');
+
+  const orientationRef = useRef(orientation);
+  orientationRef.current = orientation;
+  const dragRef = useRef<Drag | null>(null);
+  const [drag, setDragState] = useState<Drag | null>(null);
+  const setDrag = (next: Drag | null) => {
+    dragRef.current = next;
+    setDragState(next);
+  };
+  /** A drag ends with a click on whatever it was dropped on; that click is not a tap. */
+  const swallowClick = useRef(false);
 
   useEffect(() => {
     if (!placing) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return;
       if (event.key === 'r' || event.key === 'R') {
         setOrientation((current) => (current === 'H' ? 'V' : 'H'));
+      } else if (event.key === 'Escape') {
+        setSelected(null);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [placing]);
 
-  const othersOf = (except: number | null) =>
-    draft.flatMap((placement, ship) =>
+  useEffect(() => {
+    if (shake === null) return;
+    const timer = setTimeout(() => setShake(null), SHAKE_MS);
+    return () => clearTimeout(timer);
+  }, [shake]);
+
+  const othersOf = (except: number | null, from: Draft = draft) =>
+    from.flatMap((placement, ship) =>
       placement && ship !== except ? [{ placement, length: view.fleet[ship] ?? 0 }] : [],
     );
   const nextUnplaced = (from: Draft) => {
     const index = from.findIndex((placement) => placement === null);
     return index === -1 ? null : index;
   };
+  const fits = (ship: number, placement: ShipPlacement) =>
+    checkPlacement(othersOf(ship), placement, view.fleet[ship] ?? 0, size) === null;
+  const shipOn = (square: Square) =>
+    draft.findIndex(
+      (placement, ship) =>
+        placement !== null && grabOffset(placement, view.fleet[ship] ?? 0, square) !== null,
+    );
 
-  function placeAt(row: number, col: number) {
-    if (selected === null) {
-      // Pick up the ship on this square, to move it.
-      const ship = draft.findIndex(
-        (placement, index) =>
-          placement !== null &&
-          shipCells(placement, view.fleet[index] ?? 0).some((c) => c.row === row && c.col === col),
-      );
-      if (ship === -1) return;
-      setOrientation(draft[ship]?.orientation ?? 'H');
-      setDraft(draft.map((placement, index) => (index === ship ? null : placement)));
-      setSelected(ship);
-      return;
-    }
-    const placement = { row, col, orientation };
-    const length = view.fleet[selected] ?? 0;
-    if (checkPlacement(othersOf(selected), placement, length, view.boardSize) !== null) return;
-    const next = draft.map((current, index) => (index === selected ? placement : current));
+  /** Put `ship` at `placement` if it fits there; the choice moves on to the next ship to hide. */
+  function putShip(ship: number, placement: ShipPlacement): boolean {
+    if (!fits(ship, placement)) return false;
+    const next = draft.map((current, index) => (index === ship ? placement : current));
     setDraft(next);
-    setSelected(nextUnplaced(next));
+    if (selected === null || selected === ship || next[selected] !== null) {
+      setSelected(nextUnplaced(next));
+    }
+    return true;
   }
 
+  function tapSquare(row: number, col: number) {
+    if (swallowClick.current) return;
+    const onShip = shipOn({ row, col });
+    if (onShip !== -1) {
+      // A tap on a hidden ship turns it about its bow, if it has room to.
+      const placement = draft[onShip] as ShipPlacement;
+      const next = turned(placement);
+      if (fits(onShip, next)) {
+        setDraft(draft.map((current, index) => (index === onShip ? next : current)));
+      } else {
+        setShake((last) => ({ ship: onShip, key: (last?.key ?? 0) + 1 }));
+      }
+      return;
+    }
+    if (selected !== null) putShip(selected, { row, col, orientation });
+  }
+
+  function pickFromTray(ship: number) {
+    if (swallowClick.current) return;
+    if (draft[ship]) {
+      setOrientation(draft[ship]?.orientation ?? orientation);
+      setDraft(draft.map((placement, index) => (index === ship ? null : placement)));
+    }
+    setSelected(ship);
+  }
+
+  function startDrag(ship: number, grab: number, event: ReactPointerEvent<HTMLElement>) {
+    if (!placing || disabled || event.button !== 0) return;
+    const placed = draft[ship];
+    if (placed) setOrientation(placed.orientation);
+    setDrag({
+      ship,
+      grab,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+      over: null,
+    });
+  }
+
+  const dragging = drag !== null;
+  useEffect(() => {
+    if (!dragging) return;
+    const onMove = (event: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+      const moved =
+        current.moved ||
+        Math.hypot(event.clientX - current.startX, event.clientY - current.startY) >
+          DRAG_THRESHOLD_PX;
+      const cell = document
+        .elementFromPoint(event.clientX, event.clientY)
+        ?.closest<HTMLElement>('.bt-placing [data-row]');
+      const over = cell ? squareOf(cell.dataset.row, cell.dataset.col) : null;
+      if (
+        moved !== current.moved ||
+        over?.row !== current.over?.row ||
+        over?.col !== current.over?.col
+      ) {
+        setDrag({ ...current, moved, over });
+      }
+    };
+    const onUp = (event: PointerEvent) => {
+      const current = dragRef.current;
+      if (!current || event.pointerId !== current.pointerId) return;
+      setDrag(null);
+      if (!current.moved || event.type === 'pointercancel') return;
+      swallowClick.current = true;
+      setTimeout(() => {
+        swallowClick.current = false;
+      }, 0);
+      // Dropped off the sea, or somewhere it does not fit: it stays where it was.
+      if (current.over) {
+        const bow = bowFromGrab(current.over, current.grab, orientationRef.current);
+        putShipRef.current(current.ship, { ...bow, orientation: orientationRef.current });
+      }
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, [dragging]);
+  // The drop handler outlives a render; it reaches the latest draft through here.
+  const putShipRef = useRef(putShip);
+  putShipRef.current = putShip;
+
   function shuffle() {
-    setDraft(randomFleet(view.fleet, view.boardSize, tableRandom));
+    setDraft(randomFleet(view.fleet, size, tableRandom));
     setSelected(null);
   }
 
@@ -217,47 +260,104 @@ export function BanTauGameView({
   }
 
   const complete = draft.every((placement) => placement !== null);
-  const fleetOk = complete && checkFleet(draft as ShipPlacement[], view.fleet, view.boardSize).ok;
+  const fleetOk = complete && checkFleet(draft as ShipPlacement[], view.fleet, size).ok;
 
-  // ---------- What each grid shows ----------
+  // ---------- What each sea shows ----------
 
   const enemySeat = seated ? 1 - mySeat : 1;
-  const leftSeat = seated ? mySeat : 0;
-  const leftWaters = view.waters[leftSeat] as WatersView;
-  const rightWaters = view.waters[enemySeat] as WatersView;
+  const ownSeat = seated ? mySeat : 0;
+  const lastShot = view.lastShot;
+  const shooterSeat = lastShot ? view.playerIds.indexOf(lastShot.playerId) : -1;
+  const shotKey = shotsFired(view.waters);
 
-  const left = marksOf(view, leftWaters, placing ? draft : null);
-  if (placing && selected !== null && hover) {
-    const length = view.fleet[selected] ?? 0;
-    const placement = { row: hover.row, col: hover.col, orientation };
-    const ok = checkPlacement(othersOf(selected), placement, length, view.boardSize) === null;
-    for (const cell of shipCells(placement, length)) {
-      if (cell.row < view.boardSize && cell.col < view.boardSize) {
-        left.at(cell.row, cell.col).preview = ok ? 'ok' : 'bad';
+  function seaOf(seat: number) {
+    const waters = view.waters[seat] as WatersView;
+    const marks = new Map<string, CellMarks>();
+    const at = (row: number, col: number) => {
+      const found = marks.get(squareKey(row, col)) ?? {};
+      marks.set(squareKey(row, col), found);
+      return found;
+    };
+    const ships: DrawnShip[] = [];
+    const hitHere = lastShot !== null && shooterSeat !== seat && view.phase !== 'PLACING';
+
+    if (placing && seat === ownSeat) {
+      const lifted = drag?.moved ? drag.ship : null;
+      draft.forEach((placement, ship) => {
+        if (!placement) return;
+        const length = view.fleet[ship] ?? 0;
+        for (const cell of shipCells(placement, length)) at(cell.row, cell.col).ship = 'afloat';
+        ships.push({
+          key: `s${ship}`,
+          placement,
+          length,
+          look: ship === lifted ? 'lifted' : 'afloat',
+          shake: shake?.ship === ship ? shake.key : undefined,
+        });
+      });
+      // Where the ship in hand would go.
+      let preview: { ship: number; placement: ShipPlacement } | null = null;
+      if (drag?.moved && drag.over) {
+        const bow = bowFromGrab(drag.over, drag.grab, orientation);
+        preview = { ship: drag.ship, placement: { ...bow, orientation } };
+      } else if (!drag && selected !== null && hover) {
+        preview = { ship: selected, placement: { ...hover, orientation } };
+      }
+      if (preview) {
+        const length = view.fleet[preview.ship] ?? 0;
+        // Clipped to the sea, so a ship hanging off the edge shows as far as it reaches.
+        const placement = { ...preview.placement };
+        const cells = shipCells(placement, length).filter(
+          (cell) => cell.row >= 0 && cell.col >= 0 && cell.row < size && cell.col < size,
+        );
+        const first = cells[0];
+        if (first) {
+          ships.push({
+            key: 'preview',
+            placement: { row: first.row, col: first.col, orientation: placement.orientation },
+            length: cells.length,
+            look: fits(preview.ship, placement) ? 'preview-ok' : 'preview-bad',
+          });
+        }
+      }
+    } else {
+      const sunkNow = hitHere ? justSunkShip(waters, lastShot) : null;
+      for (const ship of waters.ships) {
+        for (const cell of shipCells(ship, ship.length)) {
+          at(cell.row, cell.col).ship = ship.sunk ? 'sunk' : 'afloat';
+        }
+        const look: ShipLook = ship.sunk ? 'sunk' : seat === mySeat ? 'afloat' : 'revealed';
+        ships.push({
+          key: `s${ship.ship}`,
+          placement: ship,
+          length: ship.length,
+          look,
+          justSunk: sunkNow?.ship === ship.ship,
+        });
       }
     }
-  }
-  const right = marksOf(view, rightWaters, null);
-  const lastShot = view.lastShot;
-  if (lastShot) {
-    const shooterSeat = view.playerIds.indexOf(lastShot.playerId);
-    const into = shooterSeat === leftSeat ? right : left;
-    into.at(lastShot.row, lastShot.col).last = true;
+    for (const shot of waters.shots) at(shot.row, shot.col).shot = shot.hit ? 'hit' : 'miss';
+    if (hitHere && lastShot) at(lastShot.row, lastShot.col).last = true;
+    const banner =
+      hitHere && lastShot?.result === 'SUNK' ? text.sunkBanner(lastShot.shipLength ?? 0) : null;
+    return { waters, marks, ships, banner };
   }
 
+  const own = seaOf(ownSeat);
+  const enemy = seaOf(enemySeat);
+
   const canFire = view.legal.canFire && !disabled;
-  const firedAt = new Set(rightWaters.shots.map((shot) => key(shot.row, shot.col)));
+  const firedAt = new Set(enemy.waters.shots.map((shot) => squareKey(shot.row, shot.col)));
 
   // ---------- Status ----------
 
-  const winner = view.winnerPlayerIds[0];
-  let status: string;
+  let status: string | null;
   if (view.phase === 'FINISHED') {
-    status = winner === me ? text.youWon : text.won(nameOf(winner ?? ''));
+    status = null;
   } else if (view.phase === 'PLACING') {
     const waitingFor = view.playerIds.filter((_, seat) => !view.ready[seat]);
     status = placing
-      ? text.placeTitle
+      ? null
       : waitingFor.length === 1
         ? text.waitingFleet(nameOf(waitingFor[0] as string))
         : text.waitingBoth;
@@ -269,9 +369,65 @@ export function BanTauGameView({
   }
 
   const afloat = (waters: WatersView) => waters.sunk.filter((sunk) => !sunk).length;
+  const firing = view.phase === 'FIRING';
+  // While shots fly, a seated player's eye is on the enemy's sea; their own shrinks beside it.
+  const focusEnemy = seated && firing;
+
+  const ownGrid = (
+    <Grid
+      key="own"
+      size={size}
+      text={text}
+      title={seated ? text.yourWaters : text.watersOf(nameOf(view.playerIds[0] ?? ''))}
+      marks={own.marks}
+      ships={own.ships}
+      scale={focusEnemy ? 'mini' : 'main'}
+      placing={placing}
+      shotKey={shotKey}
+      banner={own.banner}
+      onCell={placing && !disabled ? tapSquare : undefined}
+      onHover={placing ? setHover : undefined}
+      onCellPointerDown={
+        placing
+          ? (row, col, event) => {
+              const ship = shipOn({ row, col });
+              const placement = draft[ship];
+              if (ship === -1 || !placement) return;
+              startDrag(
+                ship,
+                grabOffset(placement, view.fleet[ship] ?? 0, { row, col }) ?? 0,
+                event,
+              );
+            }
+          : undefined
+      }
+      footer={view.phase !== 'PLACING' && <FleetPips view={view} sunk={own.waters.sunk} />}
+    />
+  );
+  const enemyGrid = !placing && (
+    <Grid
+      key="enemy"
+      size={size}
+      text={text}
+      target={canFire}
+      scale="main"
+      title={
+        seated
+          ? text.enemyWaters(nameOf(view.playerIds[enemySeat] ?? ''))
+          : text.watersOf(nameOf(view.playerIds[1] ?? ''))
+      }
+      marks={enemy.marks}
+      ships={enemy.ships}
+      shotKey={shotKey}
+      banner={enemy.banner}
+      onCell={canFire ? (row, col) => sendAction({ type: 'FIRE', row, col }) : undefined}
+      canClick={(row, col) => !firedAt.has(squareKey(row, col))}
+      footer={view.phase !== 'PLACING' && <FleetPips view={view} sunk={enemy.waters.sunk} />}
+    />
+  );
 
   return (
-    <div className="stack ban-tau">
+    <div className="stack ban-tau" style={{ '--bt-size': size } as CSSProperties}>
       <PlayerList
         players={view.playerIds.map((playerId, seat) => ({
           id: playerId,
@@ -280,7 +436,7 @@ export function BanTauGameView({
           isActive:
             view.phase === 'PLACING'
               ? !view.ready[seat]
-              : view.phase === 'FIRING' && view.turn.activePlayerId === playerId,
+              : firing && view.turn.activePlayerId === playerId,
           detail:
             view.phase === 'PLACING'
               ? view.ready[seat]
@@ -293,101 +449,57 @@ export function BanTauGameView({
         }))}
       />
 
-      <p className={view.phase === 'FINISHED' ? 'bt-status bt-outcome' : 'bt-status'} role="status">
-        {status}
-      </p>
-      {lastShot && view.phase !== 'PLACING' && (
-        <p className="muted bt-last">
-          {text.shot(
-            nameOf(lastShot.playerId),
-            coordOf(lastShot.row, lastShot.col),
-            lastShot.result,
-            lastShot.shipLength,
-          )}
-        </p>
-      )}
+      {view.phase === 'FINISHED' && <Outcome view={view} me={me} nameOf={nameOf} text={text} />}
 
-      {placing && (
-        <div className="bt-dock stack-small">
-          <span className="muted hint">{text.placeHint}</span>
-          <div className="row wrap">
-            {view.fleet.map((length, ship) => (
-              <button
-                key={ship}
-                type="button"
-                className={[
-                  'secondary bt-ship-pick',
-                  selected === ship ? 'selected' : '',
-                  draft[ship] ? 'placed' : '',
-                ].join(' ')}
-                aria-pressed={selected === ship}
-                onClick={() => {
-                  if (draft[ship]) {
-                    setOrientation(draft[ship]?.orientation ?? orientation);
-                    setDraft(draft.map((placement, index) => (index === ship ? null : placement)));
-                  }
-                  setSelected(ship);
-                }}
-              >
-                <span className="bt-ship-bar" style={{ '--bt-length': length } as CSSProperties} />
-                {text.shipLabel(length)}
-              </button>
-            ))}
-          </div>
-          <div className="row wrap">
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setOrientation(orientation === 'H' ? 'V' : 'H')}
-            >
-              {text.rotate} · {orientation === 'H' ? text.horizontal : text.vertical}
-            </button>
-            <button type="button" className="secondary" onClick={shuffle}>
-              {text.shuffle}
-            </button>
-            <button type="button" className="secondary" onClick={clear}>
-              {text.clear}
-            </button>
-            <button
-              type="button"
-              disabled={!fleetOk || disabled}
-              onClick={() => sendAction({ type: 'PLACE_FLEET', ships: draft as ShipPlacement[] })}
-            >
-              {text.ready}
-            </button>
-          </div>
+      {status && (
+        <div className={canFire ? 'bt-status-bar mine' : 'bt-status-bar'}>
+          <p className="bt-status" role="status">
+            {status}
+          </p>
+          {lastShot && view.phase !== 'PLACING' && (
+            <p className={`bt-last ${lastShot.result.toLowerCase()}`}>
+              {text.shot(
+                nameOf(lastShot.playerId),
+                coordOf(lastShot.row, lastShot.col),
+                lastShot.result,
+                lastShot.shipLength,
+              )}
+            </p>
+          )}
         </div>
       )}
 
-      <div className="bt-seas">
-        <Grid
-          view={view}
+      {placing && (
+        <FleetTray
           text={text}
-          title={seated ? text.yourWaters : text.watersOf(nameOf(view.playerIds[0] ?? ''))}
-          marks={left.marks}
-          onCell={placing && !disabled ? placeAt : undefined}
-          onHover={placing ? setHover : undefined}
-          footer={view.phase !== 'PLACING' && <FleetPips view={view} sunk={leftWaters.sunk} />}
+          fleet={view.fleet}
+          draft={draft}
+          selected={selected}
+          dragging={drag?.moved ? drag.ship : null}
+          orientation={orientation}
+          fleetOk={fleetOk}
+          disabled={disabled}
+          onPick={pickFromTray}
+          onShipPointerDown={(ship, event) => startDrag(ship, 0, event)}
+          onRotate={() => setOrientation(orientation === 'H' ? 'V' : 'H')}
+          onShuffle={shuffle}
+          onClear={clear}
+          onReady={() => sendAction({ type: 'PLACE_FLEET', ships: draft as ShipPlacement[] })}
         />
-        {!placing && (
-          <Grid
-            view={view}
-            text={text}
-            target={canFire}
-            title={
-              seated
-                ? text.enemyWaters(nameOf(view.playerIds[enemySeat] ?? ''))
-                : text.watersOf(nameOf(view.playerIds[1] ?? ''))
-            }
-            marks={right.marks}
-            onCell={canFire ? (row, col) => sendAction({ type: 'FIRE', row, col }) : undefined}
-            canClick={(row, col) => !firedAt.has(key(row, col))}
-            footer={view.phase !== 'PLACING' && <FleetPips view={view} sunk={rightWaters.sunk} />}
-          />
-        )}
+      )}
+
+      <div className={focusEnemy ? 'bt-seas focus-enemy' : 'bt-seas'}>
+        {focusEnemy ? [enemyGrid, ownGrid] : [ownGrid, enemyGrid]}
       </div>
 
-      <p className="muted bt-rules">{text.rules(view.hitShootsAgain)}</p>
+      <details
+        className="bt-rules"
+        open={rulesOpen}
+        onToggle={(event) => setRulesOpen(event.currentTarget.open)}
+      >
+        <summary>{text.howToPlay}</summary>
+        <p className="muted">{text.rules(view.hitShootsAgain)}</p>
+      </details>
     </div>
   );
 }
