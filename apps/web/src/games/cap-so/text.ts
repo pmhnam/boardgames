@@ -38,7 +38,7 @@ export const CAP_SO_TEXT: Record<Locale, CapSoText> = {
     winner: (names) => `${names} thắng!`,
     tie: (names) => `Hoà: ${names}`,
     rules:
-      'Chọn hai số giống nhau hoặc cộng lại bằng 10, nằm ngang, dọc hoặc chéo và không bị số nào chắn ở giữa. Hàng ngang tính nối tiếp: cuối dòng nối với đầu dòng sau. Thêm số chép các số còn lại xuống cuối bàn. Ai nhiều cặp hơn thì thắng.',
+      'Chọn hai số giống nhau hoặc cộng lại bằng 10, nằm ngang, dọc hoặc chéo và không bị số nào chắn ở giữa. Hàng ngang tính nối tiếp: cuối dòng nối với đầu dòng sau. Thêm số đặt thêm vài dòng số ngẫu nhiên xuống cuối bàn. Ai nhiều cặp hơn thì thắng.',
     addsLabel: 'Số lần thêm số',
     addsOption: (count) => (count === 0 ? 'Không thêm' : `${count} lần`),
     cell: (value, row, col) => `Số ${value}, hàng ${row}, cột ${col}`,
@@ -61,7 +61,7 @@ export const CAP_SO_TEXT: Record<Locale, CapSoText> = {
     winner: (names) => `${names} wins!`,
     tie: (names) => `A tie: ${names}`,
     rules:
-      'Pick two numbers that are equal or add up to 10, lined up across, down or diagonally with no number between them. Rows run on: the end of one row joins the start of the next. Adding numbers copies those left onto the end of the board. Most pairs wins.',
+      'Pick two numbers that are equal or add up to 10, lined up across, down or diagonally with no number between them. Rows run on: the end of one row joins the start of the next. Adding numbers puts a few rows of random numbers on the end of the board. Most pairs wins.',
     addsLabel: 'Adds allowed',
     addsOption: (count) => (count === 0 ? 'None' : String(count)),
     cell: (value, row, col) => `${value}, row ${row}, column ${col}`,

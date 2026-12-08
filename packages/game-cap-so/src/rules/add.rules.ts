@@ -1,7 +1,14 @@
+import type { SeededRandom } from '@bgp/game-core';
 import type { Cell } from '../domain/board.js';
 
-/** The board with every number still on it copied, in reading order, onto its end. */
-export function appendRemaining(cells: readonly Cell[]): Cell[] {
-  const remaining = cells.filter((cell): cell is number => cell !== null);
-  return [...cells, ...remaining];
+/** The board with `rows` full rows of new numbers, each drawn from `digits`, on its end. */
+export function appendRows(
+  cells: readonly Cell[],
+  columns: number,
+  rows: number,
+  digits: readonly number[],
+  random: SeededRandom,
+): Cell[] {
+  const added = Array.from({ length: rows * columns }, () => random.pick(digits));
+  return [...cells, ...added];
 }

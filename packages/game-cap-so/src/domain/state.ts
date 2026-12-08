@@ -22,6 +22,13 @@ export interface CapSoState {
   scores: Record<string, number>;
   activePlayerId: string;
 
+  /** Copied from the config: the digits new numbers are drawn from. */
+  digits: number[];
+  /** Copied from the config: rows of new numbers each add puts on the board. */
+  addRows: number;
+  /** Hidden. With `moveCount`, the source of the numbers each add draws. */
+  seed: string;
+
   /** Adds the whole table still has. */
   addsLeft: number;
   lastMove: CapSoLastMove | null;

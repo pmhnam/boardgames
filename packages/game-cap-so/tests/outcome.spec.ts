@@ -31,10 +31,10 @@ describe('the end of a match', () => {
   });
 
   it('ends after the last add if that still leaves nothing to pair', () => {
-    // 1 2 3 on a board five wide becomes 1 2 3 1 2 / 3: nothing lines up with its match.
-    const state = stateFromRows(['123'], { columns: 5, addsLeft: 1 });
+    // A column of 1, 2 gains a 3: no two of them are equal or make ten.
+    const state = stateFromRows(['1', '2'], { columns: 1, addsLeft: 1, digits: [3], addRows: 1 });
     const end = engine.applyAction(state, { type: 'ADD_NUMBERS' }, context(P1));
-    expect(end.cells).toEqual([1, 2, 3, 1, 2, 3]);
+    expect(end.cells).toEqual([1, 2, 3]);
     expect(end.phase).toBe('FINISHED');
     expect(end.winnerPlayerIds).toEqual([P1, P2]);
   });

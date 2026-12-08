@@ -8,6 +8,8 @@ export interface CapSoConfig {
   initialCount: number;
   /** The digits the starting numbers are drawn from, each equally likely. */
   digits: number[];
+  /** How many rows of new random numbers each add puts on the end of the board. */
+  addRows: number;
   /** How many times the table may add numbers, unless the host picks otherwise. */
   defaultAdds: number;
   /** The most a host may pick. */
@@ -23,6 +25,7 @@ export const DEFAULT_CAP_SO_CONFIG: CapSoConfig = {
   columns: 9,
   initialCount: 27,
   digits: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  addRows: 2,
   defaultAdds: 5,
   maxAdds: 8,
 };
@@ -31,7 +34,8 @@ export const MIN_COLUMNS = 3;
 export const MAX_COLUMNS = 12;
 export const MIN_INITIAL_COUNT = 2;
 export const MAX_INITIAL_COUNT = 200;
-/** Each add can double the board, so this keeps the longest board bounded. */
+export const MIN_ADD_ROWS = 1;
+export const MAX_ADD_ROWS = 5;
 export const ADDS_CEILING = 10;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -44,7 +48,7 @@ function isIntIn(value: unknown, min: number, max: number): value is number {
 
 export function parseConfig(raw: unknown): ParseConfigResult<CapSoConfig> {
   if (!isRecord(raw)) return { ok: false, message: 'Config must be an object.' };
-  const { columns, initialCount, digits, defaultAdds, maxAdds } = raw;
+  const { columns, initialCount, digits, addRows, defaultAdds, maxAdds } = raw;
 
   if (!isIntIn(columns, MIN_COLUMNS, MAX_COLUMNS)) {
     return {
@@ -66,6 +70,12 @@ export function parseConfig(raw: unknown): ParseConfigResult<CapSoConfig> {
   ) {
     return { ok: false, message: 'digits must be a non-empty list of distinct digits 1 to 9.' };
   }
+  if (!isIntIn(addRows, MIN_ADD_ROWS, MAX_ADD_ROWS)) {
+    return {
+      ok: false,
+      message: `addRows must be an integer from ${MIN_ADD_ROWS} to ${MAX_ADD_ROWS}.`,
+    };
+  }
   if (!isIntIn(maxAdds, 0, ADDS_CEILING)) {
     return { ok: false, message: `maxAdds must be an integer from 0 to ${ADDS_CEILING}.` };
   }
@@ -79,6 +89,7 @@ export function parseConfig(raw: unknown): ParseConfigResult<CapSoConfig> {
       columns,
       initialCount,
       digits: [...(digits as number[])],
+      addRows,
       defaultAdds,
       maxAdds,
     },

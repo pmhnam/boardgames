@@ -8,7 +8,7 @@ import { isFinished } from '../rules/outcome.rules.js';
 export function createInitialState(
   input: CreateInitialStateInput<CapSoConfig, CapSoSettings>,
 ): CapSoState {
-  const { columns, initialCount, digits } = input.config;
+  const { columns, initialCount, digits, addRows } = input.config;
   if (input.players.length < MIN_PLAYERS || input.players.length > MAX_PLAYERS) {
     throw new GameRuleError(
       'INVALID_PLAYER_COUNT',
@@ -32,6 +32,9 @@ export function createInitialState(
     playerIds,
     scores: Object.fromEntries(playerIds.map((playerId) => [playerId, 0])),
     activePlayerId: setup.startingPlayerId,
+    digits: [...digits],
+    addRows,
+    seed: input.seed,
     addsLeft,
     lastMove: null,
     moveCount: 0,

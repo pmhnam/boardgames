@@ -74,14 +74,36 @@ describe('taking a pair', () => {
 });
 
 describe('adding numbers', () => {
-  it('copies the numbers left, in reading order, onto the end and uses up one add', () => {
-    const state = stateFromRows(['1.23', '4.'], { addsLeft: 2 });
+  it('puts addRows full rows of new numbers on the end and uses up one add', () => {
+    const state = stateFromRows(['1.23', '4.'], { addsLeft: 2, addRows: 2 });
     const next = engine.applyAction(state, add, context(P1));
-    expect(next.cells).toEqual([...cellsFrom(['1.23', '4.']), 1, 2, 3, 4]);
+    expect(next.cells.slice(0, 6)).toEqual(cellsFrom(['1.23', '4.']));
+    expect(next.cells).toHaveLength(6 + 2 * W);
     expect(next.addsLeft).toBe(1);
     expect(next.activePlayerId).toBe(P2);
     expect(next.lastMove).toEqual({ kind: 'ADD', playerId: P1, from: 6 });
     expect(next.scores[P1]).toBe(0);
+  });
+
+  it('follows the addRows it was set up with', () => {
+    const next = engine.applyAction(stateFromRows(board, { addRows: 1 }), add, context(P1));
+    expect(next.cells).toHaveLength(board.length * W + W);
+  });
+
+  it('draws the new numbers only from the digits', () => {
+    const state = stateFromRows(board, { digits: [3, 7], addRows: 5 });
+    const added = engine.applyAction(state, add, context(P1)).cells.slice(board.length * W);
+    expect(added.every((cell) => cell === 3 || cell === 7)).toBe(true);
+    expect(new Set(added)).toEqual(new Set([3, 7]));
+  });
+
+  it('draws the same numbers from the same state, and fresh ones on a later add', () => {
+    const state = stateFromRows(board, { addRows: 5 });
+    const first = engine.applyAction(state, add, context(P1));
+    expect(engine.applyAction(state, add, context(P1)).cells).toEqual(first.cells);
+    const second = engine.applyAction(first, add, context(P2));
+    const firstAdded = first.cells.slice(board.length * W);
+    expect(second.cells.slice(first.cells.length)).not.toEqual(firstAdded);
   });
 
   it('is allowed while pairs remain, costing the turn', () => {

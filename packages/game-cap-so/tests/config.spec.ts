@@ -22,6 +22,9 @@ describe('parseConfig', () => {
     ['no digits', { ...DEFAULT_CAP_SO_CONFIG, digits: [] }],
     ['a digit out of range', { ...DEFAULT_CAP_SO_CONFIG, digits: [0, 1] }],
     ['a repeated digit', { ...DEFAULT_CAP_SO_CONFIG, digits: [1, 1, 2] }],
+    ['no add rows', { ...DEFAULT_CAP_SO_CONFIG, addRows: 0 }],
+    ['too many add rows', { ...DEFAULT_CAP_SO_CONFIG, addRows: 6 }],
+    ['missing add rows', { ...DEFAULT_CAP_SO_CONFIG, addRows: undefined }],
     ['too many adds', { ...DEFAULT_CAP_SO_CONFIG, maxAdds: 11 }],
     ['default above max', { ...DEFAULT_CAP_SO_CONFIG, defaultAdds: 9, maxAdds: 8 }],
   ])('rejects %s', (_label, raw) => {
@@ -61,6 +64,7 @@ describe('a non-default config', () => {
     columns: 6,
     initialCount: 18,
     digits: [1, 9, 5],
+    addRows: 1,
     defaultAdds: 2,
     maxAdds: 3,
   };
@@ -77,6 +81,8 @@ describe('a non-default config', () => {
     expect(state.cells).toHaveLength(18);
     expect(state.cells.every((cell) => cell === 1 || cell === 9 || cell === 5)).toBe(true);
     expect(state.addsLeft).toBe(3);
+    expect(state.addRows).toBe(1);
+    expect(state.digits).toEqual([1, 9, 5]);
   });
 
   it('plays to the end', () => {

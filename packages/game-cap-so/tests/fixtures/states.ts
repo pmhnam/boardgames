@@ -18,13 +18,16 @@ export function stateFromRows(
 ): CapSoState {
   return deepFreeze({
     id: 'fixture',
-    engineVersion: 1,
+    engineVersion: 2,
     phase: 'PLAYING',
     columns: rows[0]?.length ?? 9,
     cells: cellsFrom(rows),
     playerIds: [P1, P2],
     scores: { [P1]: 0, [P2]: 0 },
     activePlayerId: P1,
+    digits: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    addRows: 2,
+    seed: 'fixture-seed',
     addsLeft: 3,
     lastMove: null,
     moveCount: 0,
