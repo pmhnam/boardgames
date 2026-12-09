@@ -86,6 +86,7 @@ export class MatchesService {
       seed,
       config: current.config,
       settings,
+      now: now.toISOString(),
     });
 
     await this.matches.create({
@@ -173,6 +174,7 @@ export class MatchesService {
     players: MatchPlayerRecord[] = [],
   ): GameStateMessage {
     const { engine } = this.registry.getForMatch(match);
+    const deadline = match.status === 'playing' ? engine.getDeadline?.(match.state) : null;
     return {
       gameId: match.id,
       gameType: match.gameType,
@@ -181,6 +183,8 @@ export class MatchesService {
       viewerPlayerId: viewer.type === 'player' ? viewer.playerId : null,
       state: engine.getPublicView(match.state, viewer),
       autoplay: this.controlMessage(match.id, players).players,
+      ...(deadline ? { deadline: { at: deadline.at, playerId: deadline.playerId } } : {}),
+      serverNow: new Date().toISOString(),
     };
   }
 
@@ -249,6 +253,7 @@ export class MatchesService {
       seed: match.randomSeed,
       config: current.config,
       settings: this.parseSettings(engine, match.settings, current.config),
+      now: (match.startedAt ?? match.createdAt).toISOString(),
     });
     const frames: ReplayFrameDto[] = [
       { version: 0, action: null, state: engine.getPublicView(state, spectator) },

@@ -62,6 +62,9 @@ importers:
       '@bgp/game-harmonies':
         specifier: workspace:*
         version: link:../../packages/game-harmonies
+      '@bgp/game-noi-tu':
+        specifier: workspace:*
+        version: link:../../packages/game-noi-tu
       '@bgp/game-o-an-quan':
         specifier: workspace:*
         version: link:../../packages/game-o-an-quan
@@ -177,6 +180,9 @@ importers:
       '@bgp/game-harmonies':
         specifier: workspace:*
         version: link:../../packages/game-harmonies
+      '@bgp/game-noi-tu':
+        specifier: workspace:*
+        version: link:../../packages/game-noi-tu
       '@bgp/game-o-an-quan':
         specifier: workspace:*
         version: link:../../packages/game-o-an-quan
@@ -329,6 +335,16 @@ importers:
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
 
   packages/game-harmonies:
+    dependencies:
+      '@bgp/game-core':
+        specifier: workspace:*
+        version: link:../game-core
+    devDependencies:
+      vitest:
+        specifier: ^5.0.3
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
+
+  packages/game-noi-tu:
     dependencies:
       '@bgp/game-core':
         specifier: workspace:*

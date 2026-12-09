@@ -34,7 +34,8 @@ is the one to read for secret roles, players acting at the same time, and elimin
 `packages/game-avalon` for the same without bots, and sides that win together;
 `packages/game-catan` for dice rolled during the match and answers given out of turn;
 `packages/game-bang` for hands of cards, and actions that put the turn on hold until another
-player has answered.
+player has answered; `packages/game-noi-tu` for a clock on every turn, and a large word list
+bundled with the engine.
 
 ```text
 packages/game-<name>/src/
@@ -80,6 +81,11 @@ Rules for engine code:
 - The platform does not check whose turn it is: `validateAction` does. A player who must answer
   out of turn (a discard, a reply to an offer) is accepted there, listed in
   `getCurrentPlayerIds`, and given their own `legal` in the view, not only the active player.
+- A turn or phase with a time limit: implement the optional `getDeadline`, returning the time
+  it ends (stored in the state, computed from `context.now`, or setup's `now` for the first
+  turn), the player it is charged to, and the action the server should apply then. Make that
+  action refuse itself before the time is up. The server keeps the clock and the client is sent
+  it; see `packages/game-noi-tu` and "Time limits" in `architecture.md`.
 - Never iterate a record keyed by player: the database stores state as `jsonb`, which does not
   keep key order, so a state loaded back would be walked differently. Walk the seat order.
 

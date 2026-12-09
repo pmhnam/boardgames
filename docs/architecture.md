@@ -148,6 +148,24 @@ package and import nothing from the platform.
   the first question and given back after two idle minutes; one that will not answer in fifteen
   seconds is ended. If it cannot be started at all, strategies run on the main thread instead.
 
+## Time limits
+
+A game with a clock implements the optional `engine.getDeadline(state)`: when the time limit
+running now ends, whose it is, and the action to apply then (Nối Từ's `TIMEOUT`). The engine
+derives the time from its state, which it set from `context.now` or from setup's `now` (the
+match's start, also passed on replay), so the clock replays like everything else.
+
+- **The server keeps it.** `DeadlineRunnerService` (`modules/deadlines`) holds one timer per
+  match, set again on `match.started` and `match.state-changed` and dropped on
+  `match.finished`. On boot it times every match in progress of a game that has deadlines.
+- **It acts through the same pipeline.** When the timer fires,
+  `GameActionService.executeOnDeadline` reads the match, asks the engine again, and applies the
+  action for the named player only if the deadline is due on that very version. The request id
+  is `deadline:<match>:<version>`, so retries, restarts and a second server land it once. The
+  engine must also refuse the action before it is due.
+- **Clients count down, never decide.** `GameStateMessage` carries `deadline` and `serverNow`;
+  `useCountdown` corrects for the device's clock. A client never sends the timeout itself.
+
 ## Realtime
 
 One Socket.IO connection per signed-in user, authenticated in the handshake.

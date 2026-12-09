@@ -66,6 +66,7 @@ packages/
   game-o-an-quan/      Ô Ăn Quan: sowing pebbles round a chalked board, with a host-chosen quan non rule
   game-tim-so/         Tìm Số: a race to find 1, 2, 3… on a sheet of scattered numbers
   game-ban-tau/        Bắn Tàu: hide a fleet on a grid and sink the other player's first
+  game-noi-tu/         Nối Từ: chain two-syllable Vietnamese words against the clock
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -216,6 +217,18 @@ whole enemy fleet first wins. The host picks whether a hit earns another shot. B
 fleet's ship lengths are config. Bots hide their fleet at random; **Dễ** fires anywhere,
 **Thường** finishes off a ship it has hit and otherwise searches a checkerboard, **Khó** fires
 where the ships still afloat are most likely to be.
+
+**Nối Từ** (2–8 players) is the word-chain game: in turn, each player says a two-syllable word
+that starts with the last syllable of the word before (con mèo → mèo con → con cá), against a
+clock the host sets per turn and the server keeps. A word may be said once per match. Words in
+the bundled dictionary (Viet74K, GPL-2.0, filtered to two-syllable words) count at once; any
+other is put to the rest of the table's vote, and a refused speaker carries on, dictionary words
+only. Running out of time or giving up puts a player out, and the next starts from a freshly
+drawn word; the last one left wins. Turn lengths, the vote's length and words to add to or strike
+from the dictionary are config. Bots know the dictionary: **Dễ** picks any word and now and then
+blanks, **Thường** picks any, **Khó** picks the word that leaves the next player fewest ways on.
+On a vote, Dễ and Thường accept a word whose two syllables are real ones (the dictionary lacks
+many everyday pairs such as "con mèo"); Khó accepts only dictionary words.
 
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.

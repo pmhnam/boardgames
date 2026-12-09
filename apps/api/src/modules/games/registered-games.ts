@@ -8,6 +8,7 @@ import { BangGame } from '@bgp/game-bang';
 import { CrewTricksGame } from '@bgp/game-crew-tricks';
 import { GridClaimGame } from '@bgp/game-demo';
 import { HarmoniesGame } from '@bgp/game-harmonies';
+import { NoiTuGame } from '@bgp/game-noi-tu';
 import { OAnQuanGame } from '@bgp/game-o-an-quan';
 import { SplendorGame } from '@bgp/game-splendor';
 import { TimSoGame } from '@bgp/game-tim-so';
@@ -27,5 +28,6 @@ export const registeredGames: GameModule[] = [
   OAnQuanGame,
   TimSoGame,
   BanTauGame,
+  NoiTuGame,
   GridClaimGame,
 ];

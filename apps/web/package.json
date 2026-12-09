@@ -20,6 +20,7 @@
     "@bgp/game-crew-tricks": "workspace:*",
     "@bgp/game-demo": "workspace:*",
     "@bgp/game-harmonies": "workspace:*",
+    "@bgp/game-noi-tu": "workspace:*",
     "@bgp/game-o-an-quan": "workspace:*",
     "@bgp/game-splendor": "workspace:*",
     "@bgp/game-tim-so": "workspace:*",

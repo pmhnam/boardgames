@@ -5,6 +5,7 @@ import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { BotsModule } from './modules/bots/bots.module.js';
+import { DeadlinesModule } from './modules/deadlines/deadlines.module.js';
 import { GamesModule } from './modules/games/games.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MusicModule } from './modules/music/music.module.js';
@@ -29,6 +30,7 @@ import { VoiceModule } from './modules/voice/voice.module.js';
     VoiceModule,
     MusicModule,
     BotsModule,
+    DeadlinesModule,
     AdminModule,
   ],
 })

@@ -11,7 +11,7 @@ import {
 } from '../../common/events/platform-events.js';
 import type { OpaqueGameState } from '../../infrastructure/database/schema.js';
 import { GameRegistry } from '../games/game-registry.js';
-import { MatchRepository, type MatchRecord } from './match.repository.js';
+import { MatchRepository, type MatchPlayerRecord, type MatchRecord } from './match.repository.js';
 
 export interface AbandonMatchCommand {
   matchId: string;
@@ -33,6 +33,31 @@ export interface ExecuteGameActionCommand {
   automation?: { controlVersion: number };
 }
 
+export interface ExecuteDeadlineCommand {
+  matchId: string;
+  /** The version whose deadline is due: a match that moved on since has a new one. */
+  expectedVersion: number;
+  now: Date;
+}
+
+interface ApplyInput {
+  match: MatchRecord;
+  players: MatchPlayerRecord[];
+  player: MatchPlayerRecord;
+  requestId: string;
+  /** Untrusted until parsed. */
+  action: unknown;
+  now: Date;
+  /** Who sent it, for the log; null when the platform acted on a deadline. */
+  userId: string | null;
+  control: { automated: boolean; version: number };
+}
+
+/** One request id per version: a deadline can only fall due once on any version. */
+export function deadlineRequestId(matchId: string, version: number): string {
+  return `deadline:${matchId}:${version}`;
+}
+
 /**
  * The single pipeline every game mutation goes through, for humans and (later) bots alike.
  * Knows nothing about any specific game: rules live behind the engine.
@@ -48,8 +73,6 @@ export class GameActionService {
   ) {}
 
   async execute(command: ExecuteGameActionCommand): Promise<GameActionAccepted> {
-    const startedAt = performance.now();
-
     // None of the three depends on another, so they are asked for together.
     const [match, players, repeated] = await Promise.all([
       this.matches.findById(command.matchId),
@@ -80,9 +103,68 @@ export class GameActionService {
       throw this.versionConflict(match.stateVersion);
     }
 
+    return this.apply({
+      match,
+      players,
+      player,
+      requestId: command.requestId,
+      action: command.action,
+      now: command.now,
+      userId: command.userId,
+      control: { automated: Boolean(command.automation), version: player.controlVersion },
+    });
+  }
+
+  /**
+   * Applies the action an engine declared for when its clock runs out, if the clock has run
+   * out on this very version. The actor is the player the engine names, under whatever control
+   * their seat has now. The request id is derived from the version, so however many times this
+   * is called (a retry, a restart, two servers) it lands once.
+   */
+  async executeOnDeadline(command: ExecuteDeadlineCommand): Promise<GameActionAccepted | null> {
+    const [match, players] = await Promise.all([
+      this.matches.findById(command.matchId),
+      this.matches.listPlayers(command.matchId),
+    ]);
+    if (!match) throw new AppError(ErrorCodes.MatchNotFound, 'Match not found.', 404);
+    if (match.status !== 'playing') throw this.notPlaying();
+    if (match.stateVersion !== command.expectedVersion) {
+      throw this.versionConflict(match.stateVersion);
+    }
+    const { engine } = this.registry.getForMatch(match);
+    const deadline = engine.getDeadline?.(match.state);
+    if (!deadline || Date.parse(deadline.at) > command.now.getTime()) return null;
+
+    const player = players.find((candidate) => candidate.playerId === deadline.playerId);
+    if (!player) throw new Error(`Deadline names ${deadline.playerId}, who is not seated`);
+    const requestId = deadlineRequestId(match.id, match.stateVersion);
+    if (await this.matches.hasAction(match.id, requestId)) {
+      return { gameId: match.id, requestId, version: match.stateVersion, duplicate: true };
+    }
+
+    return this.apply({
+      match,
+      players,
+      player,
+      requestId,
+      action: deadline.action,
+      now: command.now,
+      userId: null,
+      control: {
+        automated: player.botLevel !== null || player.autoplayLevel !== null,
+        version: player.controlVersion,
+      },
+    });
+  }
+
+  /** Parse, validate, apply and save: the part every way of acting shares. */
+  private async apply(input: ApplyInput): Promise<GameActionAccepted> {
+    const { match, players, player } = input;
+    const command = { matchId: match.id, requestId: input.requestId, now: input.now };
+    const startedAt = performance.now();
     const { engine } = this.registry.getForMatch(match);
 
-    const parsed = engine.parseAction(command.action);
+    const parsed = engine.parseAction(input.action);
     if (!parsed.ok) throw new AppError(ErrorCodes.InvalidAction, parsed.message, 400);
 
     const context = {
@@ -129,7 +211,7 @@ export class GameActionService {
       status: saved.status,
       result: saved.result,
       finishedAt: saved.finishedAt,
-      control: { automated: Boolean(command.automation), version: player.controlVersion },
+      control: input.control,
     });
 
     if (outcome === 'duplicate_request') {
@@ -149,7 +231,7 @@ export class GameActionService {
       requestId: command.requestId,
       gameId: match.id,
       gameType: match.gameType,
-      userId: command.userId,
+      userId: input.userId,
       playerId: player.playerId,
       actionType,
       stateVersion: nextVersion,
@@ -199,7 +281,7 @@ export class GameActionService {
   }
 
   private accepted(
-    command: ExecuteGameActionCommand,
+    command: { matchId: string; requestId: string },
     version: number,
     duplicate: boolean,
   ): GameActionAccepted {

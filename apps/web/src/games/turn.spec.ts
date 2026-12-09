@@ -7,6 +7,7 @@ import type { CatanView } from '@bgp/game-catan';
 import type { CrewTricksView } from '@bgp/game-crew-tricks';
 import type { GridClaimView } from '@bgp/game-demo';
 import type { HarmoniesView } from '@bgp/game-harmonies';
+import type { NoiTuView } from '@bgp/game-noi-tu';
 import type { OAnQuanView } from '@bgp/game-o-an-quan';
 import type { SplendorView } from '@bgp/game-splendor';
 import type { TimSoView } from '@bgp/game-tim-so';
@@ -21,6 +22,7 @@ import { awaitsCatanViewer } from './catan/turn';
 import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
+import { awaitsNoiTuViewer } from './noi-tu/turn';
 import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { awaitsSplendorViewer } from './splendor/turn';
 import { awaitsTimSoViewer } from './tim-so/turn';
@@ -109,6 +111,18 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsTimSoViewer(timSo('PLAYING'), 'p2')).toBe(true);
     expect(awaitsTimSoViewer(timSo('PLAYING'), 'p3')).toBe(false);
     expect(awaitsTimSoViewer(timSo('FINISHED'), 'p1')).toBe(false);
+  });
+
+  it('noi-tu waits on the speaker, or on voters who have not voted yet', () => {
+    const noiTu = (phase: string, vote: unknown = null) =>
+      view<NoiTuView>({ phase, speakerId: 'p1', vote });
+    expect(awaitsNoiTuViewer(noiTu('SAYING'), 'p1')).toBe(true);
+    expect(awaitsNoiTuViewer(noiTu('SAYING'), 'p2')).toBe(false);
+    const voting = noiTu('VOTING', { voterIds: ['p2', 'p3'], votedIds: ['p2'] });
+    expect(awaitsNoiTuViewer(voting, 'p1')).toBe(false);
+    expect(awaitsNoiTuViewer(voting, 'p2')).toBe(false);
+    expect(awaitsNoiTuViewer(voting, 'p3')).toBe(true);
+    expect(awaitsNoiTuViewer(noiTu('FINISHED'), 'p1')).toBe(false);
   });
 
   it('cap-so waits on whoever holds the turn, until it is over', () => {

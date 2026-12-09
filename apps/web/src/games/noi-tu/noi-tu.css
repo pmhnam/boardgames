@@ -1,0 +1,234 @@
+/* A word chain: the syllable to follow up front, the clock beneath it, the chain growing below. */
+
+.noi-tu {
+  --noi-ink: var(--text);
+  --noi-start: color-mix(in srgb, var(--muted) 18%, var(--surface));
+  --noi-link: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --noi-latest: color-mix(in srgb, var(--spark) 35%, var(--surface));
+}
+
+.noi-prompt {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  text-align: center;
+}
+
+.noi-prompt.mine {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.noi-prompt-who {
+  font-weight: 600;
+}
+
+.noi-prompt-syllable {
+  font-size: var(--text-xl);
+}
+
+.noi-prompt-syllable strong {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 9vw, 3.4rem);
+  line-height: 1.1;
+}
+
+.noi-clock {
+  position: relative;
+  height: 1.6rem;
+  overflow: hidden;
+  background: var(--ground);
+  border-radius: var(--radius-pill);
+}
+
+.noi-clock-bar {
+  position: absolute;
+  inset: 0;
+  background: var(--success);
+  transform-origin: left center;
+  transition: transform 0.1s linear;
+}
+
+.noi-clock.urgent .noi-clock-bar {
+  background: var(--danger);
+}
+
+.noi-clock-text {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.6rem;
+}
+
+.noi-outcome {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-xl);
+  background: var(--noi-latest);
+  border-radius: var(--radius-lg);
+}
+
+.noi-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.noi-player {
+  display: grid;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.noi-player.speaking {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.noi-player.out {
+  opacity: 0.55;
+}
+
+.noi-player.out .noi-player-name {
+  text-decoration: line-through;
+}
+
+.noi-player.winner {
+  border-color: var(--spark);
+  background: var(--noi-latest);
+}
+
+.noi-player-name {
+  font-weight: 600;
+}
+
+.noi-vote {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: color-mix(in srgb, var(--warning) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, var(--border));
+  border-radius: var(--radius-md);
+}
+
+.noi-verdict.accepted {
+  color: var(--success);
+}
+
+.noi-verdict.refused {
+  color: var(--danger);
+}
+
+.noi-say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+
+.noi-say-field {
+  display: flex;
+  flex: 1 1 14rem;
+  align-items: center;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.noi-say-field:focus-within {
+  border-color: var(--accent);
+}
+
+.noi-say-prefix {
+  padding: 0 var(--space-2) 0 var(--space-3);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  white-space: nowrap;
+}
+
+.noi-say-field input {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-lg);
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.noi-give-up {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.noi-chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 18rem;
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  list-style: none;
+  background: var(--ground);
+  border-radius: var(--radius-md);
+}
+
+.noi-link {
+  display: grid;
+  padding: var(--space-1) var(--space-3);
+  background: var(--noi-link);
+  border-radius: var(--radius-md);
+}
+
+.noi-link.start {
+  background: var(--noi-start);
+  font-style: italic;
+}
+
+.noi-link.latest {
+  background: var(--noi-latest);
+  animation: noi-arrive 0.35s var(--ease-spring);
+}
+
+.noi-link-word {
+  font-weight: 600;
+}
+
+.noi-link-who {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.noi-rules {
+  font-size: var(--text-sm);
+}
+
+@keyframes noi-arrive {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noi-link.latest {
+    animation: none;
+  }
+
+  .noi-clock-bar {
+    transition: none;
+  }
+}

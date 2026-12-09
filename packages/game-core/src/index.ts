@@ -2,6 +2,7 @@ export type { GameId, PlayerId, UserId } from './contracts/ids.js';
 export type {
   CreateInitialStateInput,
   GameActionContext,
+  GameDeadline,
   GameEngine,
   GameResult,
   GameStatus,

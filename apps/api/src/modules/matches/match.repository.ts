@@ -254,6 +254,17 @@ export class MatchRepository {
       .orderBy(asc(matchActions.sequence));
   }
 
+  /** Matches in progress of the given games, with the state they are at. */
+  async listPlayingOfTypes(gameTypes: string[]): Promise<MatchRecord[]> {
+    if (gameTypes.length === 0) return [];
+    return this.connection.db
+      .select()
+      .from(matches)
+      .where(
+        and(eq(matches.status, 'playing'), inArray(matches.gameType, gameTypes), retainedMatch()),
+      );
+  }
+
   /** Matches in progress that have a computer player: the ones that may be waiting on one. */
   listPlayingWithBots(): Promise<string[]> {
     return this.connection.db

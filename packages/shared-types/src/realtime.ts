@@ -67,6 +67,19 @@ export interface GameStateMessage<TView = unknown> {
   state: TView;
   /** Control metadata, not engine state. Absent in replay frames. */
   autoplay?: PlayerAutoplayDto[];
+  /**
+   * The time limit running now, for games with a clock: when it runs out and whose it is.
+   * Absent when none runs, and in replay frames.
+   */
+  deadline?: GameDeadlineDto;
+  /** The server's clock when the message was built, so a client can correct its own. */
+  serverNow?: string;
+}
+
+export interface GameDeadlineDto {
+  /** ISO timestamp. */
+  at: string;
+  playerId: string;
 }
 
 export interface GameAutoplayMessage {

@@ -14,6 +14,9 @@ import { CrewTricksSettingsForm, describeCrewTricksSettings } from './crew-trick
 import { awaitsCrewTricksViewer } from './crew-tricks/turn';
 import { awaitsGridClaimViewer } from './grid-claim/turn';
 import { HarmoniesSettingsForm, describeHarmoniesSettings } from './harmonies/SettingsForm';
+import { NoiTuSettingsForm, describeNoiTuSettings } from './noi-tu/SettingsForm';
+import { noiTuRuleText } from './noi-tu/text';
+import { NOI_TU_OVERTAKEN_RULES, awaitsNoiTuViewer } from './noi-tu/turn';
 import { awaitsHarmoniesViewer } from './harmonies/turn';
 import { BanTauSettingsForm, describeBanTauSettings } from './ban-tau/SettingsForm';
 import { awaitsBanTauViewer } from './ban-tau/turn';
@@ -230,6 +233,26 @@ const definitions: GameUiDefinition[] = [
     // Everyone is after the same number: whoever loses the race is refused, not at fault.
     resendOnConflict: true,
     overtakenRules: TIM_SO_OVERTAKEN_RULES,
+  },
+  {
+    gameType: 'noi-tu',
+    card: {
+      icon: '🔗',
+      hue: 160,
+      tagline: {
+        vi: 'Nối từ hai tiếng theo vòng, bí từ hay hết giờ là bị loại.',
+        en: 'Chain two-syllable Vietnamese words round the table; stall and you are out.',
+      },
+    },
+    ...onDemand(() => import('./noi-tu/GameView').then((module) => module.NoiTuGameView)),
+    awaitsViewer: awaitsNoiTuViewer,
+    SettingsForm: NoiTuSettingsForm,
+    describeSettings: describeNoiTuSettings,
+    ruleText: noiTuRuleText,
+    supportsAutoplay: true,
+    // Everyone votes at once on a word the dictionary lacks.
+    resendOnConflict: true,
+    overtakenRules: NOI_TU_OVERTAKEN_RULES,
   },
   {
     gameType: 'ban-tau',

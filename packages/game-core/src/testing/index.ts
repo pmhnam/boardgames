@@ -17,7 +17,12 @@ export function seats(count: number): PlayerSeat[] {
 export interface ScriptedAction<TAction> {
   playerId: string;
   action: TAction;
+  /** When the action is sent. Defaults to the match's start. */
+  now?: string;
 }
+
+/** The clock every helper here starts a match at, unless told otherwise. */
+export const TEST_START = '2000-01-01T00:00:00.000Z';
 
 function defaultSettings<TConfig, TSettings>(
   engine: Pick<GameEngine<unknown, unknown, TConfig, TSettings>, 'parseSettings' | 'gameType'>,
@@ -42,6 +47,8 @@ export function runMatch<TState, TAction, TConfig, TSettings>(
     config?: TConfig;
     /** Defaults to what the engine gives a room created without settings. */
     settings?: TSettings;
+    /** When the match starts. Defaults to `TEST_START`. */
+    now?: string;
   },
 ): TState {
   const config = input.config ?? engine.defaultConfig;
@@ -52,6 +59,7 @@ export function runMatch<TState, TAction, TConfig, TSettings>(
       seed: input.seed,
       config,
       settings: input.settings ?? defaultSettings(engine, config),
+      now: input.now ?? TEST_START,
     }),
   );
   input.actions.forEach((step, index) => {
@@ -59,7 +67,7 @@ export function runMatch<TState, TAction, TConfig, TSettings>(
       engine.applyAction(state, step.action, {
         actorPlayerId: step.playerId,
         requestId: `req-${index}`,
-        now: '2000-01-01T00:00:00.000Z',
+        now: step.now ?? input.now ?? TEST_START,
       }),
     );
   });
@@ -101,6 +109,7 @@ export function playBotMatch<TState, TAction, TConfig, TSettings>(
       seed: input.seed,
       config,
       settings: input.settings ?? defaultSettings(engine, config),
+      now: TEST_START,
     }),
   );
 
@@ -124,7 +133,7 @@ export function playBotMatch<TState, TAction, TConfig, TSettings>(
     const context = {
       actorPlayerId: playerId,
       requestId: `bot-${actionCount}`,
-      now: '2000-01-01T00:00:00.000Z',
+      now: TEST_START,
     };
     const validation = engine.validateAction(state, parsed.action, context);
     if (!validation.valid) {

@@ -42,6 +42,24 @@ export interface CreateInitialStateInput<
   config: TConfig;
   /** The choices made for this one match (which map, which variant...), from `parseSettings`. */
   settings: TSettings;
+  /**
+   * ISO timestamp of the moment the match starts. The platform always supplies it (a replay
+   * passes the match's own start), for engines whose first turn has a deadline. Unit tests of
+   * engines that never read it may leave it out.
+   */
+  now?: string;
+}
+
+/**
+ * What an engine with time limits wants done when one runs out: `action` is applied for
+ * `playerId` through the usual pipeline once the clock passes `at`. The engine must still
+ * accept the action then, and should refuse it before `at` (it is handed `context.now`).
+ */
+export interface GameDeadline<TAction = unknown> {
+  /** ISO timestamp. */
+  at: string;
+  playerId: PlayerId;
+  action: TAction;
 }
 
 export type ParseSettingsResult<TSettings> =
@@ -121,6 +139,14 @@ export interface GameEngine<
   getGameStatus(state: Readonly<TState>): GameStatus;
 
   getCurrentPlayerIds(state: Readonly<TState>): PlayerId[];
+
+  /**
+   * For games with a clock. The next time limit the state sets, or null while none is running.
+   * The platform applies the deadline's action when it passes, as if that player had sent it.
+   * Derive `at` from times stored in the state (from `context.now` or setup's `now`), never
+   * from a clock. Games without time limits omit it.
+   */
+  getDeadline?(state: Readonly<TState>): GameDeadline<TAction> | null;
 
   /** Null until the game is finished. */
   getResult(state: Readonly<TState>): GameResult | null;
