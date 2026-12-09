@@ -17,6 +17,7 @@ function heard(patch: Partial<MusicState> = {}, receivedAtMs = 0) {
     roomId: 'room',
     current: track,
     queue: [],
+    history: [],
     playing: true,
     listeners: [],
     positionSec: 10,

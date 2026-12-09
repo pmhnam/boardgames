@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUEUE_FULL, RoomPlaylist } from './room-playlist.js';
+import { HISTORY_LENGTH, QUEUE_FULL, RoomPlaylist } from './room-playlist.js';
 
 const track = (id: string) => ({
   id,
@@ -134,5 +134,73 @@ describe('a room’s music', () => {
     const list = new RoomPlaylist(10);
     expect(list.view('room', 0).listeners).toEqual([]);
     expect(list.view('room', 0, ['Ann', 'Bo']).listeners).toEqual(['Ann', 'Bo']);
+  });
+
+  it('keeps what played in its history, the latest first, but not what was removed', () => {
+    const list = new RoomPlaylist(10);
+    for (const id of ['a', 'b', 'c', 'd']) list.add(track(id), 0);
+    list.ended('a', 1_000);
+    list.skip(2_000);
+    list.remove('c', 3_000);
+    expect(list.view('room', 3_000).history.map((t) => t.id)).toEqual(['b', 'a']);
+    expect(list.view('room', 3_000).current?.id).toBe('d');
+  });
+
+  it('keeps only so much history', () => {
+    const list = new RoomPlaylist(100);
+    for (let i = 0; i <= HISTORY_LENGTH + 5; i++) list.add(track(`t${i}`), 0);
+    for (let i = 0; i < HISTORY_LENGTH + 5; i++) list.skip(i);
+    const history = list.view('room', 0).history;
+    expect(history).toHaveLength(HISTORY_LENGTH);
+    expect(history[0]?.id).toBe(`t${HISTORY_LENGTH + 4}`);
+  });
+
+  it('moves a queued track to another place in the queue', () => {
+    const list = new RoomPlaylist(10);
+    for (const id of ['a', 'b', 'c', 'd']) list.add(track(id), 0);
+    const before = list.view('room', 0).revision;
+    list.move('d', 0);
+    expect(list.view('room', 0).queue.map((t) => t.id)).toEqual(['d', 'b', 'c']);
+    list.move('d', 99);
+    expect(list.view('room', 0).queue.map((t) => t.id)).toEqual(['b', 'c', 'd']);
+    expect(list.view('room', 0).revision).toBe(before + 2);
+  });
+
+  it('ignores a move of a track not in the queue, or to where it already is', () => {
+    const list = new RoomPlaylist(10);
+    for (const id of ['a', 'b', 'c']) list.add(track(id), 0);
+    const before = list.view('room', 0);
+    list.move('a', 0);
+    list.move('gone', 0);
+    list.move('b', 0);
+    expect(list.view('room', 0)).toEqual(before);
+  });
+
+  it('lines up a track from the history again under a new id', () => {
+    const list = new RoomPlaylist(10);
+    list.add(track('a'), 0);
+    list.add(track('b'), 0);
+    list.skip(1_000);
+    expect(list.replay('a', 'a2', 2_000)).toBe(true);
+    const state = list.view('room', 2_000);
+    expect(state.queue).toEqual([{ ...track('a'), id: 'a2' }]);
+    expect(list.replay('gone', 'x', 2_000)).toBe(false);
+  });
+
+  it('plays a replayed track at once when nothing else is on', () => {
+    const list = new RoomPlaylist(10);
+    list.add(track('a'), 0);
+    list.skip(1_000);
+    list.replay('a', 'a2', 2_000);
+    expect(list.view('room', 2_000)).toMatchObject({ current: { id: 'a2' }, playing: true });
+  });
+
+  it('will not replay into a full queue', () => {
+    const list = new RoomPlaylist(1);
+    list.add(track('a'), 0);
+    list.add(track('b'), 0);
+    list.skip(0);
+    list.add(track('c'), 0);
+    expect(list.replay('a', 'a2', 0)).toBe(QUEUE_FULL);
   });
 });

@@ -116,3 +116,22 @@ export function PlusIcon() {
     </Icon>
   );
 }
+
+export function GripIcon() {
+  return (
+    <Icon>
+      <path
+        className="dock-icon-dots"
+        d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"
+      />
+    </Icon>
+  );
+}
+
+export function ReplayIcon() {
+  return (
+    <Icon>
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" />
+    </Icon>
+  );
+}

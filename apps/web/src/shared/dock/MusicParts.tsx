@@ -1,4 +1,4 @@
-import type { ApiError, MusicCommand, MusicTrack } from '@bgp/shared-types';
+import type { ApiError, MusicCommand } from '@bgp/shared-types';
 import { useEffect, useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { errorText } from '../i18n/errors';
 import { useT, type Translate } from '../i18n/useT';
@@ -15,18 +15,8 @@ import {
   SpeakerIcon,
   TrashIcon,
 } from './icons';
-
-export function trackName(t: Translate, track: MusicTrack): string {
-  return track.title ?? t('music.untitled', { id: track.videoId });
-}
-
-function thumbnailOf(track: MusicTrack): string {
-  return `https://i.ytimg.com/vi/${encodeURIComponent(track.videoId)}/mqdefault.jpg`;
-}
-
-function Thumb({ track, className }: { track: MusicTrack; className: string }) {
-  return <img className={className} src={thumbnailOf(track)} alt="" loading="lazy" />;
-}
+import { Thumb, trackName } from './music-track';
+import { HistoryList, QueueList } from './MusicQueue';
 
 /**
  * Everything the bar and the panel share about the room's music: what plays, where it is up to,
@@ -112,6 +102,7 @@ export function useMusicDock() {
     current,
     playing,
     queue: heard?.state.queue ?? [],
+    history: heard?.state.history ?? [],
     listeners: heard?.state.listeners ?? [],
     progress,
     shownAt,
@@ -385,33 +376,9 @@ export function MusicPanel({
         {t('music.upNext')}
         {queue.length > 0 && <span className="dock-count">{queue.length}</span>}
       </h2>
-      {queue.length === 0 ? (
-        <p className="muted dock-empty">{t('music.queueEmpty')}</p>
-      ) : (
-        <ol className="dock-queue">
-          {queue.map((track, index) => (
-            <li key={track.id} className="dock-track">
-              <span className="dock-track-index muted">{index + 1}</span>
-              <Thumb track={track} className="dock-track-thumb" />
-              <span className="dock-track-text">
-                <span className="dock-ellipsis dock-track-title">{trackName(t, track)}</span>
-                <span className="muted dock-ellipsis">
-                  {t('music.addedBy', { name: track.addedBy })}
-                </span>
-              </span>
-              <button
-                type="button"
-                className="dock-button small danger-ghost"
-                aria-label={t('music.remove', { title: trackName(t, track) })}
-                title={t('music.remove', { title: trackName(t, track) })}
-                onClick={() => void music.send({ type: 'remove', trackId: track.id })}
-              >
-                <TrashIcon />
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
+      <QueueList music={music} />
+
+      <HistoryList music={music} />
 
       <p className="dock-footnote muted">
         <HeadphonesIcon />

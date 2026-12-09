@@ -14,6 +14,8 @@ export const musicControlSchema = z.object({
     z.object({ type: z.literal('seek'), positionSec: z.number().finite().min(0).max(86_400) }),
     z.object({ type: z.literal('skip') }),
     z.object({ type: z.literal('remove'), trackId }),
+    z.object({ type: z.literal('move'), trackId, toIndex: z.number().int().min(0).max(1_000) }),
+    z.object({ type: z.literal('replay'), trackId }),
     z.object({ type: z.literal('ended'), trackId }),
   ]),
 });

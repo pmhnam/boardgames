@@ -196,6 +196,8 @@ export interface MusicState {
   current: MusicTrack | null;
   /** What plays after the current track, in order. */
   queue: MusicTrack[];
+  /** What has played, the latest first: tracks that finished or were skipped, not removed ones. */
+  history: MusicTrack[];
   playing: boolean;
   /** Who is playing it in their browser right now, each named once however many tabs they use. */
   listeners: string[];
@@ -212,6 +214,10 @@ export type MusicCommand =
   | { type: 'seek'; positionSec: number }
   | { type: 'skip' }
   | { type: 'remove'; trackId: string }
+  /** Puts a queued track at this place in the queue, counted from 0. */
+  | { type: 'move'; trackId: string; toIndex: number }
+  /** Lines up again a track from the history, as a new entry at the end of the queue. */
+  | { type: 'replay'; trackId: string }
   /** A browser's player came to the end of this track. Only the first to say so counts. */
   | { type: 'ended'; trackId: string };
 

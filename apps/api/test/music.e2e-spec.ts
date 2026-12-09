@@ -161,6 +161,16 @@ describe('listening together', () => {
     await control(ann, room.id, { type: 'ended', trackId });
     const after = await control(ben, room.id, { type: 'ended', trackId });
     expect(after).toMatchObject({ ok: true, data: { current: { videoId: OTHER }, queue: [] } });
+
+    // What played is kept, and can be lined up again, then moved about in the queue.
+    expect(after.ok && after.data.history.map((track) => track.videoId)).toEqual([SONG]);
+    const played = after.ok ? after.data.history[0]!.id : '';
+    await control(ann, room.id, { type: 'replay', trackId: played });
+    await control(ann, room.id, { type: 'add', url: `https://youtu.be/${OTHER}` });
+    const lined = await sync(ann, room.id);
+    const last = lined.ok ? lined.data.queue[1]!.id : '';
+    const moved = await control(ben, room.id, { type: 'move', trackId: last, toIndex: 0 });
+    expect(moved.ok && moved.data.queue.map((track) => track.videoId)).toEqual([OTHER, SONG]);
   });
 
   it('turns away what is not a playable YouTube video', async () => {

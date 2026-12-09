@@ -163,6 +163,13 @@ export class MusicService implements OnApplicationShutdown {
         return playlist.skip(nowMs);
       case 'remove':
         return playlist.remove(command.trackId, nowMs);
+      case 'move':
+        return playlist.move(command.trackId, command.toIndex);
+      case 'replay':
+        if (playlist.replay(command.trackId, randomUUID(), nowMs) === QUEUE_FULL) {
+          throw new AppError(ErrorCodes.MusicQueueFull, 'The list is full.', 409);
+        }
+        return;
       case 'ended':
         return void playlist.ended(command.trackId, nowMs);
     }
