@@ -1,0 +1,471 @@
+/* Number tiles on a slate table, and the player's own rack held at the foot of the screen. */
+
+.xep-so {
+  --xs-tile-w: 2.6rem;
+  --xs-face: #fffdf7;
+  --xs-edge: #cfc8b8;
+  --xs-sun: #b45309;
+  --xs-leaf: #15803d;
+  --xs-wave: #1d4ed8;
+  --xs-plum: #a21caf;
+  --xs-table: #31424c;
+  --xs-tray: rgb(255 255 255 / 9%);
+}
+
+.xep-so.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Tiles */
+
+.xs-tile,
+button.xs-tile {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--xs-tile-w);
+  height: calc(var(--xs-tile-w) * 1.32);
+  padding: 0;
+  color: var(--xs-ink, #333);
+  background: var(--xs-face);
+  border: 0;
+  border-radius: calc(var(--xs-tile-w) * 0.16);
+  box-shadow:
+    inset 0 -3px 0 var(--xs-edge),
+    0 1px 2px rgb(0 0 0 / 35%);
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button.xs-tile {
+  cursor: grab;
+  transition: translate 0.12s var(--ease-out);
+}
+
+/* The base button colours would hide the face. */
+button.xs-tile:not(:disabled):hover {
+  background: #fff;
+  translate: 0 -2px;
+}
+
+.xs-tile.sun {
+  --xs-ink: var(--xs-sun);
+}
+
+.xs-tile.leaf {
+  --xs-ink: var(--xs-leaf);
+}
+
+.xs-tile.wave {
+  --xs-ink: var(--xs-wave);
+}
+
+.xs-tile.plum {
+  --xs-ink: var(--xs-plum);
+}
+
+.xs-tile.wild {
+  --xs-ink: #3b2a00;
+  --xs-face: #ffd76a;
+  --xs-edge: #d9a21c;
+}
+
+.xs-value {
+  font-size: calc(var(--xs-tile-w) * 0.52);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.xs-suit {
+  width: calc(var(--xs-tile-w) * 0.34);
+  height: calc(var(--xs-tile-w) * 0.34);
+  margin-top: calc(var(--xs-tile-w) * 0.08);
+}
+
+.xs-star {
+  width: 62%;
+  fill: currentColor;
+}
+
+.xs-stands {
+  position: absolute;
+  right: 0.2em;
+  bottom: 0.3em;
+  font-size: calc(var(--xs-tile-w) * 0.3);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.xs-tile.small {
+  --xs-tile-w: 1.7rem;
+}
+
+/* The viewer's own, laid this turn and not yet played. */
+.xs-tile.laid {
+  outline: 2px solid var(--spark);
+  outline-offset: 1px;
+}
+
+/* Played, or drawn, in the move just made. */
+.xs-tile.fresh:not(.laid) {
+  outline: 2px solid #7cc4ff;
+  outline-offset: 1px;
+}
+
+button.xs-tile.picked,
+button.xs-tile.picked:not(:disabled):hover {
+  z-index: 1;
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  translate: 0 -0.4rem;
+}
+
+.xs-tile.lifted {
+  opacity: 0.3;
+}
+
+.xs-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.xs-ghost > div {
+  display: flex;
+  gap: 2px;
+  rotate: -3deg;
+  filter: drop-shadow(0 8px 10px rgb(0 0 0 / 35%));
+  translate: -50% -60%;
+}
+
+/* Who is playing */
+
+.xs-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.xs-player {
+  display: grid;
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.xs-player.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.xs-player-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xs-status {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.xs-status-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+}
+
+.xs-status.mine strong {
+  color: var(--accent);
+}
+
+.xs-seconds {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.xs-seconds.urgent {
+  color: var(--danger);
+}
+
+.xs-clock {
+  height: 0.3rem;
+  overflow: hidden;
+  background: var(--ground);
+  border-radius: var(--radius-pill);
+}
+
+.xs-clock > div {
+  height: 100%;
+  background: var(--success);
+  transform-origin: left center;
+}
+
+.xs-clock.urgent > div {
+  background: var(--danger);
+}
+
+/* The table */
+
+.xs-table {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-content: flex-start;
+  min-height: 12rem;
+  padding: var(--space-3);
+  background: var(--xs-table);
+  border-radius: var(--radius-lg);
+}
+
+.xs-empty {
+  margin: auto;
+  color: rgb(255 255 255 / 75%);
+}
+
+.xs-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 100%;
+  padding: 0.4rem;
+  background: var(--xs-tray);
+  border-radius: var(--radius-md);
+}
+
+/* Tiles on the table let a finger scroll the page past them; a tap moves them as well. */
+.xs-set button.xs-tile {
+  touch-action: pan-y;
+}
+
+.xs-set.broken {
+  box-shadow: inset 0 0 0 2px #ff9d8f;
+}
+
+.xs-set.locked {
+  opacity: 0.7;
+}
+
+.xs-set.target {
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 45%);
+}
+
+.xs-set.target.broken {
+  box-shadow: inset 0 0 0 2px #ff9d8f;
+}
+
+.xs-set.target.over {
+  background: rgb(255 255 255 / 26%);
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+button.xs-new {
+  min-width: calc(var(--xs-tile-w) * 2.4);
+  min-height: calc(var(--xs-tile-w) * 1.32 + 0.8rem);
+  font-weight: 600;
+  color: #fff;
+  background: transparent;
+  border: 2px dashed rgb(255 255 255 / 45%);
+  border-radius: var(--radius-md);
+}
+
+button.xs-new.target {
+  border-color: #fff;
+}
+
+button.xs-new:not(:disabled):hover,
+button.xs-new.over {
+  background: rgb(255 255 255 / 18%);
+}
+
+.xs-pool {
+  font-size: var(--text-sm);
+}
+
+/* The rack stays in reach however long the table grows. */
+
+.xs-rack {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 12%);
+}
+
+.xs-rack.target.over {
+  border-color: var(--accent);
+}
+
+.xs-rack-bar {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.xs-hint {
+  min-height: 1.45em;
+  font-size: var(--text-sm);
+}
+
+.xs-sort {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.xs-sort button {
+  padding: 0.25rem 0.6rem;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  outline-offset: -2px;
+}
+
+.xs-sort button[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.xs-rack-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 34dvh;
+  padding: 0.5rem 0.2rem 0.3rem;
+  overflow-y: auto;
+}
+
+.xs-rack-tiles button.xs-tile {
+  touch-action: none;
+}
+
+.xs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.xs-autoplay {
+  margin-left: auto;
+}
+
+/* The end */
+
+.xs-outcome {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.xs-outcome p {
+  margin: 0;
+}
+
+.xs-outcome-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.xs-results {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.xs-results li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+  background: var(--ground);
+  border-radius: var(--radius-md);
+}
+
+.xs-results li.winner {
+  background: color-mix(in srgb, var(--spark) 32%, var(--surface));
+}
+
+.xs-result-name {
+  font-weight: 600;
+}
+
+.xs-result-rack {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  gap: 3px;
+}
+
+.xs-rules summary {
+  width: 1.7rem;
+  height: 1.7rem;
+  font-weight: 700;
+  line-height: 1.7rem;
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+  background: var(--ground);
+  border-radius: 50%;
+}
+
+@media (max-width: 40rem) {
+  .xep-so {
+    --xs-tile-w: 2.15rem;
+  }
+
+  .xs-table {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .xs-rack {
+    padding: var(--space-2);
+    margin-inline: -0.5rem;
+  }
+
+  /* Play, draw and the hand-over on one line, to leave the height to the table. */
+  .xs-actions button {
+    padding: 0.4rem 0.55rem;
+    font-size: var(--text-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.xs-tile {
+    transition: none;
+  }
+}

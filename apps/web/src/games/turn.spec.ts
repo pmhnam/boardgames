@@ -12,6 +12,7 @@ import type { OAnQuanView } from '@bgp/game-o-an-quan';
 import type { SplendorView } from '@bgp/game-splendor';
 import type { TimSoView } from '@bgp/game-tim-so';
 import type { WerewolfView } from '@bgp/game-werewolf';
+import type { XepSoView } from '@bgp/game-xep-so';
 import { describe, expect, it } from 'vitest';
 import { awaitsAvalonViewer } from './avalon/turn';
 import { awaitsBanTauViewer } from './ban-tau/turn';
@@ -27,6 +28,7 @@ import { awaitsOAnQuanViewer } from './o-an-quan/turn';
 import { awaitsSplendorViewer } from './splendor/turn';
 import { awaitsTimSoViewer } from './tim-so/turn';
 import { awaitsWerewolfViewer } from './werewolf/turn';
+import { awaitsXepSoViewer } from './xep-so/turn';
 
 // Each function reads a few fields of a large view; only those are filled in here.
 const view = <T>(fields: unknown) => fields as T;
@@ -130,6 +132,13 @@ describe('games that ask each player what they owe', () => {
     expect(awaitsCapSoViewer(capSo('PLAYING'), 'p1')).toBe(true);
     expect(awaitsCapSoViewer(capSo('PLAYING'), 'p2')).toBe(false);
     expect(awaitsCapSoViewer(capSo('FINISHED'), 'p1')).toBe(false);
+  });
+
+  it('xep-so waits on whoever holds the turn, until it is over', () => {
+    const xepSo = (phase: string) => view<XepSoView>({ phase, activePlayerId: 'p1' });
+    expect(awaitsXepSoViewer(xepSo('PLAYING'), 'p1')).toBe(true);
+    expect(awaitsXepSoViewer(xepSo('PLAYING'), 'p2')).toBe(false);
+    expect(awaitsXepSoViewer(xepSo('FINISHED'), 'p1')).toBe(false);
   });
 
   it('crew-tricks waits on a player with a prompt, never for a signal', () => {

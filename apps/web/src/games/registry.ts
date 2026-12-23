@@ -29,6 +29,9 @@ import { TimSoSettingsForm, describeTimSoSettings } from './tim-so/SettingsForm'
 import { TIM_SO_OVERTAKEN_RULES, awaitsTimSoViewer } from './tim-so/turn';
 import { WerewolfSettingsForm, describeWerewolfSettings } from './werewolf/SettingsForm';
 import { awaitsWerewolfViewer } from './werewolf/turn';
+import { XepSoSettingsForm, describeXepSoSettings } from './xep-so/SettingsForm';
+import { xepSoRuleText } from './xep-so/text';
+import { awaitsXepSoViewer } from './xep-so/turn';
 
 type GameView = GameUiDefinition['component'];
 
@@ -253,6 +256,23 @@ const definitions: GameUiDefinition[] = [
     // Everyone votes at once on a word the dictionary lacks.
     resendOnConflict: true,
     overtakenRules: NOI_TU_OVERTAKEN_RULES,
+  },
+  {
+    gameType: 'xep-so',
+    card: {
+      icon: '🧮',
+      hue: 320,
+      tagline: {
+        vi: 'Xếp quân số thành dãy, thành nhóm, đảo cả bàn để hết quân trước.',
+        en: 'Lay number tiles in runs and groups, and rework the table to run out first.',
+      },
+    },
+    ...onDemand(() => import('./xep-so/GameView').then((module) => module.XepSoGameView)),
+    awaitsViewer: awaitsXepSoViewer,
+    supportsAutoplay: true,
+    SettingsForm: XepSoSettingsForm,
+    describeSettings: describeXepSoSettings,
+    ruleText: xepSoRuleText,
   },
   {
     gameType: 'ban-tau',

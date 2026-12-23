@@ -25,6 +25,7 @@
     "@bgp/game-splendor": "workspace:*",
     "@bgp/game-tim-so": "workspace:*",
     "@bgp/game-werewolf": "workspace:*",
+    "@bgp/game-xep-so": "workspace:*",
     "@bgp/shared-types": "workspace:*",
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource/alfa-slab-one": "^5.3.0",

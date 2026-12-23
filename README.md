@@ -67,6 +67,7 @@ packages/
   game-tim-so/         Tìm Số: a race to find 1, 2, 3… on a sheet of scattered numbers
   game-ban-tau/        Bắn Tàu: hide a fleet on a grid and sink the other player's first
   game-noi-tu/         Nối Từ: chain two-syllable Vietnamese words against the clock
+  game-xep-so/         Xếp Số: number tiles in runs and groups, on a table anyone may rearrange
   game-demo/           Grid Claim: a tiny 5x5 game used to exercise the platform
   shared-types/        REST and WebSocket contracts shared by API and web
 deploy/                Dockerfile, production compose, nginx config, server script
@@ -230,6 +231,21 @@ blanks, **Thường** picks any, **Khó** picks the word that leaves the next pl
 On a vote, Dễ and Thường accept a word whose two syllables are real ones (the dictionary lacks
 many everyday pairs such as "con mèo"); Khó accepts only dictionary words.
 
+**Xếp Số** (2–4 players) is a tile-rummy game with its own name, suits and look. There are 106
+tiles: 1 to 13 in four suits, twice over, and two stars that stand for any tile. On a turn a
+player lays tiles from their rack or draws one. A set is a run of three or more numbers of one
+suit, or a group of three or four tiles of one number in different suits.
+
+- A first play uses the player's own tiles only and must be worth enough points (0, 30 or 50, the
+  host picks). After that a player may add to and rearrange every set on the table, as long as
+  each is valid at the end of the turn and nothing on the table goes back to a rack.
+- The client sends the table as it should end up, and the server judges that alone. A turn being
+  put together is seen by nobody else.
+- The first empty rack wins what the others still hold; a star left over costs 30. If the pool
+  is empty and everyone passes in a row, the lightest rack wins.
+- The host picks the time per turn, or none. Running out of time draws a tile.
+- Tile counts, rack size, a star's cost, and the opening and turn options are config.
+
 **Grid Claim** (2 players) is an original, deliberately small game kept as a second
 implementation of the engine contract.
 
@@ -259,6 +275,10 @@ three discard and answer trade offers out of turn; none makes offers of its own.
 In BANG!, **Dễ** plays any legal card, **Thường** plays its role against whoever has gone after
 the sheriff, and **Khó** also counts the roles still hidden to tell how likely a stranger is
 to be on its side, and goes for whoever is closest to elimination.
+
+In Xếp Số, **Dễ** lays only sets it holds whole and sometimes misses them, **Thường** also adds
+single tiles to the sets on the table, and **Khó** finds the rearrangement of the whole table
+that gets the most tiles down, moving no more sets than that takes.
 
 Bots are algorithmic, not an LLM: they run inside the API, cost nothing and answer at once
 (`BOT_ACTION_DELAY_MS`, 700 by default, paces them so people can follow). A bot sees only what

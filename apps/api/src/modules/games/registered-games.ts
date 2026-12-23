@@ -13,6 +13,7 @@ import { OAnQuanGame } from '@bgp/game-o-an-quan';
 import { SplendorGame } from '@bgp/game-splendor';
 import { TimSoGame } from '@bgp/game-tim-so';
 import { WerewolfGame } from '@bgp/game-werewolf';
+import { XepSoGame } from '@bgp/game-xep-so';
 
 /** The one place the API learns which games exist. Add new game packages here. */
 export const registeredGames: GameModule[] = [
@@ -29,5 +30,6 @@ export const registeredGames: GameModule[] = [
   TimSoGame,
   BanTauGame,
   NoiTuGame,
+  XepSoGame,
   GridClaimGame,
 ];

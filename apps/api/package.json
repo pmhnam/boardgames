@@ -27,6 +27,7 @@
     "@bgp/game-splendor": "workspace:*",
     "@bgp/game-tim-so": "workspace:*",
     "@bgp/game-werewolf": "workspace:*",
+    "@bgp/game-xep-so": "workspace:*",
     "@bgp/shared-types": "workspace:*",
     "@nestjs/common": "^12.1.2",
     "@nestjs/core": "^12.1.2",
