@@ -3,6 +3,7 @@ export { AdminLayout } from './AdminLayout';
 export { AdminLoginPage } from './AdminLoginPage';
 export { ConfigDetailPage } from './ConfigDetailPage';
 export { ConfigsPage } from './ConfigsPage';
+export { GamesPage } from './GamesPage';
 export { MatchDetailPage } from './MatchDetailPage';
 export { MatchesPage } from './MatchesPage';
 export { PlayerDetailPage } from './PlayerDetailPage';

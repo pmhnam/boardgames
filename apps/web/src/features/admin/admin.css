@@ -223,3 +223,185 @@ tbody th {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.08em;
 }
+
+/* The games as the lobby lists them, one row each. */
+
+.admin-games {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.admin-game {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-game:last-child {
+  border-bottom: 0;
+}
+
+.admin-game.off :is(.game-icon, .admin-game-text) {
+  opacity: 0.55;
+}
+
+.admin-game.lifted {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent),
+    var(--shadow-md);
+}
+
+.admin-grip {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2.5rem;
+  min-height: 0;
+  padding: 0;
+  color: var(--muted);
+  cursor: grab;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  touch-action: none;
+}
+
+.admin-grip:hover,
+.admin-grip:focus-visible {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.admin-grip svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.admin-grip path {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.admin-games.dragging,
+.admin-games.dragging .admin-grip {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.admin-game-index {
+  flex: none;
+  width: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.admin-game-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-game-text .muted {
+  font-size: var(--text-sm);
+}
+
+.admin-game-controls {
+  display: flex;
+  flex: none;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.admin-switch {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* Both kinds are as wide, so the columns line up from row to row. */
+.admin-switch:nth-child(2) {
+  width: 10.5rem;
+}
+
+label.admin-switch {
+  cursor: pointer;
+}
+
+.admin-switch input {
+  flex: none;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  appearance: none;
+  cursor: inherit;
+  background: var(--muted);
+  border: 0;
+  border-radius: var(--radius-pill);
+  transition: background 0.15s;
+}
+
+.admin-switch input::before {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0.15rem;
+  content: '';
+  background: #fff;
+  border-radius: 50%;
+  transition: translate 0.15s;
+}
+
+.admin-switch input:checked {
+  background: var(--success);
+}
+
+.admin-switch input:checked::before {
+  translate: 1rem;
+}
+
+.admin-game-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.admin-game-form input {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+@media (max-width: 48rem) {
+  .admin-game {
+    flex-wrap: wrap;
+  }
+
+  /* A line of their own, under the name. */
+  .admin-game-controls {
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .admin-switch:nth-child(2) {
+    width: auto;
+  }
+
+  /* It says what is missing only to keep the columns, and here there are none. */
+  span.admin-switch {
+    display: none;
+  }
+}

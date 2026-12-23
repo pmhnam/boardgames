@@ -1,18 +1,11 @@
 import type { MusicTrack } from '@bgp/shared-types';
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useState } from 'react';
 import { useT } from '../i18n/useT';
+import { moveItem } from '../reorder/list-order';
+import { useDragOrder } from '../reorder/useDragOrder';
 import { ChevronIcon, GripIcon, ReplayIcon, TrashIcon } from './icons';
 import type { MusicDock } from './MusicParts';
 import { Thumb, trackName } from './music-track';
-import { dropIndex, moveItem } from './queue-order';
-
-interface Drag {
-  trackId: string;
-  from: number;
-  to: number;
-  pointerId: number;
-  middles: number[];
-}
 
 /**
  * What plays next, in order. A row is dragged by its grip, by mouse or finger, or moved one place
@@ -20,13 +13,10 @@ interface Drag {
  */
 export function QueueList({ music }: { music: MusicDock }) {
   const t = useT();
-  const listRef = useRef<HTMLOListElement>(null);
-  const [drag, setDrag] = useState<Drag | null>(null);
   /** The order this browser asked for, shown until the server's queue says otherwise. */
   const [asked, setAsked] = useState<{ basis: string; order: MusicTrack[] } | null>(null);
   const basis = music.queue.map((track) => track.id).join(',');
   const settled = asked && asked.basis === basis ? asked.order : music.queue;
-  const shown = drag ? moveItem(settled, drag.from, drag.to) : settled;
 
   const move = (trackId: string, from: number, to: number) => {
     if (to === from || to < 0 || to >= settled.length) return;
@@ -34,57 +24,26 @@ export function QueueList({ music }: { music: MusicDock }) {
     void music.send({ type: 'move', trackId, toIndex: to });
   };
 
-  const start = (event: PointerEvent<HTMLButtonElement>, trackId: string, from: number) => {
-    if (event.button !== 0) return;
-    const rows = listRef.current?.querySelectorAll<HTMLElement>(':scope > li') ?? [];
-    const middles = [...rows].map((row) => {
-      const box = row.getBoundingClientRect();
-      return box.top + box.height / 2;
-    });
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDrag({ trackId, from, to: from, pointerId: event.pointerId, middles });
-  };
-
-  const follow = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    const to = dropIndex(drag.middles, drag.from, event.clientY);
-    if (to !== drag.to) setDrag({ ...drag, to });
-  };
-
-  const drop = (event: PointerEvent<HTMLButtonElement>) => {
-    if (!drag || event.pointerId !== drag.pointerId) return;
-    setDrag(null);
-    move(drag.trackId, drag.from, drag.to);
-  };
-
-  const nudge = (event: KeyboardEvent<HTMLButtonElement>, trackId: string, at: number) => {
-    const by = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0;
-    if (by === 0) return;
-    event.preventDefault();
-    move(trackId, at, at + by);
-  };
+  const { listRef, draggedId, preview, gripProps } = useDragOrder(move);
+  const shown = preview(settled);
 
   if (shown.length === 0) return <p className="muted dock-empty">{t('music.queueEmpty')}</p>;
 
   return (
-    <ol ref={listRef} className={drag ? 'dock-queue dragging' : 'dock-queue'}>
+    <ol ref={listRef} className={draggedId ? 'dock-queue dragging' : 'dock-queue'}>
       {shown.map((track, index) => {
         const name = trackName(t, track);
         return (
           <li
             key={track.id}
-            className={drag?.trackId === track.id ? 'dock-track lifted' : 'dock-track'}
+            className={draggedId === track.id ? 'dock-track lifted' : 'dock-track'}
           >
             <button
               type="button"
               className="dock-grip"
               aria-label={t('music.reorder', { title: name })}
               title={t('music.reorderHint')}
-              onPointerDown={(event) => start(event, track.id, index)}
-              onPointerMove={follow}
-              onPointerUp={drop}
-              onPointerCancel={() => setDrag(null)}
-              onKeyDown={(event) => nudge(event, track.id, index)}
+              {...gripProps(track.id, index)}
             >
               <GripIcon />
             </button>

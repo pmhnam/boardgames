@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -27,13 +28,14 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe.js';
 import { AdminRoleGuard } from '../auth/admin-role.guard.js';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { GameConfigService } from '../games/game-config.service.js';
-import { GameVisibilityService } from '../games/game-visibility.service.js';
+import { GameListingService } from '../games/game-listing.service.js';
 import { MatchesService } from '../matches/matches.service.js';
 import {
   pageQuerySchema,
   publishConfigSchema,
   restoreConfigSchema,
-  setGameHiddenSchema,
+  setGameOrderSchema,
+  updateGameListingSchema,
   validateConfigSchema,
   type PageQuery,
 } from './admin.schemas.js';
@@ -44,22 +46,32 @@ export class AdminGamesController {
   constructor(
     private readonly configs: GameConfigService,
     private readonly matches: MatchesService,
-    private readonly visibility: GameVisibilityService,
+    private readonly listings: GameListingService,
   ) {}
 
   @Get()
   async list(): Promise<AdminGameDto[]> {
-    return this.configs.listForAdmin(await this.visibility.listHidden());
+    return this.configs.listForAdmin(await this.listings.list());
   }
 
-  /** Shows or hides a game for players. What is already being played is left alone. */
-  @Put(':gameType/hidden')
-  async setHidden(
+  @Put('order')
+  async setOrder(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(setGameOrderSchema)) body: z.infer<typeof setGameOrderSchema>,
+  ): Promise<AdminGameDto[]> {
+    await this.listings.setOrder(body.gameTypes, user.userId);
+    return this.list();
+  }
+
+  /** Changes how a game is offered. What is already being played is left alone. */
+  @Patch(':gameType')
+  async update(
     @CurrentUser() user: AuthenticatedUser,
     @Param('gameType') gameType: string,
-    @Body(new ZodValidationPipe(setGameHiddenSchema)) body: z.infer<typeof setGameHiddenSchema>,
+    @Body(new ZodValidationPipe(updateGameListingSchema))
+    body: z.infer<typeof updateGameListingSchema>,
   ): Promise<AdminGameDto> {
-    await this.visibility.setHidden(gameType, body.hidden, user.userId);
+    await this.listings.update(gameType, body, user.userId);
     const games = await this.list();
     const game = games.find((entry) => entry.gameType === gameType);
     if (!game) throw new Error(`${gameType} has no config`);

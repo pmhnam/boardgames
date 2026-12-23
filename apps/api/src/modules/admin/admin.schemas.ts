@@ -1,3 +1,4 @@
+import { GAME_DESCRIPTION_MAX_LENGTH, GAME_NAME_MAX_LENGTH } from '@bgp/shared-types';
 import { z } from 'zod';
 
 /** Query strings arrive as text, so numbers are coerced before they are checked. */
@@ -32,7 +33,22 @@ export type UserListQuery = z.infer<typeof userListQuerySchema>;
 
 export const setDisabledSchema = z.object({ disabled: z.boolean() });
 
-export const setGameHiddenSchema = z.object({ hidden: z.boolean() });
+const description = z.string().trim().min(1).max(GAME_DESCRIPTION_MAX_LENGTH).nullable().optional();
+
+export const updateGameListingSchema = z.object({
+  displayName: z.string().trim().min(1).max(GAME_NAME_MAX_LENGTH).nullable().optional(),
+  description: z.object({ vi: description, en: description }).optional(),
+  hidden: z.boolean().optional(),
+  autoplayEnabled: z.boolean().optional(),
+});
+
+export const setGameOrderSchema = z.object({
+  gameTypes: z
+    .array(z.string().trim().min(1).max(64))
+    .min(1)
+    .max(200)
+    .refine((list) => new Set(list).size === list.length, 'A game may be listed only once.'),
+});
 
 const note = z.string().trim().max(500).optional();
 const expectedVersion = z.number().int().min(1);

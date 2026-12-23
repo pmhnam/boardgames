@@ -101,6 +101,22 @@ the row with the highest version.
 - **Replay.** Replay re-runs setup with the current config, so it is refused
   (`REPLAY_UNAVAILABLE`) for a match whose `config_version` is not the current one.
 
+### Listing
+
+How a game is offered is platform state, not the game's data, so it is not in its config and is
+edited in place: one row per game in `game_visibility` (named for what it held first), read and
+written by `GameListingService`. An administrator can hide a game, set its place in the list,
+give it another name or description, and turn off handing a seat to a bot.
+
+- A game with no row is offered as it ships: its own name, the tagline the web app has for it,
+  shown, autoplay on. A field left null keeps following the game.
+- `GET /games` returns the games in the order set. Games nobody has placed, such as one just
+  added, come last in the order they are registered.
+- `PATCH /admin/games/:gameType` changes only the fields it is sent; `PUT /admin/games/order`
+  puts the games it names first and leaves the rest as they were.
+- None of it reaches into a match. A hidden game's rooms carry on, and with autoplay off a seat
+  already handed over stays with the bot until its player takes it back.
+
 ### Room settings
 
 Config is what an operator sets for the whole game; settings are what a host picks for one
@@ -248,7 +264,7 @@ same way, so the room skips it.
 
 `apps/api/src/modules/admin` is HTTP only: controllers under `/api/admin/*` behind `AuthGuard`
 and `AdminRoleGuard`, each delegating to the service that owns the thing being managed
-(`GameConfigService`, `RoomsService`, `MatchesService`, `GameActionService`, `UsersService`).
+(`GameConfigService`, `GameListingService`, `RoomsService`, `MatchesService`, `GameActionService`, `UsersService`).
 No rule lives in the admin module. Lists are paged (`limit`, `offset`, a `total`) and built from
 one page query plus batched lookups. Match listings select their columns explicitly and never
 include `state` or the seed. How administrators sign in is ADR 0010.

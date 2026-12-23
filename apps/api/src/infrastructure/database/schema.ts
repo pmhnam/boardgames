@@ -70,13 +70,21 @@ export const gameConfigs = pgTable(
 );
 
 /**
- * Whether players are offered a game. One row per game an administrator has ever shown or
- * hidden; a game with no row is shown. Unlike `game_configs` this is platform state, not the
- * game's data, so the row is updated in place.
+ * How a game is offered to players. One row per game an administrator has ever changed; a game
+ * with no row is shown as it ships. Unlike `game_configs` this is platform state, not the
+ * game's data, so the row is updated in place. The table keeps the name it had when hiding was
+ * all it did, so a server rolled back a version can still read it.
  */
-export const gameVisibility = pgTable('game_visibility', {
+export const gameListings = pgTable('game_visibility', {
   gameType: text('game_type').primaryKey(),
-  hidden: boolean('hidden').notNull(),
+  hidden: boolean('hidden').notNull().default(false),
+  /** Place in the list. Games without one come after those with one, in the order they ship. */
+  position: integer('position'),
+  /** Null: the name the game ships with. */
+  displayName: text('display_name'),
+  descriptionVi: text('description_vi'),
+  descriptionEn: text('description_en'),
+  autoplayEnabled: boolean('autoplay_enabled').notNull().default(true),
   updatedBy: uuid('updated_by').references(() => users.id),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

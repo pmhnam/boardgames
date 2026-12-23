@@ -7,7 +7,6 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { gamesQuery, offeredGames } from '../../games/gamesQuery';
-import { getGameUi } from '../../games/registry';
 import { api } from '../../shared/api/http';
 import { GamePieces } from '../../shared/components/GamePieces';
 import { useT } from '../../shared/i18n/useT';
@@ -31,8 +30,6 @@ import './lobby.css';
 const ROOM_LIST_REFRESH_MS = 60_000;
 
 const PLACEHOLDER_CARDS = [0, 1, 2, 3];
-
-const isDemo = (game: GameDefinitionDto) => getGameUi(game.gameType)?.card?.demo === true;
 
 /** Brings a part of the page into view, without the glide for someone who asked for less motion. */
 function scrollToSection(id: 'games' | 'open-rooms') {
@@ -82,13 +79,10 @@ export function LobbyPage() {
     };
   }, [socket, queryClient]);
 
-  // The server's order, with the demos moved behind the games people came for.
+  // In the server's order, which an administrator decides.
   // Hidden games are not offered, but rooms already open with one still need its name.
   const allGames = useMemo(() => games.data ?? [], [games.data]);
-  const gameList = useMemo(
-    () => offeredGames(allGames).sort((a, b) => Number(isDemo(a)) - Number(isDemo(b))),
-    [allGames],
-  );
+  const gameList = useMemo(() => offeredGames(allGames), [allGames]);
   const gameByType = useMemo(
     () => new Map(allGames.map((game) => [game.gameType, game])),
     [allGames],

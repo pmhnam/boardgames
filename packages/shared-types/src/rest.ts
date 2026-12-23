@@ -12,9 +12,17 @@ export interface AuthSessionDto {
   user: UserDto;
 }
 
+/** A game's one-line description per language. Null where the game's own line is used. */
+export interface GameDescriptionDto {
+  vi: string | null;
+  en: string | null;
+}
+
 export interface GameDefinitionDto {
   gameType: string;
+  /** What an administrator renamed it to, or else the name it ships with. */
   displayName: string;
+  description: GameDescriptionDto;
   minPlayers: number;
   maxPlayers: number;
   supportsBots: boolean;
@@ -25,6 +33,11 @@ export interface GameDefinitionDto {
    * switched to it. Rooms and matches that already exist carry on.
    */
   hidden: boolean;
+  /**
+   * Whether a seated player may hand their seat to the computer. Always false for a game with
+   * no computer player. Seats already handed over when it is turned off stay so until taken back.
+   */
+  autoplayEnabled: boolean;
 }
 
 /** One immutable version of a game's configuration. The newest version is the one in force. */
@@ -39,13 +52,29 @@ export interface GameConfigDto<TConfig = unknown> {
 
 /** A game as the admin area lists it: what it is, and which config version is in force. */
 export interface AdminGameDto extends GameDefinitionDto {
+  /** The name the game ships with, whatever it is called now. */
+  defaultDisplayName: string;
   currentVersion: number;
   currentPublishedAt: string;
 }
 
-export interface SetGameHiddenRequest {
-  hidden: boolean;
+/** Changes how a game is offered to players. Whatever is left out stays as it is. */
+export interface UpdateGameListingRequest {
+  /** Null goes back to the name the game ships with. */
+  displayName?: string | null;
+  /** Per language; null goes back to the game's own line. */
+  description?: Partial<GameDescriptionDto>;
+  hidden?: boolean;
+  autoplayEnabled?: boolean;
 }
+
+/** Games named here come first, in this order; any left out follow in the order they had. */
+export interface SetGameOrderRequest {
+  gameTypes: string[];
+}
+
+export const GAME_NAME_MAX_LENGTH = 60;
+export const GAME_DESCRIPTION_MAX_LENGTH = 200;
 
 export interface ConfigAuthorDto {
   id: string;

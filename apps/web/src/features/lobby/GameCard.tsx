@@ -1,5 +1,6 @@
 import type { GameDefinitionDto } from '@bgp/shared-types';
 import type { CSSProperties } from 'react';
+import { gameTagline } from '../../games/gameTagline';
 import { getGameUi } from '../../games/registry';
 import { IconBot, IconPlus, IconUsers } from '../../shared/components/icons';
 import { useLocale, useT } from '../../shared/i18n/useT';
@@ -26,6 +27,7 @@ export function GameCard({
   const t = useT();
   const locale = useLocale();
   const card = getGameUi(game.gameType)?.card;
+  const tagline = gameTagline(game, locale);
   const tilt = useTilt<HTMLLIElement>();
   const art = card?.icon ?? gameInitial(game.displayName);
   const className = ['game-card', card ? 'tinted' : null, card?.demo ? 'demo' : null]
@@ -55,7 +57,7 @@ export function GameCard({
       </div>
       <div className="game-card-body">
         <h3>{game.displayName}</h3>
-        {card && <p className="game-card-tagline">{card.tagline[locale]}</p>}
+        {tagline && <p className="game-card-tagline">{tagline}</p>}
         <ul className="game-card-facts">
           <li className="chip">
             <IconUsers />

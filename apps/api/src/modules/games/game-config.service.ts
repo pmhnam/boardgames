@@ -1,5 +1,5 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
-import type { AnyGameEngine, GameModule } from '@bgp/game-core';
+import type { AnyGameEngine } from '@bgp/game-core';
 import {
   ErrorCodes,
   type AdminGameConfigDto,
@@ -56,22 +56,6 @@ function toAdminDto(record: GameConfigWithAuthor, engine: AnyGameEngine): AdminG
     ...toDto(record),
     createdBy: toAuthor(record),
     engineError: parsed.ok ? null : parsed.message,
-  };
-}
-
-export function toGameDefinitionDto(
-  { definition, engine }: GameModule,
-  hidden: boolean,
-): GameDefinitionDto {
-  return {
-    gameType: definition.gameType,
-    displayName: definition.displayName,
-    minPlayers: definition.minPlayers,
-    maxPlayers: definition.maxPlayers,
-    supportsBots: definition.supportsBots,
-    supportsSpectators: definition.supportsSpectators,
-    engineVersion: engine.engineVersion,
-    hidden,
   };
 }
 
@@ -159,14 +143,15 @@ export class GameConfigService implements OnApplicationBootstrap {
     return (await this.requireLatest(gameType)).version;
   }
 
-  /** Every registered game with the config version new matches are set up from. */
-  async listForAdmin(hidden: ReadonlySet<string>): Promise<AdminGameDto[]> {
+  /** The games as listed, each with the config version new matches are set up from. */
+  async listForAdmin(games: readonly GameDefinitionDto[]): Promise<AdminGameDto[]> {
     const latest = new Map((await this.configs.listLatest()).map((row) => [row.gameType, row]));
-    return this.registry.list().flatMap((game) => {
-      const current = latest.get(game.definition.gameType);
+    return games.flatMap((game) => {
+      const current = latest.get(game.gameType);
       if (!current) return [];
       return {
-        ...toGameDefinitionDto(game, hidden.has(game.definition.gameType)),
+        ...game,
+        defaultDisplayName: this.registry.get(game.gameType).definition.displayName,
         currentVersion: current.version,
         currentPublishedAt: current.createdAt.toISOString(),
       };

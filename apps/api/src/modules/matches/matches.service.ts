@@ -20,6 +20,7 @@ import { AppError } from '../../common/errors/app-error.js';
 import { PlatformEvents } from '../../common/events/platform-events.js';
 import type { OpaqueGameState } from '../../infrastructure/database/schema.js';
 import { GameConfigService } from '../games/game-config.service.js';
+import { GameListingService } from '../games/game-listing.service.js';
 import { GameRegistry } from '../games/game-registry.js';
 import { toMatchActionDto, toMatchDto } from './match.mapper.js';
 import {
@@ -44,6 +45,7 @@ export class MatchesService {
     private readonly matches: MatchRepository,
     private readonly registry: GameRegistry,
     private readonly configs: GameConfigService,
+    private readonly listings: GameListingService,
     private readonly events: EventEmitter2,
   ) {}
 
@@ -203,9 +205,9 @@ export class MatchesService {
     const { match, player } = await this.getAccess(matchId, userId);
     if (!player || player.botLevel !== null)
       throw new AppError(ErrorCodes.Forbidden, 'You can only control your own human seat.', 403);
-    const game = this.registry.getForMatch(match);
-    if (!game.bot)
-      throw new AppError(ErrorCodes.BotsNotSupported, 'This game does not support bots.', 409);
+    this.registry.getForMatch(match);
+    // Only handing over is refused: a seat can always be taken back.
+    if (enabled) await this.listings.requireAutoplay(match.gameType);
     const control = await this.matches.setAutoplay(matchId, userId, enabled);
     await this.events.emitAsync(PlatformEvents.MatchControlChanged, { matchId });
     return control;

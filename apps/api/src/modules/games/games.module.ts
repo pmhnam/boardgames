@@ -2,8 +2,8 @@ import { Module } from '@nestjs/common';
 import { GameConfigRepository } from './game-config.repository.js';
 import { GameConfigService } from './game-config.service.js';
 import { GameRegistry } from './game-registry.js';
-import { GameVisibilityRepository } from './game-visibility.repository.js';
-import { GameVisibilityService } from './game-visibility.service.js';
+import { GameListingRepository } from './game-listing.repository.js';
+import { GameListingService } from './game-listing.service.js';
 import { GamesController } from './games.controller.js';
 import { registeredGames } from './registered-games.js';
 
@@ -12,8 +12,8 @@ import { registeredGames } from './registered-games.js';
   providers: [
     GameConfigRepository,
     GameConfigService,
-    GameVisibilityRepository,
-    GameVisibilityService,
+    GameListingRepository,
+    GameListingService,
     {
       provide: GameRegistry,
       useFactory: () => {
@@ -23,6 +23,6 @@ import { registeredGames } from './registered-games.js';
       },
     },
   ],
-  exports: [GameRegistry, GameConfigService, GameVisibilityService],
+  exports: [GameRegistry, GameConfigService, GameListingService],
 })
 export class GamesModule {}

@@ -4,6 +4,7 @@ import type { MessageKey } from '../../shared/i18n/vi';
 import './admin.css';
 
 const SECTIONS: { to: string; label: MessageKey }[] = [
+  { to: '/admin/games', label: 'admin.tab.games' },
   { to: '/admin/configs', label: 'admin.tab.configs' },
   { to: '/admin/rooms', label: 'admin.tab.rooms' },
   { to: '/admin/matches', label: 'admin.tab.matches' },

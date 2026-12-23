@@ -141,7 +141,8 @@ Keep game-specific components inside the game's folder.
 
 Give it a `card` so the lobby can show it as more than a name: an emoji `icon`, a `hue` (0–360)
 the card is tinted with, and a one-line `tagline` in each language of `shared/i18n/locales.ts`.
-Without one the lobby shows the game's initial on a neutral card.
+Without one the lobby shows the game's initial on a neutral card. An administrator can give the
+game another name, tagline or place in the list later, at `/admin/games`.
 
 ```ts
 {

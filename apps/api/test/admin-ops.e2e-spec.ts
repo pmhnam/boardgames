@@ -332,7 +332,7 @@ describe('admin area', () => {
       expect((await asAdmin('GET', '/games/chess/configs')).code).toBe(ErrorCodes.UnknownGameType);
     });
   });
-  describe('game visibility', () => {
+  describe('game listing', () => {
     const HIDDEN = 'caro';
 
     const listed = async () =>
@@ -346,14 +346,18 @@ describe('admin area', () => {
       });
 
     it('is closed to players and to anonymous callers', async () => {
-      const path = `/admin/games/${HIDDEN}/hidden`;
+      const path = `/admin/games/${HIDDEN}`;
       const body = { hidden: true };
-      expect((await harness.request('PUT', path, player.accessToken, body)).code).toBe(
+      expect((await harness.request('PATCH', path, player.accessToken, body)).code).toBe(
         ErrorCodes.Forbidden,
       );
-      expect((await harness.request('PUT', path, undefined, body)).code).toBe(
+      expect((await harness.request('PATCH', path, undefined, body)).code).toBe(
         ErrorCodes.Unauthorized,
       );
+      const order = { gameTypes: [HIDDEN] };
+      expect(
+        (await harness.request('PUT', '/admin/games/order', player.accessToken, order)).code,
+      ).toBe(ErrorCodes.Forbidden);
       expect((await listed())?.hidden).toBe(false);
     });
 
@@ -362,7 +366,7 @@ describe('admin area', () => {
       expect(before.status).toBe(201);
       const other = await createRoom(GAME);
 
-      const hidden = await asAdmin<AdminGameDto>('PUT', `/games/${HIDDEN}/hidden`, {
+      const hidden = await asAdmin<AdminGameDto>('PATCH', `/games/${HIDDEN}`, {
         hidden: true,
       });
       expect(hidden.status).toBe(200);
@@ -400,7 +404,7 @@ describe('admin area', () => {
       );
       expect(moved.body.gameType).toBe(GAME);
 
-      const shown = await asAdmin<AdminGameDto>('PUT', `/games/${HIDDEN}/hidden`, {
+      const shown = await asAdmin<AdminGameDto>('PATCH', `/games/${HIDDEN}`, {
         hidden: false,
       });
       expect(shown.body.hidden).toBe(false);
@@ -409,11 +413,105 @@ describe('admin area', () => {
     });
 
     it('refuses a game that does not exist and a body that is not a yes or no', async () => {
-      expect((await asAdmin('PUT', '/games/chess/hidden', { hidden: true })).code).toBe(
+      expect((await asAdmin('PATCH', '/games/chess', { hidden: true })).code).toBe(
         ErrorCodes.UnknownGameType,
       );
-      expect((await asAdmin('PUT', `/games/${HIDDEN}/hidden`, { hidden: 'yes' })).code).toBe(
+      expect((await asAdmin('PATCH', `/games/${HIDDEN}`, { hidden: 'yes' })).code).toBe(
         ErrorCodes.ValidationFailed,
+      );
+    });
+
+    it('renames and describes a game, one field at a time, and goes back to its own wording', async () => {
+      const path = `/games/${HIDDEN}`;
+      const renamed = await asAdmin<AdminGameDto>('PATCH', path, {
+        displayName: '  Cờ caro ',
+        description: { vi: 'Năm quân liền nhau.' },
+      });
+      expect(renamed.status).toBe(200);
+      expect(renamed.body).toMatchObject({
+        displayName: 'Cờ caro',
+        defaultDisplayName: 'Caro',
+        description: { vi: 'Năm quân liền nhau.', en: null },
+        hidden: false,
+      });
+
+      await asAdmin('PATCH', path, { description: { en: 'Five in a row.' } });
+      expect(await listed()).toMatchObject({
+        displayName: 'Cờ caro',
+        description: { vi: 'Năm quân liền nhau.', en: 'Five in a row.' },
+      });
+
+      for (const body of [
+        { displayName: '   ' },
+        { displayName: 'x'.repeat(61) },
+        { description: { vi: 'x'.repeat(201) } },
+      ]) {
+        expect((await asAdmin('PATCH', path, body)).code).toBe(ErrorCodes.ValidationFailed);
+      }
+
+      await asAdmin('PATCH', path, { displayName: null, description: { vi: null, en: null } });
+      expect(await listed()).toMatchObject({
+        displayName: 'Caro',
+        description: { vi: null, en: null },
+      });
+    });
+
+    it('lists games in the order set, the ones not named after the others as they were', async () => {
+      const order = async () =>
+        (await harness.request<GameDefinitionDto[]>('GET', '/games')).body.map((g) => g.gameType);
+      const before = await order();
+      expect(before.at(-1)).toBe(GAME);
+
+      const front = [GAME, HIDDEN];
+      const reply = await asAdmin<AdminGameDto[]>('PUT', '/games/order', { gameTypes: front });
+      const expected = [...front, ...before.filter((gameType) => !front.includes(gameType))];
+      expect(reply.body.map((game) => game.gameType)).toEqual(expected);
+      expect(await order()).toEqual(expected);
+
+      expect((await asAdmin('PUT', '/games/order', { gameTypes: ['chess'] })).code).toBe(
+        ErrorCodes.UnknownGameType,
+      );
+      expect((await asAdmin('PUT', '/games/order', { gameTypes: [GAME, GAME] })).code).toBe(
+        ErrorCodes.ValidationFailed,
+      );
+      expect(await order()).toEqual(expected);
+
+      await asAdmin('PUT', '/games/order', { gameTypes: before });
+      expect(await order()).toEqual(before);
+    });
+
+    it('stops seats being handed to the computer, but lets one be taken back', async () => {
+      const host = await seat('Autoplay Host');
+      const guest = await seat('Autoplay Guest');
+      const { matchId } = await startMatch(host, guest);
+      const handOver = (who: Seat, enabled: boolean) =>
+        harness.request('PUT', `/matches/${matchId}/autoplay`, who.session.accessToken, {
+          enabled,
+        });
+      // Whoever is not to move, so the computer has nothing to do and the match stands still.
+      const states = [await sync(host, matchId), await sync(guest, matchId)];
+      const waiting = states[0]!.state.legalPositions.length > 0 ? guest : host;
+      const toMove = waiting === host ? guest : host;
+      expect((await handOver(waiting, true)).status).toBe(200);
+
+      const off = await asAdmin<AdminGameDto>('PATCH', `/games/${GAME}`, {
+        autoplayEnabled: false,
+      });
+      expect(off.body.autoplayEnabled).toBe(false);
+      expect((await handOver(toMove, true)).code).toBe(ErrorCodes.AutoplayDisabled);
+      expect((await handOver(waiting, false)).status).toBe(200);
+      expect((await handOver(waiting, true)).code).toBe(ErrorCodes.AutoplayDisabled);
+
+      await asAdmin('PATCH', `/games/${GAME}`, { autoplayEnabled: true });
+      expect((await handOver(waiting, true)).status).toBe(200);
+      await asAdmin('POST', `/matches/${matchId}/abandon`);
+    });
+
+    it('has no autoplay to turn on in a game with no computer player', async () => {
+      const games = (await asAdmin<AdminGameDto[]>('GET', '/games')).body;
+      expect(games.find((game) => game.gameType === 'avalon')?.autoplayEnabled).toBe(false);
+      expect((await asAdmin('PATCH', '/games/avalon', { autoplayEnabled: true })).code).toBe(
+        ErrorCodes.BotsNotSupported,
       );
     });
   });

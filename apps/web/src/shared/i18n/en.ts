@@ -115,6 +115,29 @@ export const en: Messages = {
   'admin.filter.all': 'All',
   'admin.filter.search': 'Search',
 
+  'admin.tab.games': 'Games',
+  'admin.games.lead':
+    'What players see in the lobby. Drag a grip, or press the up and down arrow keys on it, to change the order.',
+  'admin.games.hint':
+    'A hidden game cannot be picked for a new room. With the bot stand-in off, nobody can hand their seat to a bot. Rooms and matches already under way carry on.',
+  'admin.games.shown': 'Shown',
+  'admin.games.shownLabel': 'Show {game} to players',
+  'admin.games.autoplay': 'Bot stand-in',
+  'admin.games.autoplayLabel': 'Let a bot play for people in {game}',
+  'admin.games.noAutoplay': 'No bot stand-in',
+  'admin.games.reorder': 'Move {game}',
+  'admin.games.reorderHint': 'Drag to change the order',
+  'admin.games.edit': 'Edit',
+  'admin.games.editLabel': 'Edit the name and description of {game}',
+  'admin.games.originalName': 'Original name: {name}',
+  'admin.games.editTitle': 'Edit {game}',
+  'admin.games.editHint': "Leave a field empty to use the game's own wording again.",
+  'admin.games.name': 'Name',
+  'admin.games.descriptionVi': 'Description in Vietnamese',
+  'admin.games.descriptionEn': 'Description in English',
+  'admin.games.save': 'Save',
+  'admin.games.saving': 'Saving…',
+
   'admin.tab.configs': 'Game configs',
   'admin.configs.lead':
     'Each game has one config in force. Publishing adds a new version; it never edits an old one.',
@@ -122,15 +145,6 @@ export const en: Messages = {
   'admin.configs.current': 'Config in force',
   'admin.configs.publishedAt': 'Published',
   'admin.configs.engine': 'Rules version',
-  'admin.configs.visibility': 'Players see it',
-  'admin.configs.shown': 'Shown',
-  'admin.configs.hidden': 'Hidden',
-  'admin.configs.hide': 'Hide',
-  'admin.configs.show': 'Show',
-  'admin.configs.hideLabel': 'Hide {game} from players',
-  'admin.configs.showLabel': 'Show {game} to players',
-  'admin.configs.visibilityHint':
-    'A hidden game cannot be picked for a new room. Rooms and matches already using it carry on.',
 
   'admin.config.back': '← All games',
   'admin.config.title': '{game} config',
@@ -478,5 +492,6 @@ export const en: Messages = {
   'error.notRoomHost': 'Only the host can do that.',
   'error.botsNotSupported': 'This game cannot be played against the computer.',
   'error.gameHidden': 'This game is not available right now.',
+  'error.autoplayDisabled': 'A bot cannot play for you in this game right now.',
   'error.tooManyPlayersForGame': 'There are more people in the room than this game takes.',
 };

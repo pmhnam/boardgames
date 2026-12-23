@@ -44,7 +44,7 @@ export interface GameCardMeta {
   hue: number;
   /** One line on what the game is. */
   tagline: Record<Locale, string>;
-  /** Demo games are listed after the real ones. */
+  /** Marked as a demo in the lobby. */
   demo?: boolean;
 }
 

@@ -115,6 +115,29 @@ export const vi = {
   'admin.filter.all': 'Tất cả',
   'admin.filter.search': 'Tìm',
 
+  'admin.tab.games': 'Danh sách game',
+  'admin.games.lead':
+    'Những gì người chơi thấy ở sảnh. Kéo tay nắm, hoặc dùng phím mũi tên lên xuống trên đó, để đổi thứ tự.',
+  'admin.games.hint':
+    'Game đang ẩn không chọn được cho phòng mới. Tắt bot chơi giùm thì không ai giao lượt cho bot được nữa. Phòng và ván đang chơi không bị ảnh hưởng.',
+  'admin.games.shown': 'Hiện',
+  'admin.games.shownLabel': 'Hiện {game} cho người chơi',
+  'admin.games.autoplay': 'Bot chơi giùm',
+  'admin.games.autoplayLabel': 'Cho bot chơi giùm trong {game}',
+  'admin.games.noAutoplay': 'Không có bot chơi giùm',
+  'admin.games.reorder': 'Đổi chỗ {game}',
+  'admin.games.reorderHint': 'Kéo để đổi thứ tự',
+  'admin.games.edit': 'Sửa',
+  'admin.games.editLabel': 'Sửa tên và mô tả của {game}',
+  'admin.games.originalName': 'Tên gốc: {name}',
+  'admin.games.editTitle': 'Sửa {game}',
+  'admin.games.editHint': 'Để trống ô nào thì ô đó dùng lại nội dung gốc của game.',
+  'admin.games.name': 'Tên game',
+  'admin.games.descriptionVi': 'Mô tả tiếng Việt',
+  'admin.games.descriptionEn': 'Mô tả tiếng Anh',
+  'admin.games.save': 'Lưu',
+  'admin.games.saving': 'Đang lưu…',
+
   'admin.tab.configs': 'Cấu hình game',
   'admin.configs.lead':
     'Mỗi game có một cấu hình đang hiện hành. Phát hành cấu hình mới sẽ thêm một phiên bản, không sửa phiên bản cũ.',
@@ -122,15 +145,6 @@ export const vi = {
   'admin.configs.current': 'Cấu hình hiện hành',
   'admin.configs.publishedAt': 'Phát hành lúc',
   'admin.configs.engine': 'Phiên bản luật',
-  'admin.configs.visibility': 'Hiện cho người chơi',
-  'admin.configs.shown': 'Đang hiện',
-  'admin.configs.hidden': 'Đang ẩn',
-  'admin.configs.hide': 'Ẩn',
-  'admin.configs.show': 'Hiện',
-  'admin.configs.hideLabel': 'Ẩn {game} khỏi người chơi',
-  'admin.configs.showLabel': 'Hiện {game} cho người chơi',
-  'admin.configs.visibilityHint':
-    'Game đang ẩn không chọn được cho phòng mới. Phòng và ván đang dùng game đó vẫn chơi tiếp.',
 
   'admin.config.back': '← Tất cả game',
   'admin.config.title': 'Cấu hình {game}',
@@ -475,6 +489,7 @@ export const vi = {
   'error.notRoomHost': 'Chỉ chủ phòng mới làm được việc này.',
   'error.botsNotSupported': 'Game này không chơi được với máy.',
   'error.gameHidden': 'Game này hiện không mở để chơi.',
+  'error.autoplayDisabled': 'Game này hiện không cho bot chơi giùm.',
   'error.tooManyPlayersForGame': 'Phòng đang có nhiều người hơn số người game này cho phép.',
 };
 

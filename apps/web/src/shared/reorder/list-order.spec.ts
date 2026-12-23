@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropIndex, moveItem } from './queue-order';
+import { dropIndex, moveItem } from './list-order';
 
 describe('moving a queued track', () => {
   it('takes an item out and puts it back at a new place', () => {

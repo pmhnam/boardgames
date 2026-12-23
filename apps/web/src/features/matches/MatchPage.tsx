@@ -87,10 +87,8 @@ export function MatchPage() {
     !finished &&
     !enabled &&
     definition?.awaitsViewer?.(message.state, message.viewerPlayerId) === true;
-  const gameName = message
-    ? (games.data?.find((game) => game.gameType === message.gameType)?.displayName ??
-      message.gameType)
-    : null;
+  const game = games.data?.find((candidate) => candidate.gameType === message?.gameType);
+  const gameName = message ? (game?.displayName ?? message.gameType) : null;
   // First in the title, where a narrow tab still shows it.
   useDocumentTitle(
     awaited && gameName !== null ? `● ${t('match.yourTurn')} · ${gameName}` : gameName,
@@ -103,8 +101,10 @@ export function MatchPage() {
   const GameComponent = definition?.component;
   const winners = match.data.result?.winnerPlayerIds ?? [];
   const controlPending = controlRequest?.gameId === matchId && controlRequest.pending;
+  // Turned off for this game, it is still there for whoever has to take their seat back.
+  const autoplayOffered = enabled || game?.autoplayEnabled !== false;
   const autoplay =
-    definition?.supportsAutoplay && message.viewerPlayerId !== null && !finished
+    definition?.supportsAutoplay && autoplayOffered && message.viewerPlayerId !== null && !finished
       ? {
           enabled,
           pending: Boolean(controlPending),

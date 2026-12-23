@@ -30,8 +30,8 @@ docker compose up -d
 cp .env.example apps/api/.env   # then set DATABASE_URL
 ```
 
-To use the admin area at `/admin` (game configs, rooms and matches, players), also set
-`ADMIN_USERNAME` and `ADMIN_PASSWORD` in `apps/api/.env`. That administrator is created when the
+To use the admin area at `/admin` (which games are offered, in what order and under what name,
+game configs, rooms and matches, players), also set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `apps/api/.env`. That administrator is created when the
 API starts.
 
 Migrations are applied on boot. After changing `apps/api/src/infrastructure/database/schema.ts`,

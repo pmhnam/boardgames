@@ -26,7 +26,11 @@ export const router = createBrowserRouter([
           {
             lazy: async () => ({ Component: (await admin()).AdminLayout }),
             children: [
-              { index: true, element: <Navigate to="/admin/configs" replace /> },
+              { index: true, element: <Navigate to="/admin/games" replace /> },
+              {
+                path: 'games',
+                lazy: async () => ({ Component: (await admin()).GamesPage }),
+              },
               {
                 path: 'configs',
                 lazy: async () => ({ Component: (await admin()).ConfigsPage }),

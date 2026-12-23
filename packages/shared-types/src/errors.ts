@@ -16,6 +16,7 @@ export const ErrorCodes = {
   InvalidGameConfig: 'INVALID_GAME_CONFIG',
   GameConfigConflict: 'GAME_CONFIG_CONFLICT',
   GameHidden: 'GAME_HIDDEN',
+  AutoplayDisabled: 'AUTOPLAY_DISABLED',
 
   RoomNotFound: 'ROOM_NOT_FOUND',
   RoomFull: 'ROOM_FULL',
