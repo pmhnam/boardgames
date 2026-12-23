@@ -53,6 +53,7 @@ run `pnpm db:generate`.
 apps/
   api/                 NestJS: auth, rooms, matches, realtime gateway, game registry, admin
   web/                 React: lobby, room, match, replay, per-game renderers, admin area
+  mcp/                 MCP server: lets an AI assistant manage games and configs as the admin
 packages/
   game-core/           Engine contract, seeded PRNG, test helpers
   game-avalon/         Avalon: hidden roles, team votes, quests, the assassination
@@ -75,6 +76,7 @@ docs/
   architecture.md      How the pieces fit
   adding-a-game.md     The checklist for a new game
   deployment.md        How main gets to the server
+  admin-mcp.md         Managing games from an AI assistant
   adr/                 Decisions and their reasons
 ```
 

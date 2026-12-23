@@ -269,6 +269,10 @@ No rule lives in the admin module. Lists are paged (`limit`, `offset`, a `total`
 one page query plus batched lookups. Match listings select their columns explicitly and never
 include `state` or the seed. How administrators sign in is ADR 0010.
 
+`apps/mcp` is a second client of the same endpoints: an MCP server an administrator runs on
+their own machine, so an assistant can manage games and configs. It signs in like the web page
+and adds no rule or permission of its own. See `docs/admin-mcp.md`.
+
 ## Hidden information
 
 Raw state never leaves the server. `MatchesService.buildStateMessage` is the single exit, and it
