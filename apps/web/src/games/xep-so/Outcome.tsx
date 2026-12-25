@@ -1,6 +1,6 @@
 import type { XepSoView } from '@bgp/game-xep-so';
 import { TileFace, tileLabel } from './TileFace';
-import { sortRack } from './draft';
+import { sortRack } from './rack-order';
 import type { XepSoText } from './text';
 
 /** How it ended: who won, and what everyone was left holding. */

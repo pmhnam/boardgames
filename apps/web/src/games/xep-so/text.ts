@@ -25,6 +25,7 @@ export interface XepSoText {
   pass: string;
   undo: string;
   reset: string;
+  hintArrange: string;
   hintStart: string;
   hintOpen(points: number): string;
   hintOpenAny: string;
@@ -76,6 +77,7 @@ export const XEP_SO_TEXT: Record<Locale, XepSoText> = {
     pass: 'Bỏ lượt',
     undo: 'Lùi một bước',
     reset: 'Làm lại',
+    hintArrange: 'Kéo quân trên giá để sắp theo ý bạn.',
     hintStart: 'Chạm hoặc kéo quân để xếp bộ, không thì bốc một quân.',
     hintOpen: (points) => `Lần đầu ra bài: xếp bộ từ giá của bạn, tổng ít nhất ${points} điểm.`,
     hintOpenAny: 'Lần đầu ra bài: chỉ dùng quân trên giá của bạn.',
@@ -140,6 +142,7 @@ export const XEP_SO_TEXT: Record<Locale, XepSoText> = {
     pass: 'Pass',
     undo: 'Undo',
     reset: 'Start over',
+    hintArrange: 'Drag the tiles on your rack into any order you like.',
     hintStart: 'Tap or drag tiles to build sets, or draw a tile.',
     hintOpen: (points) => `Your first play: sets from your own rack worth at least ${points}.`,
     hintOpenAny: 'Your first play: use only tiles from your own rack.',

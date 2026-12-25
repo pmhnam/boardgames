@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   canMoveTo,
   moveTiles,
-  sortRack,
   standing,
   startDraft,
   tableToSend,
@@ -113,13 +112,5 @@ describe('how a draft stands', () => {
     expect(wildValues(tiles('sun-4 wild sun-6'), MAX)).toEqual(new Map([['wild-1', 5]]));
     expect(wildValues(tiles('wild sun-9 leaf-9'), MAX)).toEqual(new Map([['wild-1', 9]]));
     expect(wildValues(tiles('wild sun-9'), MAX)).toEqual(new Map());
-  });
-});
-
-describe('sortRack', () => {
-  it('sorts by suit or by number, wilds last', () => {
-    const rack = tiles('wild leaf-2 sun-9 sun-2 wild-2');
-    expect(sortRack(rack, 'suit')).toEqual(tiles('sun-2 sun-9 leaf-2 wild wild-2'));
-    expect(sortRack(rack, 'value')).toEqual(tiles('sun-2 leaf-2 sun-9 wild wild-2'));
   });
 });

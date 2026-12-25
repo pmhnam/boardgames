@@ -1,4 +1,5 @@
-import { XEP_SO_SUITS, readXepSoSet, type XepSoTile, type XepSoView } from '@bgp/game-xep-so';
+import { readXepSoSet, type XepSoTile, type XepSoView } from '@bgp/game-xep-so';
+import { sortRack } from './rack-order';
 
 /**
  * The turn being put together: the player moves tiles about here, and only the table they end
@@ -25,8 +26,6 @@ export interface Draft {
 /** Where tiles are moved to: a set by its key, a new set, or back to the rack. */
 export type Target = { set: string } | 'new' | 'rack';
 
-export type RackOrder = 'suit' | 'value';
-
 export function startDraft(view: XepSoView): Draft {
   const rack = view.me?.rack ?? [];
   return {
@@ -36,19 +35,6 @@ export function startDraft(view: XepSoView): Draft {
     opened: view.me?.opened ?? false,
     nextKey: 0,
   };
-}
-
-export function sortRack(rack: readonly XepSoTile[], order: RackOrder): XepSoTile[] {
-  // Wilds last, whichever way.
-  const suit = (tile: XepSoTile) =>
-    tile.suit === null ? XEP_SO_SUITS.length : XEP_SO_SUITS.indexOf(tile.suit);
-  const value = (tile: XepSoTile) => tile.value ?? Infinity;
-  const compare = (a: number, b: number) => (a === b ? 0 : a - b);
-  return [...rack].sort((a, b) =>
-    order === 'suit'
-      ? compare(suit(a), suit(b)) || compare(value(a), value(b))
-      : compare(value(a), value(b)) || compare(suit(a), suit(b)),
-  );
 }
 
 /** Whether the player may touch this set at all. */
